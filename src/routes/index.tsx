@@ -1,26 +1,278 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Upload, FileText, AlertCircle } from "lucide-react";
+import { parseFile, autoMap, splitTags, type ParsedFile } from "@/lib/flashcards/parse";
+import { useFlash } from "@/lib/flashcards/store";
+import type { ColumnMapping } from "@/lib/flashcards/types";
 
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Upload — Recall" },
+      { name: "description", content: "Upload a CSV or TSV file to create a flashcard deck." },
+    ],
+  }),
+  component: UploadPage,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+const NONE = "__none__";
+
+function UploadPage() {
+  const navigate = useNavigate();
+  const setDeck = useFlash((s) => s.setDeck);
+  const hydrate = useFlash((s) => s.hydrate);
+  const hydrated = useFlash((s) => s.hydrated);
+  const existingDeck = useFlash((s) => s.deck);
+
+  const [file, setFile] = useState<File | null>(null);
+  const [parsed, setParsed] = useState<ParsedFile | null>(null);
+  const [mapping, setMapping] = useState<Partial<ColumnMapping>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hydrated) hydrate();
+  }, [hydrated, hydrate]);
+
+  async function handleFile(f: File) {
+    setError(null);
+    setFile(f);
+    try {
+      const p = await parseFile(f);
+      if (p.headers.length < 2) {
+        setError("This file has only one column. A flashcard needs both a question and an answer.");
+        setParsed(null);
+        return;
+      }
+      setParsed(p);
+      setMapping(autoMap(p.headers));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not read file.");
+      setParsed(null);
+    }
+  }
+
+  function createDeck() {
+    if (!parsed || !mapping.front || !mapping.back) {
+      setError("Please choose which columns hold the question and the answer.");
+      return;
+    }
+    if (mapping.front === mapping.back) {
+      setError("Question and answer must be different columns.");
+      return;
+    }
+    const cards = parsed.rows
+      .map((r) => {
+        const front = (r[mapping.front!] ?? "").trim();
+        const back = (r[mapping.back!] ?? "").trim();
+        const tags = mapping.tags ? splitTags(r[mapping.tags] ?? "") : [];
+        const difficulty = mapping.difficulty ? (r[mapping.difficulty] ?? "").trim() || undefined : undefined;
+        const priority = mapping.priority ? (r[mapping.priority] ?? "").trim() || undefined : undefined;
+        return { front, back, tags, difficulty, priority };
+      })
+      .filter((c) => c.front && c.back);
+
+    if (cards.length === 0) {
+      setError("No valid rows found. Each card needs both a question and an answer.");
+      return;
+    }
+    setDeck(cards, file?.name ?? "Deck");
+    navigate({ to: "/deck" });
+  }
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto max-w-2xl px-4 py-10">
+      <div className="mb-8 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          Turn a spreadsheet into flashcards
+        </h1>
+        <p className="mt-3 text-muted-foreground">
+          Upload a CSV or TSV. Each row becomes one card. Everything stays in your browser.
+        </p>
+      </div>
+
+      {existingDeck && !parsed && (
+        <Card className="mb-6 border-primary/30 bg-primary/5 p-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="text-sm">
+              <div className="font-medium">You have a saved deck</div>
+              <div className="text-muted-foreground">
+                {existingDeck.name} · {existingDeck.cards.length} cards
+              </div>
+            </div>
+            <Button onClick={() => navigate({ to: "/deck" })}>Continue</Button>
+          </div>
+        </Card>
+      )}
+
+      <Card className="p-6">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/40 px-6 py-12 text-center transition hover:border-primary/50 hover:bg-muted">
+          <Upload className="h-8 w-8 text-muted-foreground" />
+          <div className="text-base font-medium">
+            {file ? file.name : "Choose a CSV or TSV file"}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            Comma- or tab-separated. Up to ~10MB.
+          </div>
+          <input
+            type="file"
+            accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) handleFile(f);
+            }}
+          />
+        </label>
+
+        <div className="mt-5 rounded-lg bg-muted/40 p-4 text-sm">
+          <div className="mb-2 flex items-center gap-2 font-medium">
+            <FileText className="h-4 w-4" /> Example format
+          </div>
+          <pre className="overflow-x-auto text-xs leading-relaxed text-muted-foreground">
+{`Question,Answer,Tags
+What does DNS do?,Translates a domain into an IP address,"DNS,Networking"
+What is TCP?,A reliable connection-oriented transport protocol,TCP`}
+          </pre>
+        </div>
+
+        {error && (
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+      </Card>
+
+      {parsed && (
+        <Card className="mt-6 p-6">
+          <h2 className="text-lg font-semibold">Preview</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {parsed.rows.length} rows detected · delimiter:{" "}
+            <code className="rounded bg-muted px-1">
+              {parsed.delimiter === "\t" ? "tab" : parsed.delimiter}
+            </code>
+          </p>
+
+          <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  {parsed.headers.map((h) => (
+                    <th key={h} className="px-3 py-2 text-left font-medium">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {parsed.rows.slice(0, 5).map((r, i) => (
+                  <tr key={i} className="border-t border-border">
+                    {parsed.headers.map((h) => (
+                      <td
+                        key={h}
+                        dir="auto"
+                        className="max-w-xs truncate px-3 py-2 text-muted-foreground"
+                        title={r[h]}
+                      >
+                        {r[h]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="mt-6 text-sm font-semibold">Column mapping</h3>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <MapSelect
+              label="Question / Front *"
+              value={mapping.front}
+              onChange={(v) => setMapping({ ...mapping, front: v })}
+              options={parsed.headers}
+            />
+            <MapSelect
+              label="Answer / Back *"
+              value={mapping.back}
+              onChange={(v) => setMapping({ ...mapping, back: v })}
+              options={parsed.headers}
+            />
+            <MapSelect
+              label="Tags"
+              value={mapping.tags}
+              onChange={(v) => setMapping({ ...mapping, tags: v })}
+              options={parsed.headers}
+              optional
+            />
+            <MapSelect
+              label="Priority"
+              value={mapping.priority}
+              onChange={(v) => setMapping({ ...mapping, priority: v })}
+              options={parsed.headers}
+              optional
+            />
+          </div>
+
+          <div className="mt-6 flex justify-end gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setParsed(null);
+                setFile(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={createDeck}>Create deck</Button>
+          </div>
+        </Card>
+      )}
+    </main>
   );
 }
 
-function Index() {
-  return <PlaceholderIndex />;
+function MapSelect({
+  label,
+  value,
+  onChange,
+  options,
+  optional,
+}: {
+  label: string;
+  value?: string;
+  onChange: (v: string | undefined) => void;
+  options: string[];
+  optional?: boolean;
+}) {
+  return (
+    <div>
+      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Select
+        value={value ?? (optional ? NONE : undefined)}
+        onValueChange={(v) => onChange(v === NONE ? undefined : v)}
+      >
+        <SelectTrigger className="mt-1">
+          <SelectValue placeholder="Select column" />
+        </SelectTrigger>
+        <SelectContent>
+          {optional && <SelectItem value={NONE}>— None —</SelectItem>}
+          {options.map((o) => (
+            <SelectItem key={o} value={o}>
+              {o}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
 }
