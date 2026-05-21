@@ -97,23 +97,19 @@ function QuizPage() {
           {card.front}
         </div>
         {card.images?.map((src, index) => (
-          <img
+          <CardImage
             key={`${src}-${index}`}
             src={src}
             alt={card.front}
             className="max-w-full rounded-xl mx-auto my-3"
-            loading="lazy"
-            referrerPolicy="no-referrer"
           />
         ))}
         {!card.images?.length && (card.image ?? card.imageUrl) && (
           <div className="mt-5 overflow-hidden rounded-lg border border-border bg-muted/20">
-            <img
+            <CardImage
               src={card.image ?? card.imageUrl}
               alt={card.front}
               className="max-h-80 w-full object-contain"
-              loading="lazy"
-              referrerPolicy="no-referrer"
             />
           </div>
         )}
@@ -192,6 +188,29 @@ function QuizPage() {
         </div>
       </Card>
     </main>
+  );
+}
+
+function CardImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className="my-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-center text-xs text-muted-foreground">
+        Image unavailable
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
   );
 }
 

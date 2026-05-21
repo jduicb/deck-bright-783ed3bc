@@ -11,17 +11,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Upload, FileText, AlertCircle } from "lucide-react";
-import {
-  parseFile,
-  parseImportedText,
-  autoMap,
-  splitTags,
-  cleanText,
-  type ParsedFile,
-} from "@/lib/flashcards/parse";
+import { parseFile, autoMap, type ParsedFile } from "@/lib/flashcards/parse";
+import { buildCardsFromParsed } from "@/lib/flashcards/buildCards";
 import { useFlash } from "@/lib/flashcards/store";
 import { useT } from "@/lib/i18n";
-import type { Card, ColumnMapping } from "@/lib/flashcards/types";
+import type { ColumnMapping } from "@/lib/flashcards/types";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,86 +28,13 @@ export const Route = createFileRoute("/")({
 });
 
 const NONE = "__none__";
-const DEFAULT_DECK_URL = "/decks/kurose_full_with_images.tsv";
-const DEFAULT_DECK_LOADED_KEY = "defaultDeckLoaded";
-const DEFAULT_DECK_NAME = "חפיסת קורוס המלאה";
-const DEFAULT_DECK_MAPPING: Partial<ColumnMapping> = {
-  front: "Front",
-  back: "Back",
-  image: "Images",
-  tags: "Tags",
-  difficulty: "Difficulty",
-  priority: "Priority",
-};
 const PREVIEW_CELL_CLASS =
   "max-w-sm px-3 py-2 align-top whitespace-pre-wrap break-words text-muted-foreground";
-type ImportedCard = Omit<
-  Card,
-  | "id"
-  | "timesSeen"
-  | "timesAgain"
-  | "timesHard"
-  | "timesGood"
-  | "timesEasy"
-  | "isMistake"
->;
-
-function normalizeImageUrl(raw: string): string | undefined {
-  const value = raw.trim();
-  if (!value) return undefined;
-  if (value.startsWith("/")) return value;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
-    return url.toString();
-  } catch {
-    return undefined;
-  }
-}
-
-function splitImageUrls(raw: string): string[] {
-  return raw
-    .split(";")
-    .map((x) => normalizeImageUrl(x))
-    .filter((x): x is string => Boolean(x));
-}
-
-function cardsFromParsedFile(parsed: ParsedFile, mapping: Partial<ColumnMapping>): ImportedCard[] {
-  if (!mapping.front || !mapping.back) return [];
-
-  return parsed.rows
-    .map((r) => {
-      const front = cleanText(r[mapping.front!] ?? "");
-      const back = cleanText(r[mapping.back!] ?? "");
-      const images = mapping.image ? splitImageUrls(r[mapping.image] ?? "") : [];
-      const image = images[0];
-      const imageUrl = image;
-      const tags = mapping.tags ? splitTags(r[mapping.tags] ?? "") : [];
-      const difficulty = mapping.difficulty
-        ? cleanText(r[mapping.difficulty] ?? "") || undefined
-        : undefined;
-      const priority = mapping.priority
-        ? cleanText(r[mapping.priority] ?? "") || undefined
-        : undefined;
-      return {
-        front,
-        back,
-        image,
-        imageUrl,
-        images: images.length ? images : undefined,
-        tags,
-        difficulty,
-        priority,
-      };
-    })
-    .filter((c): c is ImportedCard => Boolean(c.front && c.back));
-}
-
 function UploadPage() {
   const navigate = useNavigate();
   const { t } = useT();
   const setDeck = useFlash((s) => s.setDeck);
-  const hydrate = useFlash((s) => s.hydrate);
+  const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
   const hydrated = useFlash((s) => s.hydrated);
   const existingDeck = useFlash((s) => s.deck);
 
@@ -123,37 +44,8 @@ function UploadPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!hydrated) hydrate();
-  }, [hydrated, hydrate]);
-
-  useEffect(() => {
-    if (!hydrated || existingDeck) return;
-
-    async function loadDefaultDeck() {
-      if (localStorage.getItem(DEFAULT_DECK_LOADED_KEY)) return;
-
-      try {
-        const res = await fetch(DEFAULT_DECK_URL);
-        if (!res.ok) throw new Error(`לא ניתן לטעון את חפיסת ברירת המחדל: ${res.status}`);
-
-        const text = await res.text();
-        const parsedDefaultDeck = parseImportedText(text, {
-          delimiter: "\t",
-          defaultName: DEFAULT_DECK_NAME,
-        });
-        const cards = cardsFromParsedFile(parsedDefaultDeck, DEFAULT_DECK_MAPPING);
-
-        if (cards.length === 0) throw new Error("לא נמצאו כרטיסים בחפיסת ברירת המחדל.");
-
-        setDeck(cards, DEFAULT_DECK_NAME);
-        localStorage.setItem(DEFAULT_DECK_LOADED_KEY, "true");
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    loadDefaultDeck();
-  }, [existingDeck, hydrated, setDeck]);
+    if (!hydrated) loadDefaultDeck().catch(console.error);
+  }, [hydrated, loadDefaultDeck]);
 
   async function handleFile(f: File) {
     setError(null);
@@ -182,7 +74,7 @@ function UploadPage() {
       setError(t("errSameCol"));
       return;
     }
-    const cards = cardsFromParsedFile(parsed, mapping);
+    const cards = buildCardsFromParsed(parsed, mapping);
 
     if (cards.length === 0) {
       setError(t("errNoRows"));

@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import { nanoid } from "nanoid";
-import type { Card, Deck, Rating, SessionResult, StudyMode } from "./types";
+import type { Card, ColumnMapping, Deck, Rating, SessionResult, StudyMode } from "./types";
 import { loadDeck, saveDeck, saveLastSession, clearDeck } from "./storage";
+import { parseText } from "./parse";
+import { buildCardsFromParsed } from "./buildCards";
 
 type SessionState = {
   queue: string[]; // remaining card ids in order
@@ -20,6 +22,7 @@ type FlashState = {
   session: SessionState | null;
   hydrated: boolean;
   hydrate: () => void;
+  loadDefaultDeck: () => Promise<void>;
   setDeck: (cards: Omit<Card, "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake">[], name: string) => void;
   resetDeck: () => void;
   startSession: (opts: { cardIds: string[]; mode: StudyMode; shuffle?: boolean; description: string }) => void;
@@ -40,6 +43,46 @@ function shuffleArr<T>(arr: T[]): T[] {
 function insertAt<T>(arr: T[], idx: number, item: T): T[] {
   const i = Math.min(Math.max(idx, 0), arr.length);
   return [...arr.slice(0, i), item, ...arr.slice(i)];
+}
+
+const DEFAULT_DECK_URL = "/decks/kurose_full_with_images.tsv";
+const DEFAULT_DECK_NAME = "Kurose Full Deck";
+const DEFAULT_MAPPING: Partial<ColumnMapping> = {
+  front: "Front",
+  back: "Back",
+  tags: "Tags",
+  image: "Images",
+  priority: "Chapter",
+  difficulty: "Type",
+};
+
+type ImportedCard = Omit<
+  Card,
+  | "id"
+  | "timesSeen"
+  | "timesAgain"
+  | "timesHard"
+  | "timesGood"
+  | "timesEasy"
+  | "isMistake"
+>;
+
+function createDeck(cards: ImportedCard[], name: string): Deck {
+  return {
+    id: nanoid(),
+    name,
+    createdAt: Date.now(),
+    cards: cards.map((c) => ({
+      ...c,
+      id: nanoid(),
+      timesSeen: 0,
+      timesAgain: 0,
+      timesHard: 0,
+      timesGood: 0,
+      timesEasy: 0,
+      isMistake: false,
+    })),
+  };
 }
 
 function buildResult(deck: Deck, session: SessionState): SessionResult {
@@ -73,22 +116,31 @@ export const useFlash = create<FlashState>((set, get) => ({
     const d = loadDeck();
     set({ deck: d, hydrated: true });
   },
+  loadDefaultDeck: async () => {
+    const existing = loadDeck();
+    if (existing) {
+      set({ deck: existing, hydrated: true });
+      return;
+    }
+
+    try {
+      const res = await fetch(DEFAULT_DECK_URL);
+      if (!res.ok) throw new Error("Could not load default deck.");
+
+      const parsed = parseText(await res.text(), { delimiter: "\t" });
+      const cards = buildCardsFromParsed(parsed, DEFAULT_MAPPING);
+      if (cards.length === 0) throw new Error("No cards found in default deck.");
+
+      const deck = createDeck(cards, DEFAULT_DECK_NAME);
+      saveDeck(deck);
+      set({ deck, hydrated: true });
+    } catch (error) {
+      set({ deck: null, hydrated: true });
+      throw error;
+    }
+  },
   setDeck: (cards, name) => {
-    const deck: Deck = {
-      id: nanoid(),
-      name,
-      createdAt: Date.now(),
-      cards: cards.map((c) => ({
-        ...c,
-        id: nanoid(),
-        timesSeen: 0,
-        timesAgain: 0,
-        timesHard: 0,
-        timesGood: 0,
-        timesEasy: 0,
-        isMistake: false,
-      })),
-    };
+    const deck = createDeck(cards, name);
     saveDeck(deck);
     set({ deck });
   },
@@ -119,29 +171,35 @@ export const useFlash = create<FlashState>((set, get) => ({
     const card = deck.cards.find((c) => c.id === id);
     if (!card) return null;
 
-    // update card stats
-    card.timesSeen += 1;
-    card.lastRating = rating;
-    if (rating === "again") {
-      card.timesAgain += 1;
-      card.isMistake = true;
-    } else if (rating === "hard") {
-      card.timesHard += 1;
-      card.isMistake = true;
-    } else if (rating === "good") {
-      card.timesGood += 1;
-    } else if (rating === "easy") {
-      card.timesEasy += 1;
-    }
-    saveDeck(deck);
+    const updatedDeck: Deck = {
+      ...deck,
+      cards: deck.cards.map((c) => {
+        if (c.id !== id) return c;
+        return {
+          ...c,
+          timesSeen: c.timesSeen + 1,
+          timesAgain: c.timesAgain + (rating === "again" ? 1 : 0),
+          timesHard: c.timesHard + (rating === "hard" ? 1 : 0),
+          timesGood: c.timesGood + (rating === "good" ? 1 : 0),
+          timesEasy: c.timesEasy + (rating === "easy" ? 1 : 0),
+          lastRating: rating,
+          isMistake:
+            rating === "again" || rating === "hard"
+              ? true
+              : rating === "good" || rating === "easy"
+                ? false
+                : c.isMistake,
+        };
+      }),
+    };
+    saveDeck(updatedDeck);
 
-    // update session counts
-    if (!session.studiedIds.has(id)) {
-      session.studiedIds.add(id);
-      session.studied += 1;
-    }
-    session.counts[rating] += 1;
-    if (rating === "again" || rating === "hard") session.missedIds.add(id);
+    const studiedIds = new Set(session.studiedIds);
+    const missedIds = new Set(session.missedIds);
+    const isNewlyStudied = !studiedIds.has(id);
+    studiedIds.add(id);
+    if (rating === "again" || rating === "hard") missedIds.add(id);
+    const counts = { ...session.counts, [rating]: session.counts[rating] + 1 };
 
     // build next queue
     let q = session.queue.slice(1);
@@ -155,11 +213,19 @@ export const useFlash = create<FlashState>((set, get) => ({
     }
     // easy → drop
     const nextId = q[0] ?? null;
-    const newSession: SessionState = { ...session, queue: q, currentId: nextId };
-    set({ session: newSession, deck: { ...deck } });
+    const newSession: SessionState = {
+      ...session,
+      queue: q,
+      currentId: nextId,
+      counts,
+      studied: session.studied + (isNewlyStudied ? 1 : 0),
+      studiedIds,
+      missedIds,
+    };
+    set({ session: newSession, deck: updatedDeck });
 
     if (!nextId) {
-      const result = buildResult(deck, newSession);
+      const result = buildResult(updatedDeck, newSession);
       saveLastSession(result);
       return result;
     }
@@ -168,6 +234,7 @@ export const useFlash = create<FlashState>((set, get) => ({
   skip: () => {
     const { session } = get();
     if (!session || !session.currentId) return;
+    if (session.queue.length <= 1) return;
     const id = session.currentId;
     const q = [...session.queue.slice(1), id];
     set({ session: { ...session, queue: q, currentId: q[0] ?? null } });

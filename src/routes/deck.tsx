@@ -23,7 +23,7 @@ function DeckPage() {
   const navigate = useNavigate();
   const { t } = useT();
   const deck = useFlash((s) => s.deck);
-  const hydrate = useFlash((s) => s.hydrate);
+  const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
   const hydrated = useFlash((s) => s.hydrated);
   const startSession = useFlash((s) => s.startSession);
 
@@ -33,8 +33,8 @@ function DeckPage() {
   const [priorityFilter, setPriorityFilter] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!hydrated) hydrate();
-  }, [hydrated, hydrate]);
+    if (!hydrated) loadDefaultDeck().catch(console.error);
+  }, [hydrated, loadDefaultDeck]);
 
   const tagCounts = useMemo(() => {
     const m: Record<string, number> = {};

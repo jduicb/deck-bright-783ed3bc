@@ -22,14 +22,14 @@ function ResultsPage() {
   const { t } = useT();
   const deck = useFlash((s) => s.deck);
   const startSession = useFlash((s) => s.startSession);
-  const hydrate = useFlash((s) => s.hydrate);
+  const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
   const hydrated = useFlash((s) => s.hydrated);
   const [result, setResult] = useState<SessionResult | null>(null);
 
   useEffect(() => {
-    if (!hydrated) hydrate();
+    if (!hydrated) loadDefaultDeck().catch(console.error);
     setResult(loadLastSession());
-  }, [hydrated, hydrate]);
+  }, [hydrated, loadDefaultDeck]);
 
   if (!result || !deck) {
     return (
@@ -113,6 +113,18 @@ function ResultsPage() {
                     <div dir="auto" className="font-medium">
                       {c.front}
                     </div>
+                    {c.images?.[0] && (
+                      <img
+                        src={c.images[0]}
+                        alt={c.front}
+                        className="mt-2 max-h-24 rounded border object-contain"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    )}
                     <div dir="auto" className="mt-1 text-sm text-muted-foreground">
                       {c.back}
                     </div>
