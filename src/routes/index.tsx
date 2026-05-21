@@ -13,6 +13,7 @@ import {
 import { Upload, FileText, AlertCircle } from "lucide-react";
 import { parseFile, autoMap, splitTags, type ParsedFile } from "@/lib/flashcards/parse";
 import { useFlash } from "@/lib/flashcards/store";
+import { useT } from "@/lib/i18n";
 import type { ColumnMapping } from "@/lib/flashcards/types";
 
 export const Route = createFileRoute("/")({
