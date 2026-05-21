@@ -38,7 +38,7 @@ export function useLangBootstrap() {
   }, [lang]);
 }
 
-type Dict = Record<string, string>;
+type Dict = Record<string, string | ((...args: string[]) => string)>;
 
 const en: Dict = {
   appName: "Recall",
