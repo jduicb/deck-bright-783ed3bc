@@ -8,6 +8,11 @@ export type ParsedFile = {
   hasHeader: boolean;
 };
 
+type ParseImportedTextOptions = {
+  delimiter?: string;
+  defaultName?: string;
+};
+
 const FRONT_KEYS = ["front", "question", "q", "prompt", "term", "שאלה", "חזית"];
 const BACK_KEYS = ["back", "answer", "a", "response", "definition", "תשובה", "גב"];
 const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגית"];
@@ -45,12 +50,12 @@ function stripUtf8Bom(text: string): string {
   return text.replace(/^\uFEFF/, "");
 }
 
-export async function parseFile(file: File): Promise<ParsedFile> {
-  const text = stripUtf8Bom(await file.text());
+export function parseImportedText(text: string, options: ParseImportedTextOptions = {}): ParsedFile {
+  text = stripUtf8Bom(text);
   if (!text.trim()) throw new Error("The file is empty.");
 
   const result = Papa.parse<string[]>(text, {
-    delimiter: "",
+    delimiter: options.delimiter ?? "",
     delimitersToGuess: [",", "\t", ";", "|"],
     skipEmptyLines: true,
   });
@@ -80,6 +85,10 @@ export async function parseFile(file: File): Promise<ParsedFile> {
   });
 
   return { headers, rows, delimiter: result.meta.delimiter ?? ",", hasHeader };
+}
+
+export async function parseFile(file: File): Promise<ParsedFile> {
+  return parseImportedText(await file.text());
 }
 
 export function autoMap(headers: string[]): Partial<ColumnMapping> {
