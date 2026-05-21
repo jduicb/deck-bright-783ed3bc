@@ -1,8 +1,8 @@
 import type { Deck, SessionResult } from "./types";
 
-const DECK_KEY = "flashcards.deck.v1";
-const SESSION_KEY = "flashcards.lastSession.v1";
-const DEFAULT_DECK_LOADED_KEY = "defaultDeckLoaded";
+const DECK_KEY = "flashcards.deck.v2";
+const SESSION_KEY = "flashcards.lastSession.v2";
+const DEFAULT_DECK_LOADED_KEY = "defaultDeckLoaded.v2";
 
 export function loadDeck(): Deck | null {
   if (typeof window === "undefined") return null;
