@@ -31,7 +31,7 @@ function normalizeImageUrl(raw: string): string | undefined {
 
 function splitImageUrls(raw: string): string[] {
   return raw
-    .split(";")
+    .split(/[;|]+/)
     .map((x) => normalizeImageUrl(x))
     .filter((x): x is string => Boolean(x));
 }

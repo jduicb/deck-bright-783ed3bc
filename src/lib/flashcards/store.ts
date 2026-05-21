@@ -46,14 +46,15 @@ function insertAt<T>(arr: T[], idx: number, item: T): T[] {
 }
 
 const DEFAULT_DECK_URL = "/decks/kurose_full_with_images.tsv";
-const DEFAULT_DECK_NAME = "Kurose Full Deck";
+const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Deck";
+const DEFAULT_DECK_NAME = "Kurose Full Generated Deck";
 const DEFAULT_MAPPING: Partial<ColumnMapping> = {
   front: "Front",
   back: "Back",
   tags: "Tags",
   image: "Images",
-  priority: "Chapter",
-  difficulty: "Type",
+  priority: "Priority",
+  difficulty: "QuestionType",
 };
 
 type ImportedCard = Omit<
@@ -118,7 +119,7 @@ export const useFlash = create<FlashState>((set, get) => ({
   },
   loadDefaultDeck: async () => {
     const existing = loadDeck();
-    if (existing) {
+    if (existing && existing.name !== LEGACY_DEFAULT_DECK_NAME) {
       set({ deck: existing, hydrated: true });
       return;
     }
