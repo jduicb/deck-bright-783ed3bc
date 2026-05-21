@@ -1,0 +1,442 @@
+Term	Hebrew	Policy	Notes
+Computer Networking	תקשורת מחשבים	must_use	
+computer network	רשת מחשבים	must_use	
+Internet	אינטרנט	must_use	
+the Internet	האינטרנט	must_use	
+network of networks	רשת של רשתות	must_use	
+network application	יישום רשת	must_use	
+distributed application	יישום מבוזר	must_use	
+protocol	פרוטוקול	must_use	
+protocols	פרוטוקולים	must_use	
+message	הודעה	must_use	
+messages	הודעות	must_use	
+entity	ישות	must_use	
+communicating entities	ישויות מתקשרות	must_use	
+hardware	חומרה	must_use	
+software	תוכנה	must_use	
+component	רכיב	must_use	
+service	שירות	must_use	
+services view	מבט שירותים	must_use	
+nuts-and-bolts view	מבט רכיבים בפועל	must_use	
+format	מבנה	must_use	
+order of messages	סדר ההודעות	must_use	
+event	אירוע	must_use	
+action	פעולה	must_use	
+host	מארח (host)	keep_en	מותר גם end system לפי הקשר | לא 'מחשב מארח' בכל פעם אם זה מסרבל
+end system	מערכת קצה	must_use	
+client	לקוח	must_use	
+server	שרת	must_use	
+data center	מרכז נתונים	must_use	
+access network	רשת גישה	must_use	
+network edge	קצה הרשת	must_use	
+network core	ליבת הרשת	must_use	
+ISP	ISP	keep_exact	Internet Service Provider; אפשר ספק אינטרנט בסוגריים
+Internet Service Provider	ספק שירותי אינטרנט (ISP)	keep_en	
+tier-1 ISP	ספק Tier-1	keep_en	לא לתרגם לדרגה 1 אם זה מבלבל
+regional ISP	ספק אזורי	must_use	
+content provider network	רשת ספק תוכן	must_use	
+link	קישור	must_use	
+wired link	קישור קווי	must_use	
+wireless link	קישור אלחוטי	must_use	
+fiber optic cable	סיב אופטי	must_use	
+Ethernet	Ethernet	keep_exact	
+WiFi	WiFi	keep_exact	
+802.11	802.11	keep_exact	
+DSL	DSL	keep_exact	Digital Subscriber Line
+Digital Subscriber Line	DSL	keep_exact	
+cable access network	רשת גישה בכבלים	must_use	
+cellular network	רשת סלולרית	must_use	
+LTE	LTE	keep_exact	
+4G	4G	keep_exact	
+5G	5G	keep_exact	
+transmission rate	קצב שידור	must_use	
+bit error rate	שיעור שגיאות ביטים	must_use	
+bit	ביט	must_use	
+byte	בית	must_use	
+bps	bps	keep_exact	bits per second
+Mbps	Mbps	keep_exact	
+Gbps	Gbps	keep_exact	
+packet	מנה (packet)	keep_en	לא לתרגם ל'חבילה' אם רוצים עקביות עם קורס; להשאיר packet בסוגריים | לא 'חבילה' אם רוצים עקביות; אם המרצה אומר חבילה אפשר לציין בסוגריים
+packets	מנות (packets)	keep_en	
+packet switch	מתג מנות	must_use	
+router	נתב	must_use	
+switch	מתג	must_use	בהקשר Link Layer: learning switch = מתג לומד
+packet switching	מיתוג מנות	must_use	
+circuit switching	מיתוג מעגלים	must_use	
+circuit	מעגל	must_use	
+connection	חיבור	must_use	בהקשר TCP אפשר גם connection | לא תמיד 'קשר'; TCP connection = חיבור TCP
+resources	משאבים	must_use	
+resource reservation	שמירת משאבים מראש	must_use	
+reserved resources	משאבים שמורים מראש	must_use	
+on demand	לפי דרישה	must_use	
+queue	תור	must_use	
+buffer	חוצץ (buffer)	keep_en	
+buffer overflow	גלישת חוצץ	must_use	
+congestion	גודש	must_use	לא 'עומס' אם רוצים מונח קורס מדויק
+congestion loss	אובדן עקב גודש	must_use	
+delay	השהיה	must_use	לא תמיד 'עיכוב'
+end-to-end delay	השהיה מקצה לקצה	must_use	
+nodal delay	השהיה בצומת	must_use	
+processing delay	השהיית עיבוד	must_use	
+queueing delay	השהיית תור	must_use	
+queuing delay	השהיית תור	must_use	כתיב חלופי
+transmission delay	השהיית שידור	must_use	
+propagation delay	השהיית התפשטות	must_use	
+store-and-forward	שמור-ואז-העבר (store-and-forward)	keep_en	
+throughput	תפוקה (throughput)	keep_en	לא 'מהירות'
+instantaneous throughput	תפוקה רגעית	must_use	
+average throughput	תפוקה ממוצעת	must_use	
+bottleneck link	קישור צוואר בקבוק	must_use	
+link utilization	ניצולת קישור	must_use	
+fair sharing	חלוקה הוגנת	must_use	
+multiplexing	ריבוב (multiplexing)	keep_en	
+FDM	FDM	keep_exact	Frequency Division Multiplexing
+TDM	TDM	keep_exact	Time Division Multiplexing
+Frequency Division Multiplexing	ריבוב בחלוקת תדר (FDM)	keep_en	
+Time Division Multiplexing	ריבוב בחלוקת זמן (TDM)	keep_en	
+protocol stack	מחסנית פרוטוקולים	must_use	
+Internet protocol stack	מחסנית פרוטוקולי האינטרנט	must_use	
+layer	שכבה	must_use	
+application layer	שכבת היישום	must_use	
+transport layer	שכבת התעבורה	must_use	
+network layer	שכבת הרשת	must_use	
+link layer	שכבת הקישור	must_use	
+physical layer	השכבה הפיזית	must_use	
+application-layer message	הודעת שכבת היישום	must_use	
+transport-layer segment	סגמנט שכבת התעבורה	must_use	
+segment	סגמנט	must_use	לא לתרגם ל'מקטע' אם זה TCP segment; מקטע מתאים יותר ל-video chunk
+network-layer datagram	דאטגרמת שכבת הרשת	must_use	
+datagram	דאטגרמה	must_use	
+link-layer frame	מסגרת שכבת הקישור	must_use	
+frame	מסגרת (frame)	keep_en	לא 'תמונה'
+payload	מטען נתונים (payload)	keep_en	
+header	כותרת (header)	keep_en	
+header field	שדה כותרת	must_use	
+encapsulation	אנקפסולציה / עטיפה	keep_en	אפשר 'עטיפה' אבל להשאיר אנגלית כדי לקשר למונח
+decapsulation	הסרת אנקפסולציה	keep_en	
+service model	מודל שירות	must_use	
+best-effort service	שירות מאמץ מיטבי (best-effort)	keep_en	
+client-server	לקוח-שרת	must_use	
+client-server architecture	ארכיטקטורת לקוח-שרת	must_use	
+P2P	P2P	keep_exact	peer-to-peer
+peer-to-peer	עמית-לעמית (P2P)	keep_en	
+peer	עמית	must_use	
+process	תהליך	must_use	
+socket	socket	keep_exact	לא לתרגם ל'שקע' | לא לתרגם ל'שקע'
+UDP socket	UDP socket	keep_exact	
+TCP socket	TCP socket	keep_exact	
+IP address	כתובת IP	keep_exact	
+port number	מספר פורט	must_use	
+port	פורט	must_use	
+destination address	כתובת יעד	must_use	
+source address	כתובת מקור	must_use	
+destination port	פורט יעד	must_use	
+source port	פורט מקור	must_use	
+HTTP	HTTP	keep_exact	
+HTTP GET	HTTP GET	keep_exact	
+GET request	בקשת GET	keep_exact	
+HTTP request	בקשת HTTP	keep_exact	
+HTTP response	תגובת HTTP	keep_exact	
+response code	קוד תגובה	must_use	
+response phrase	ביטוי תגובה	must_use	
+status code	קוד סטטוס	must_use	
+web server	שרת Web	keep_en	
+web client	לקוח Web	keep_en	
+browser	דפדפן	must_use	
+web cache	מטמון Web	keep_en	
+cache	מטמון (cache)	keep_en	
+caching	מטמון / caching	keep_en	לפי הקשר: פעולת שמירה במטמון
+conditional GET	GET מותנה	must_use	
+If-Modified-Since	If-Modified-Since	keep_exact	
+Last-Modified	Last-Modified	keep_exact	
+ETag	ETag	keep_exact	
+stateless	חסר מצב (stateless)	keep_en	
+persistent connection	חיבור מתמשך	must_use	
+non-persistent connection	חיבור לא מתמשך	must_use	
+cookie	cookie	keep_exact	אפשר עוגייה בסוגריים, אבל עדיף cookie בקורס
+HTTP/1.0	HTTP/1.0	keep_exact	
+HTTP/1.1	HTTP/1.1	keep_exact	
+HTTP/2	HTTP/2	keep_exact	
+object	אובייקט	must_use	בהקשר Web object
+URL	URL	keep_exact	
+URI	URI	keep_exact	
+HTML	HTML	keep_exact	
+SMTP	SMTP	keep_exact	
+IMAP	IMAP	keep_exact	
+mail server	שרת דואר	must_use	
+mail client	לקוח דואר	must_use	
+push protocol	פרוטוקול push	keep_en	
+pull protocol	פרוטוקול pull	keep_en	
+DNS	DNS	keep_exact	
+Domain Name System	מערכת שמות התחום (DNS)	keep_en	
+hostname	שם מארח (hostname)	keep_en	
+name server	שרת שמות	must_use	
+local DNS server	שרת DNS מקומי	keep_exact	
+root DNS server	שרת DNS שורש	keep_exact	
+TLD server	שרת TLD	keep_exact	
+authoritative DNS server	שרת DNS סמכותי	keep_exact	
+resource record	רשומת משאב (resource record)	keep_en	
+A record	רשומת A	keep_exact	
+CNAME	CNAME	keep_exact	
+MX	MX	keep_exact	
+NS	NS	keep_exact	
+iterative query	שאילתה איטרטיבית	must_use	
+recursive query	שאילתה רקורסיבית	must_use	
+DNS cache	מטמון DNS	keep_exact	
+TTL	TTL	keep_exact	Time To Live | Time To Live
+video streaming	הזרמת וידאו	must_use	
+CDN	CDN	keep_exact	
+Content Distribution Network	רשת הפצת תוכן (CDN)	keep_en	
+DASH	DASH	keep_exact	
+manifest file	קובץ manifest	keep_en	
+chunk	מקטע וידאו / chunk	keep_en	בהקשר DASH; לא לבלבל עם segment של TCP | Alternative/context: chunk / מקטע וידאו (context) ב-DASH זה chunk; לא segment
+encoding rate	קצב קידוד	must_use	
+adaptive streaming	הזרמה אדפטיבית	must_use	
+transport-layer services	שירותי שכבת התעבורה	must_use	
+host-to-host delivery	מסירה ממארח למארח	keep_en	
+process-to-process delivery	מסירה מתהליך לתהליך	must_use	
+demultiplexing	דה־ריבוב (demultiplexing)	keep_en	
+connectionless transport	תעבורה ללא חיבור	must_use	
+connection-oriented transport	תעבורה מוכוונת חיבור	must_use	
+UDP	UDP	keep_exact	
+TCP	TCP	keep_exact	
+reliable data transfer	העברת נתונים אמינה	must_use	
+reliability	אמינות	must_use	
+in-order delivery	מסירה לפי סדר	must_use	
+loss-free data transfer	העברת נתונים ללא אובדן	must_use	
+byte stream	זרם בתים	must_use	
+message boundary	גבול הודעה	must_use	
+flow control	בקרת זרימה	must_use	
+congestion control	בקרת גודש	must_use	
+checksum	checksum / סכום ביקורת	keep_en	
+Internet checksum	Internet checksum	keep_exact	
+one's complement	משלים לאחד	must_use	
+ACK	ACK	keep_exact	
+acknowledgment	אישור (ACK)	keep_en	
+cumulative acknowledgment	ACK מצטבר	keep_exact	
+NAK	NAK	keep_exact	
+negative acknowledgment	אישור שלילי (NAK)	keep_en	
+sequence number	מספר סידורי	must_use	
+acknowledgment number	מספר ACK	keep_exact	
+duplicate packet	מנה כפולה	must_use	
+duplicate detection	זיהוי כפילויות	must_use	
+corruption	שיבוש	must_use	
+bit error	שגיאת ביט	must_use	
+timeout	timeout / פקיעת זמן	keep_en	
+timer	טיימר	must_use	
+retransmission	שידור חוזר	must_use	
+stop-and-wait	עצור-והמתן (stop-and-wait)	keep_en	
+pipelining	pipelining / צינוריות	keep_en	
+pipeline	pipeline	keep_exact	
+in flight	בדרך / in flight	keep_en	מנות שנשלחו ועדיין לא אושרו
+GBN	GBN	keep_exact	Go-Back-N
+Go-Back-N	Go-Back-N	keep_exact	
+SR	SR	keep_exact	Selective Repeat
+Selective Repeat	Selective Repeat	keep_exact	
+send window	חלון שליחה	must_use	
+receive window	חלון קבלה	must_use	
+sliding window	חלון מחליק	must_use	
+window size	גודל חלון	must_use	
+rcv_base	rcv_base	keep_exact	
+snd_base	snd_base	keep_exact	
+MSS	MSS	keep_exact	Maximum Segment Size
+MTU	MTU	keep_exact	Maximum Transmission Unit
+RTT	RTT	keep_exact	Round-Trip Time
+SampleRTT	SampleRTT	keep_exact	
+EstimatedRTT	EstimatedRTT	keep_exact	
+DevRTT	DevRTT	keep_exact	
+TimeoutInterval	TimeoutInterval	keep_exact	
+EWMA	EWMA	keep_exact	exponentially weighted moving average
+exponentially weighted moving average	ממוצע נע משוקלל אקספוננציאלית (EWMA)	keep_en	
+three-way handshake	לחיצת יד תלת־שלבית	must_use	
+SYN	SYN	keep_exact	
+SYNACK	SYNACK	keep_exact	
+FIN	FIN	keep_exact	
+receive buffer	חוצץ קבלה	must_use	
+send buffer	חוצץ שליחה	must_use	
+rwnd	rwnd	keep_exact	receiver window
+cwnd	cwnd	keep_exact	congestion window
+congestion window	חלון גודש (cwnd)	keep_en	
+slow start	slow start / התחלה איטית	keep_en	
+congestion avoidance	הימנעות מגודש	must_use	
+fast retransmit	שידור חוזר מהיר	must_use	
+fast recovery	התאוששות מהירה	must_use	
+duplicate ACK	ACK כפול	keep_exact	
+triple duplicate ACK	שלושה ACK כפולים	keep_exact	
+TCP Reno	TCP Reno	keep_exact	
+TCP Tahoe	TCP Tahoe	keep_exact	
+AIMD	AIMD	keep_exact	Additive Increase Multiplicative Decrease
+additive increase	גידול חיבורי	must_use	
+multiplicative decrease	הקטנה כפלית	must_use	
+fairness	הוגנות	must_use	
+UDP header	כותרת UDP	keep_exact	
+TCP header	כותרת TCP	keep_exact	
+data plane	מישור הנתונים (data plane)	keep_en	
+control plane	מישור הבקרה (control plane)	keep_en	
+forwarding	העברה מקומית (forwarding)	keep_en	פעולה מקומית בנתב | לא לתרגם ל'ניתוב'
+routing	ניתוב (routing)	keep_en	פעולה גלובלית של קביעת מסלולים | לא לתרגם ל'העברה'
+forwarding table	טבלת forwarding	keep_en	אפשר טבלת העברה, אבל לשמור מונח
+routing table	טבלת ניתוב	must_use	
+longest prefix matching	התאמת הקידומת הארוכה ביותר	must_use	
+prefix	קידומת	must_use	
+destination prefix	קידומת יעד	must_use	
+interface	ממשק	must_use	
+output link	קישור יציאה	must_use	
+input link	קישור כניסה	must_use	
+router input port	פורט כניסה בנתב	must_use	
+router output port	פורט יציאה בנתב	must_use	
+switching fabric	מארג מיתוג	must_use	
+line card	כרטיס קו	must_use	
+packet scheduling	תזמון מנות	must_use	
+FIFO	FIFO	keep_exact	First-In First-Out
+priority queueing	תור עדיפויות	must_use	
+round robin	round robin	keep_exact	
+weighted fair queueing	תור הוגן משוקלל	must_use	
+head-of-line blocking	חסימת ראש־תור (HOL blocking)	keep_en	
+HOL blocking	HOL blocking	keep_exact	
+IP	IP	keep_exact	
+IPv4	IPv4	keep_exact	
+IPv6	IPv6	keep_exact	
+IP datagram	דאטגרת IP	keep_exact	
+subnet	תת־רשת	must_use	
+subnet mask	מסכת תת־רשת	must_use	
+CIDR	CIDR	keep_exact	
+slash notation	סימון slash	keep_en	לדוגמה /24
+DHCP	DHCP	keep_exact	
+NAT	NAT	keep_exact	Network Address Translation
+Network Address Translation	תרגום כתובות רשת (NAT)	keep_en	
+private address	כתובת פרטית	must_use	
+public address	כתובת ציבורית	must_use	
+fragmentation	פרגמנטציה	must_use	
+fragment	פרגמנט	must_use	בהקשר IP
+reassembly	הרכבה מחדש	must_use	
+protocol field	שדה protocol	keep_en	
+header checksum	checksum של הכותרת	keep_en	
+middlebox	middlebox	keep_exact	אפשר התקן ביניים בסוגריים
+firewall	חומת אש (firewall)	keep_en	
+OpenFlow	OpenFlow	keep_exact	
+flow table	טבלת flow	keep_en	
+match plus action	match-plus-action	keep_exact	אפשר התאמה ואז פעולה
+SDN	SDN	keep_exact	Software-Defined Networking
+link-state algorithm	אלגוריתם מצב־קישור	must_use	
+distance-vector algorithm	אלגוריתם וקטור־מרחק	must_use	
+Dijkstra's algorithm	אלגוריתם דייקסטרה	must_use	
+Dijkstra	דייקסטרה	must_use	
+Bellman-Ford	Bellman-Ford	keep_exact	
+least-cost path	מסלול בעל עלות מינימלית	must_use	
+shortest path	מסלול קצר ביותר	must_use	
+path cost	עלות מסלול	must_use	
+edge cost	עלות קשת	must_use	
+node	צומת	must_use	
+neighbor	שכן	must_use	
+link cost	עלות קישור	must_use	
+forwarding path	מסלול העברה	must_use	
+routing loop	לולאת ניתוב	must_use	
+count-to-infinity	count-to-infinity	keep_exact	אפשר 'ספירה לאינסוף' בסוגריים
+poisoned reverse	poisoned reverse	keep_exact	
+OSPF	OSPF	keep_exact	
+BGP	BGP	keep_exact	
+AS	AS	keep_exact	Autonomous System
+Autonomous System	מערכת אוטונומית (AS)	keep_en	
+intra-AS routing	ניתוב תוך־AS	keep_en	
+inter-AS routing	ניתוב בין־AS	keep_en	
+BGP policy	מדיניות BGP	keep_exact	
+hot potato routing	hot-potato routing	keep_exact	אפשר 'ניתוב תפוח אדמה חם' רק בהסבר
+route advertisement	פרסום נתיב	must_use	
+route withdrawal	משיכת נתיב	must_use	
+gateway router	נתב שער	must_use	
+internal router	נתב פנימי	must_use	
+border router	נתב גבול	must_use	
+customer network	רשת לקוח	must_use	
+provider network	רשת ספק	must_use	
+peer network	רשת עמיתה	must_use	
+valley-free routing	valley-free routing	keep_exact	
+ICMP	ICMP	keep_exact	
+traceroute	traceroute	keep_exact	
+ping	ping	keep_exact	
+link-layer addressing	מיעון שכבת הקישור	must_use	
+MAC address	כתובת MAC	keep_exact	
+MAC	MAC	keep_exact	
+ARP	ARP	keep_exact	Address Resolution Protocol
+Address Resolution Protocol	פרוטוקול ARP	keep_exact	
+Ethernet frame	מסגרת Ethernet	keep_exact	
+adapter	מתאם רשת	must_use	
+network interface card	כרטיס רשת (NIC)	keep_en	
+NIC	NIC	keep_exact	
+broadcast	שידור broadcast	keep_en	
+broadcast address	כתובת broadcast	keep_en	
+unicast	unicast	keep_exact	
+multicast	multicast	keep_exact	
+error detection	זיהוי שגיאות	must_use	
+error correction	תיקון שגיאות	must_use	
+parity bit	ביט זוגיות	must_use	
+two-dimensional parity	זוגיות דו־ממדית	must_use	
+CRC	CRC	keep_exact	Cyclic Redundancy Check
+Cyclic Redundancy Check	בדיקת יתירות מחזורית (CRC)	keep_en	
+generator polynomial	פולינום מחולל	must_use	
+multiple access protocol	פרוטוקול גישה מרובה	must_use	
+random access protocol	פרוטוקול גישה אקראית	must_use	
+channel partitioning	חלוקת ערוץ	must_use	
+taking turns	גישה לפי תורות	must_use	
+ALOHA	ALOHA	keep_exact	
+slotted ALOHA	slotted ALOHA	keep_exact	אפשר ALOHA מחורץ בסוגריים
+pure ALOHA	pure ALOHA	keep_exact	
+CSMA	CSMA	keep_exact	
+CSMA/CD	CSMA/CD	keep_exact	
+collision	התנגשות	must_use	
+collisions	התנגשויות	must_use	
+collision detection	זיהוי התנגשויות	must_use	
+carrier sensing	חישת נשא	must_use	
+transmission slot	חריץ שידור	must_use	
+slot	חריץ	must_use	
+efficiency	יעילות	must_use	
+learning switch	מתג לומד	must_use	
+switch table	טבלת מתג	must_use	
+self-learning	למידה עצמית	must_use	
+flooding	הצפה (flooding)	keep_en	
+VLAN	VLAN	keep_exact	
+spanning tree	עץ פורש	must_use	
+security	אבטחה	must_use	
+network security	אבטחת רשת	must_use	
+attack	התקפה	must_use	
+DoS	DoS	keep_exact	Denial of Service
+DDoS	DDoS	keep_exact	Distributed Denial of Service
+malware	נוזקה (malware)	keep_en	
+packet sniffer	packet sniffer	keep_exact	אפשר מרחרח מנות בסוגריים
+IP spoofing	IP spoofing	keep_exact	
+authentication	אימות	must_use	
+confidentiality	סודיות	must_use	
+integrity	שלמות	must_use	
+encryption	הצפנה	must_use	
+digital signature	חתימה דיגיטלית	must_use	
+access control	בקרת גישה	must_use	
+middleboxes	middleboxes	keep_exact	
+ARPAnet	ARPAnet	keep_exact	
+RFC	RFC	keep_exact	
+WWW	WWW	keep_exact	
+World Wide Web	World Wide Web	keep_exact	אפשר Web
+select all that apply	בחר את כל התשובות המתאימות	must_use	
+check all that apply	סמן את כל האפשרויות הנכונות	must_use	
+true or false	נכון או לא נכון	must_use	
+match	התאם	must_use	
+pull-down menu	תפריט נפתח	must_use	
+best completion	ההשלמה הטובה ביותר	must_use	
+which of the following	איזו/אילו מהאפשרויות הבאות	context	התאם יחיד/רבים לפי ההקשר
+consider the scenario	נתון התרחיש הבא	must_use	
+suppose	נניח	must_use	
+assume	הנח	must_use	
+compute	חשב	must_use	
+what is meant by	מה הכוונה ב־	must_use	
+purpose	מטרה	must_use	
+functionality	פונקציונליות	must_use	
+characteristics	מאפיינים	must_use	
+advantage	יתרון	must_use	
+disadvantage	חיסרון	must_use	
+mechanism	מנגנון	must_use	
+scenario	תרחיש	must_use	
+figure	איור	must_use	
+diagram	תרשים	must_use	
+listener	מאזין (listener)	context	בהקשר server socket/listening כן מאזין; לא לתרגם כל listening ל'מאזין' בלי הקשר
+loss	אובדן	avoid	לא 'הפסד'
+application	יישום	avoid	לא 'אפליקציה' בהקשר שכבת היישום, אלא אם מדובר באפליקציה ממש
+flow	זרימה (flow)	context	ב-OpenFlow/flow table להשאיר flow
