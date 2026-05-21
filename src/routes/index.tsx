@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Upload, FileText, AlertCircle } from "lucide-react";
-import { parseFile, autoMap, splitTags, type ParsedFile } from "@/lib/flashcards/parse";
+import { parseFile, autoMap, splitTags, cleanText, type ParsedFile } from "@/lib/flashcards/parse";
 import { useFlash } from "@/lib/flashcards/store";
 import { useT } from "@/lib/i18n";
 import type { ColumnMapping } from "@/lib/flashcards/types";
@@ -29,6 +29,18 @@ export const Route = createFileRoute("/")({
 const NONE = "__none__";
 const PREVIEW_CELL_CLASS =
   "max-w-sm px-3 py-2 align-top whitespace-pre-wrap break-words text-muted-foreground";
+
+function normalizeImageUrl(raw: string): string | undefined {
+  const value = raw.trim();
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+    return url.toString();
+  } catch {
+    return undefined;
+  }
+}
 
 function UploadPage() {
   const navigate = useNavigate();
@@ -76,16 +88,17 @@ function UploadPage() {
     }
     const cards = parsed.rows
       .map((r) => {
-        const front = (r[mapping.front!] ?? "").trim();
-        const back = (r[mapping.back!] ?? "").trim();
+        const front = cleanText(r[mapping.front!] ?? "");
+        const back = cleanText(r[mapping.back!] ?? "");
+        const imageUrl = mapping.image ? normalizeImageUrl(r[mapping.image] ?? "") : undefined;
         const tags = mapping.tags ? splitTags(r[mapping.tags] ?? "") : [];
         const difficulty = mapping.difficulty
-          ? (r[mapping.difficulty] ?? "").trim() || undefined
+          ? cleanText(r[mapping.difficulty] ?? "") || undefined
           : undefined;
         const priority = mapping.priority
-          ? (r[mapping.priority] ?? "").trim() || undefined
+          ? cleanText(r[mapping.priority] ?? "") || undefined
           : undefined;
-        return { front, back, tags, difficulty, priority };
+        return { front, back, imageUrl, tags, difficulty, priority };
       })
       .filter((c) => c.front && c.back);
 
@@ -144,9 +157,9 @@ function UploadPage() {
             dir="ltr"
             className="overflow-x-auto text-start text-xs leading-relaxed text-muted-foreground"
           >
-            {`Question,Answer,Tags
-What does DNS do?,Translates a domain into an IP address,"DNS,Networking"
-What is TCP?,A reliable connection-oriented transport protocol,TCP`}
+            {`Question,Answer,Tags,Image
+What does DNS do?,Translates a domain into an IP address,"DNS,Networking",https://example.com/dns.png
+What is TCP?,A reliable connection-oriented transport protocol,TCP,https://example.com/tcp.png`}
           </pre>
         </div>
 
@@ -206,6 +219,15 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
               value={mapping.back}
               onChange={(v) => setMapping({ ...mapping, back: v })}
               options={parsed.headers}
+            />
+            <MapSelect
+              label={t("image")}
+              value={mapping.image}
+              onChange={(v) => setMapping({ ...mapping, image: v })}
+              options={parsed.headers}
+              optional
+              noneLabel={t("none")}
+              placeholder={t("selectColumn")}
             />
             <MapSelect
               label={t("tags")}

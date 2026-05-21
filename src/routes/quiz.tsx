@@ -96,6 +96,17 @@ function QuizPage() {
         <div dir="auto" className="text-2xl font-medium leading-relaxed md:text-3xl">
           {card.front}
         </div>
+        {card.imageUrl && (
+          <div className="mt-5 overflow-hidden rounded-lg border border-border bg-muted/20">
+            <img
+              src={card.imageUrl}
+              alt={card.front}
+              className="max-h-80 w-full object-contain"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+        )}
 
         {session.mode === "written" && !revealed && (
           <Textarea
@@ -132,11 +143,7 @@ function QuizPage() {
         <div className="mt-auto pt-8">
           {!revealed ? (
             <div className="flex gap-2">
-              <Button
-                size="lg"
-                className="h-12 flex-1 text-base"
-                onClick={() => setRevealed(true)}
-              >
+              <Button size="lg" className="h-12 flex-1 text-base" onClick={() => setRevealed(true)}>
                 {t("showAnswer")}
               </Button>
               <Button size="lg" variant="ghost" className="h-12" onClick={skip}>
@@ -146,10 +153,30 @@ function QuizPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <RateBtn label={t("again")} hint={t("hintAgain")} color="rate-again" onClick={() => handleRate("again")} />
-              <RateBtn label={t("hard")} hint={t("hintHard")} color="rate-hard" onClick={() => handleRate("hard")} />
-              <RateBtn label={t("good")} hint={t("hintGood")} color="rate-good" onClick={() => handleRate("good")} />
-              <RateBtn label={t("easy")} hint={t("hintEasy")} color="rate-easy" onClick={() => handleRate("easy")} />
+              <RateBtn
+                label={t("again")}
+                hint={t("hintAgain")}
+                color="rate-again"
+                onClick={() => handleRate("again")}
+              />
+              <RateBtn
+                label={t("hard")}
+                hint={t("hintHard")}
+                color="rate-hard"
+                onClick={() => handleRate("hard")}
+              />
+              <RateBtn
+                label={t("good")}
+                hint={t("hintGood")}
+                color="rate-good"
+                onClick={() => handleRate("good")}
+              />
+              <RateBtn
+                label={t("easy")}
+                hint={t("hintEasy")}
+                color="rate-easy"
+                onClick={() => handleRate("easy")}
+              />
             </div>
           )}
         </div>

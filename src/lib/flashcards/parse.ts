@@ -13,23 +13,8 @@ const BACK_KEYS = ["back", "answer", "a", "response", "definition", "תשובה"
 const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגית"];
 const DIFF_KEYS = ["difficulty", "level", "רמה", "קושי"];
 const PRIO_KEYS = ["priority", "importance", "עדיפות"];
+const IMAGE_KEYS = ["image", "imageurl", "image_url", "img", "picture", "תמונה"];
 const MIN_PARTIAL_MATCH_LENGTH = 2;
-
-function detectDelimiter(text: string): string {
-  const guessed = Papa.parse<string[]>(text, {
-    preview: 10,
-    skipEmptyLines: true,
-    delimitersToGuess: [",", "\t", ";", "|"],
-  }).meta.delimiter;
-  if (guessed) return guessed;
-  const sample = text.split(/\r?\n/).slice(0, 10).join("\n");
-  const tabs = (sample.match(/\t/g) || []).length;
-  const commas = (sample.match(/,/g) || []).length;
-  const semis = (sample.match(/;/g) || []).length;
-  if (tabs > commas && tabs > semis) return "\t";
-  if (semis > commas) return ";";
-  return ",";
-}
 
 function looksLikeHeader(row: string[]): boolean {
   const normalize = (v: string) =>
@@ -53,10 +38,10 @@ function stripUtf8Bom(text: string): string {
 export async function parseFile(file: File): Promise<ParsedFile> {
   const text = stripUtf8Bom(await file.text());
   if (!text.trim()) throw new Error("The file is empty.");
-  const delimiter = detectDelimiter(text);
 
   const result = Papa.parse<string[]>(text, {
-    delimiter,
+    delimiter: "",
+    delimitersToGuess: [",", "\t", ";", "|"],
     skipEmptyLines: true,
   });
 
@@ -84,7 +69,7 @@ export async function parseFile(file: File): Promise<ParsedFile> {
     return obj;
   });
 
-  return { headers, rows, delimiter, hasHeader };
+  return { headers, rows, delimiter: result.meta.delimiter ?? ",", hasHeader };
 }
 
 export function autoMap(headers: string[]): Partial<ColumnMapping> {
@@ -111,10 +96,19 @@ export function autoMap(headers: string[]): Partial<ColumnMapping> {
   return {
     front: front ?? headers[0],
     back: back ?? headers[1],
+    image: find(IMAGE_KEYS),
     tags: find(TAG_KEYS),
     difficulty: find(DIFF_KEYS),
     priority: find(PRIO_KEYS),
   };
+}
+
+export function cleanText(s: string): string {
+  return s
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+\n/g, "\n")
+    .trim();
 }
 
 export function splitTags(raw: string): string[] {
