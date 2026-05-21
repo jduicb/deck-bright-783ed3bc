@@ -36,6 +36,16 @@ function splitImageUrls(raw: string): string[] {
     .filter((x): x is string => Boolean(x));
 }
 
+function splitOptions(raw: string): string[] | undefined {
+  const separator = /\r?\n|[;|]+/.test(raw) ? /\r?\n|[;|]+/ : /,+/;
+  const options = raw
+    .split(separator)
+    .map(cleanText)
+    .filter(Boolean);
+
+  return options.length ? options : undefined;
+}
+
 export function buildCardsFromParsed(
   parsed: ParsedFile,
   mapping: Partial<ColumnMapping>,
@@ -49,6 +59,7 @@ export function buildCardsFromParsed(
       const front = cleanText(r[mapping.front!] ?? "");
       const back = cleanText(r[mapping.back!] ?? "");
       const images = mapping.image ? splitImageUrls(r[mapping.image] ?? "") : [];
+      const options = mapping.options ? splitOptions(r[mapping.options] ?? "") : undefined;
       const tags = mapping.tags ? splitTags(r[mapping.tags] ?? "") : [];
       const difficulty = mapping.difficulty
         ? cleanText(r[mapping.difficulty] ?? "") || undefined
@@ -63,6 +74,7 @@ export function buildCardsFromParsed(
         image: images[0],
         imageUrl: images[0],
         images: images.length ? images : undefined,
+        options,
         tags,
         difficulty,
         priority,

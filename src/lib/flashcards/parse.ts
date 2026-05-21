@@ -18,6 +18,7 @@ const BACK_KEYS = ["back", "answer", "a", "response", "definition", "תשובה"
 const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגית"];
 const DIFF_KEYS = ["difficulty", "level", "רמה", "קושי"];
 const PRIO_KEYS = ["priority", "importance", "עדיפות"];
+const OPTION_KEYS = ["options", "choices", "answer_options", "distractors", "אפשרויות", "מסיחים"];
 const IMAGE_KEYS = [
   "images",
   "image",
@@ -120,6 +121,7 @@ export function autoMap(headers: string[]): Partial<ColumnMapping> {
     front: front ?? headers[0],
     back: back ?? headers[1],
     image: find(IMAGE_KEYS),
+    options: find(OPTION_KEYS),
     tags: find(TAG_KEYS),
     difficulty: find(DIFF_KEYS),
     priority: find(PRIO_KEYS),

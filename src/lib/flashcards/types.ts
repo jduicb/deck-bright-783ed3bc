@@ -4,6 +4,7 @@ export type Card = {
   id: string;
   front: string;
   back: string;
+  options?: string[];
   image?: string;
   imageUrl?: string;
   images?: string[];
@@ -30,6 +31,7 @@ export type ColumnMapping = {
   front: string;
   back: string;
   image?: string;
+  options?: string;
   tags?: string;
   difficulty?: string;
   priority?: string;

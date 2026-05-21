@@ -54,8 +54,12 @@ function parseExplicitOptions(front: string): ParsedOption[] {
 export function deriveQuestionInteraction(_card: {
   front: string;
   back: string;
+  options?: string[];
 }): PracticeInteraction {
-  const options = parseExplicitOptions(_card.front);
+  const explicitOptions = _card.options?.map((text) => text.trim()).filter(Boolean) ?? [];
+  const options = explicitOptions.length
+    ? explicitOptions.map((text, index) => ({ marker: String(index + 1), text }))
+    : parseExplicitOptions(_card.front);
   if (options.length < 2) return { kind: "typed" };
 
   const mappedOptions = options.map((option, index) => ({
