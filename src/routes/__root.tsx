@@ -40,9 +40,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          העמוד לא נטען
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">העמוד לא נטען</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           משהו השתבש. אפשר לנסות שוב או לחזור לעמוד הבית.
         </p>
@@ -74,10 +72,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ריקול — כרטיסיות מקובץ CSV" },
-      { name: "description", content: "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה. מקומי, פרטי וללא הרשמה." },
+      {
+        name: "description",
+        content:
+          "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה. מקומי, פרטי וללא הרשמה.",
+      },
       { name: "author", content: "ריקול" },
       { property: "og:title", content: "ריקול — כרטיסיות מקובץ CSV" },
-      { property: "og:description", content: "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה." },
+      {
+        property: "og:description",
+        content: "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

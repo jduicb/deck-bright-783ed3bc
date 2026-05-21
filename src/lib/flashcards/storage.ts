@@ -2,6 +2,7 @@ import type { Deck, SessionResult } from "./types";
 
 const DECK_KEY = "flashcards.deck.v1";
 const SESSION_KEY = "flashcards.lastSession.v1";
+const DEFAULT_DECK_LOADED_KEY = "defaultDeckLoaded";
 
 export function loadDeck(): Deck | null {
   if (typeof window === "undefined") return null;
@@ -22,6 +23,7 @@ export function clearDeck() {
   if (typeof window === "undefined") return;
   localStorage.removeItem(DECK_KEY);
   localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(DEFAULT_DECK_LOADED_KEY);
 }
 
 export function loadLastSession(): SessionResult | null {

@@ -1,13 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useFlash } from "@/lib/flashcards/store";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Languages } from "lucide-react";
-import { useI18n, useT, useLangBootstrap } from "@/lib/i18n";
+import { BookOpen } from "lucide-react";
+import { useT, useLangBootstrap } from "@/lib/i18n";
 
 export function AppHeader() {
   useLangBootstrap();
-  const { t, lang } = useT();
-  const setLang = useI18n((s) => s.setLang);
+  const { t } = useT();
   const deck = useFlash((s) => s.deck);
   const reset = useFlash((s) => s.resetDeck);
   const navigate = useNavigate();
@@ -42,15 +41,6 @@ export function AppHeader() {
               </Button>
             </>
           )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLang(lang === "en" ? "he" : "en")}
-            aria-label="החלפת שפה"
-          >
-            <Languages className="h-4 w-4" />
-            {lang === "en" ? "עב" : "EN"}
-          </Button>
         </div>
       </div>
     </header>

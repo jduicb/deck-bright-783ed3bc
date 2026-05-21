@@ -1,133 +1,8 @@
-import { create } from "zustand";
 import { useEffect } from "react";
-
-export type Lang = "en" | "he";
-
-type I18nState = {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-};
-
-const STORAGE_KEY = "flashcards.lang.v2";
-
-function initial(): Lang {
-  if (typeof window === "undefined") return "he";
-  const saved = localStorage.getItem(STORAGE_KEY) as Lang | null;
-  if (saved === "en" || saved === "he") return saved;
-  return "he";
-}
-
-export const useI18n = create<I18nState>((set) => ({
-  lang: "he",
-  setLang: (l) => {
-    if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, l);
-    set({ lang: l });
-  },
-}));
-
-export function useLangBootstrap() {
-  const lang = useI18n((s) => s.lang);
-  const setLang = useI18n((s) => s.setLang);
-  useEffect(() => {
-    setLang(initial());
-  }, [setLang]);
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
-  }, [lang]);
-}
 
 type Dict = Record<string, string | ((...args: string[]) => string)>;
 
-const en: Dict = {
-  appName: "Recall",
-  cards: "cards",
-  card: "card",
-  deck: "Deck",
-  newDeck: "New deck",
-  confirmReset: "Discard current deck and start over?",
-
-  // upload
-  uploadTitle: "Turn a spreadsheet into flashcards",
-  uploadSubtitle:
-    "Upload a CSV or TSV. Each row becomes one card. Everything stays in your browser.",
-  savedDeck: "You have a saved deck",
-  continue: "Continue",
-  chooseFile: "Choose a CSV or TSV file",
-  fileHint: "Comma- or tab-separated. Up to ~10MB.",
-  exampleFormat: "Example format",
-  preview: "Preview",
-  rowsDetected: "rows detected · delimiter:",
-  tab: "tab",
-  columnMapping: "Column mapping",
-  question: "Question / Front *",
-  answer: "Answer / Back *",
-  image: "Image",
-  tags: "Tags",
-  difficulty: "Difficulty",
-  priority: "Priority",
-  none: "— None —",
-  selectColumn: "Select column",
-  cancel: "Cancel",
-  createDeck: "Create deck",
-  errOneCol: "This file has only one column. A flashcard needs both a question and an answer.",
-  errReadFile: "Could not read file.",
-  errChooseCols: "Please choose which columns hold the question and the answer.",
-  errSameCol: "Question and answer must be different columns.",
-  errNoRows: "No valid rows found. Each card needs both a question and an answer.",
-
-  // deck
-  noDeck: "No deck yet",
-  noDeckSub: "Upload a CSV or TSV to get started.",
-  uploadFile: "Upload a file",
-  deckMeta: (cards: string, tags: string, mistakes: string) =>
-    `${cards} cards · ${tags} tags · ${mistakes} marked as mistake`,
-  clear: "Clear",
-  any: "Any",
-  studyMode: "Study mode",
-  modeFlashcard: "Flashcard",
-  modeFlashcardSub: "Think it, reveal, rate.",
-  modeWritten: "Written",
-  modeWrittenSub: "Type, reveal, self-grade.",
-  shuffle: "Shuffle",
-  studyN: "Study",
-  studyMistakes: "Study mistakes",
-  uploadDifferent: "Upload a different file",
-  allCards: "All cards",
-  mistakes: "Mistakes",
-
-  // quiz
-  endSession: "End session",
-  showAnswer: "Show answer",
-  skip: "Skip",
-  typeAnswer: "Type your answer…",
-  yourAnswer: "Your answer",
-  answerLabel: "Answer",
-  again: "Again",
-  hard: "Hard",
-  good: "Good",
-  easy: "Easy",
-  hintAgain: "< 1m",
-  hintHard: "later",
-  hintGood: "end",
-  hintEasy: "done",
-
-  // results
-  sessionComplete: "Session complete",
-  studied: "studied",
-  successRate: "success rate",
-  weakestTags: "Weakest tags",
-  miss: "miss",
-  misses: "misses",
-  missedCards: "Missed cards",
-  practiceMistakes: "Practice mistakes",
-  newSession: "New session",
-  backToDeck: "Back to deck",
-  noRecent: "No recent session.",
-};
-
-const he: Dict = {
+const he = {
   appName: "ריקול",
   cards: "כרטיסים",
   card: "כרטיס",
@@ -136,11 +11,12 @@ const he: Dict = {
   confirmReset: "למחוק את החפיסה הנוכחית ולהתחיל מחדש?",
 
   uploadTitle: "הפכו גיליון לכרטיסיות לימוד",
-  uploadSubtitle: "העלו קובץ CSV או TSV. כל שורה הופכת לכרטיס. הכול נשמר אצלכם בדפדפן.",
+  uploadSubtitle:
+    "העלו קובץ CSV או TSV. כל שורה תהפוך לכרטיס. הכל נשמר אצלכם בדפדפן.",
   savedDeck: "יש לכם חפיסה שמורה",
   continue: "המשך",
   chooseFile: "בחרו קובץ CSV או TSV",
-  fileHint: "מופרד בפסיקים או טאבים. עד כ-10MB.",
+  fileHint: "מופרד בפסיקים או בטאבים. עד כ-10MB.",
   exampleFormat: "פורמט לדוגמה",
   preview: "תצוגה מקדימה",
   rowsDetected: "שורות זוהו · מפריד:",
@@ -156,27 +32,27 @@ const he: Dict = {
   selectColumn: "בחרו עמודה",
   cancel: "ביטול",
   createDeck: "צרו חפיסה",
-  errOneCol: "בקובץ יש רק עמודה אחת. כרטיס חייב גם שאלה וגם תשובה.",
+  errOneCol: "בקובץ יש רק עמודה אחת. כרטיס צריך גם שאלה וגם תשובה.",
   errReadFile: "לא ניתן לקרוא את הקובץ.",
   errChooseCols: "בחרו אילו עמודות מכילות את השאלה ואת התשובה.",
   errSameCol: "השאלה והתשובה חייבות להיות בעמודות שונות.",
-  errNoRows: "לא נמצאו שורות תקינות. כל כרטיס חייב שאלה ותשובה.",
+  errNoRows: "לא נמצאו שורות תקינות. כל כרטיס צריך שאלה ותשובה.",
 
   noDeck: "אין חפיסה עדיין",
   noDeckSub: "העלו קובץ CSV או TSV כדי להתחיל.",
   uploadFile: "העלאת קובץ",
   deckMeta: (cards: string, tags: string, mistakes: string) =>
-    `${cards} כרטיסים · ${tags} תגיות · ${mistakes} סומנו כטעות`,
+    `${cards} כרטיסים · ${tags} תגיות · ${mistakes} סומנו כטעויות`,
   clear: "נקה",
-  any: "הכול",
+  any: "הכל",
   studyMode: "מצב לימוד",
-  modeFlashcard: "כרטיסייה",
-  modeFlashcardSub: "חשבו, חשפו, דרגו.",
+  modeFlashcard: "כרטיסיות",
+  modeFlashcardSub: "חושבים, חושפים, מדרגים.",
   modeWritten: "כתיבה",
-  modeWrittenSub: "כתבו, חשפו, דרגו עצמכם.",
-  shuffle: "ערבב",
-  studyN: "ללמוד",
-  studyMistakes: "ללמוד טעויות",
+  modeWrittenSub: "כותבים, חושפים, ומדרגים בעצמכם.",
+  shuffle: "ערבוב",
+  studyN: "למדו",
+  studyMistakes: "למדו טעויות",
   uploadDifferent: "העלאת קובץ אחר",
   allCards: "כל הכרטיסים",
   mistakes: "טעויות",
@@ -184,7 +60,7 @@ const he: Dict = {
   endSession: "סיים מפגש",
   showAnswer: "הצג תשובה",
   skip: "דלג",
-  typeAnswer: "כתבו את התשובה…",
+  typeAnswer: "כתבו את התשובה...",
   yourAnswer: "התשובה שלכם",
   answerLabel: "תשובה",
   again: "שוב",
@@ -192,8 +68,8 @@ const he: Dict = {
   good: "טוב",
   easy: "קל",
   hintAgain: "< דקה",
-  hintHard: "מאוחר יותר",
-  hintGood: "סוף",
+  hintHard: "אחר כך",
+  hintGood: "בסוף",
   hintEasy: "סיום",
 
   sessionComplete: "המפגש הסתיים",
@@ -207,17 +83,21 @@ const he: Dict = {
   newSession: "מפגש חדש",
   backToDeck: "חזרה לחפיסה",
   noRecent: "אין מפגש אחרון.",
-};
+} satisfies Dict;
 
-const dicts = { en, he };
+export function useLangBootstrap() {
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.lang = "he";
+    document.documentElement.dir = "rtl";
+  }, []);
+}
 
 export function useT() {
-  const lang = useI18n((s) => s.lang);
-  const dict = dicts[lang];
-  function t(key: keyof typeof en, ...args: string[]): string {
-    const v = (dict as Dict)[key] ?? (en as Dict)[key] ?? String(key);
-    if (typeof v === "function") return (v as (...a: string[]) => string)(...args);
-    return v as string;
+  function t(key: keyof typeof he, ...args: string[]): string {
+    const v = he[key];
+    if (typeof v === "function") return v(...args);
+    return v;
   }
-  return { t, lang };
+  return { t, lang: "he" as const };
 }

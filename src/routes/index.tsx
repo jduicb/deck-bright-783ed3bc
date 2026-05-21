@@ -36,7 +36,15 @@ export const Route = createFileRoute("/")({
 const NONE = "__none__";
 const DEFAULT_DECK_URL = "/decks/kurose_full_with_images.tsv";
 const DEFAULT_DECK_LOADED_KEY = "defaultDeckLoaded";
-const DEFAULT_DECK_NAME = "Kurose Full Deck";
+const DEFAULT_DECK_NAME = "חפיסת קורוס המלאה";
+const DEFAULT_DECK_MAPPING: Partial<ColumnMapping> = {
+  front: "Front",
+  back: "Back",
+  image: "Images",
+  tags: "Tags",
+  difficulty: "Difficulty",
+  priority: "Priority",
+};
 const PREVIEW_CELL_CLASS =
   "max-w-sm px-3 py-2 align-top whitespace-pre-wrap break-words text-muted-foreground";
 type ImportedCard = Omit<
@@ -126,16 +134,16 @@ function UploadPage() {
 
       try {
         const res = await fetch(DEFAULT_DECK_URL);
-        if (!res.ok) throw new Error(`Could not load default deck: ${res.status}`);
+        if (!res.ok) throw new Error(`לא ניתן לטעון את חפיסת ברירת המחדל: ${res.status}`);
 
         const text = await res.text();
         const parsedDefaultDeck = parseImportedText(text, {
           delimiter: "\t",
           defaultName: DEFAULT_DECK_NAME,
         });
-        const cards = cardsFromParsedFile(parsedDefaultDeck, autoMap(parsedDefaultDeck.headers));
+        const cards = cardsFromParsedFile(parsedDefaultDeck, DEFAULT_DECK_MAPPING);
 
-        if (cards.length === 0) throw new Error("No cards found in the default deck.");
+        if (cards.length === 0) throw new Error("לא נמצאו כרטיסים בחפיסת ברירת המחדל.");
 
         setDeck(cards, DEFAULT_DECK_NAME);
         localStorage.setItem(DEFAULT_DECK_LOADED_KEY, "true");

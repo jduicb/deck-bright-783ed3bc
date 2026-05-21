@@ -19,8 +19,8 @@ const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגי
 const DIFF_KEYS = ["difficulty", "level", "רמה", "קושי"];
 const PRIO_KEYS = ["priority", "importance", "עדיפות"];
 const IMAGE_KEYS = [
-  "image",
   "images",
+  "image",
   "imageurl",
   "image_url",
   "img",
@@ -50,9 +50,9 @@ function stripUtf8Bom(text: string): string {
   return text.replace(/^\uFEFF/, "");
 }
 
-export function parseImportedText(text: string, options: ParseImportedTextOptions = {}): ParsedFile {
-  text = stripUtf8Bom(text);
-  if (!text.trim()) throw new Error("The file is empty.");
+export function parseText(textInput: string, options: ParseImportedTextOptions = {}): ParsedFile {
+  const text = stripUtf8Bom(textInput);
+  if (!text.trim()) throw new Error("הקובץ ריק.");
 
   const result = Papa.parse<string[]>(text, {
     delimiter: options.delimiter ?? "",
@@ -61,7 +61,7 @@ export function parseImportedText(text: string, options: ParseImportedTextOption
   });
 
   const data = result.data.filter((r) => r.length > 0);
-  if (data.length === 0) throw new Error("No rows found in the file.");
+  if (data.length === 0) throw new Error("לא נמצאו שורות בקובץ.");
 
   const hasHeader = looksLikeHeader(data[0]);
   let headers: string[];
@@ -88,7 +88,11 @@ export function parseImportedText(text: string, options: ParseImportedTextOption
 }
 
 export async function parseFile(file: File): Promise<ParsedFile> {
-  return parseImportedText(await file.text());
+  return parseText(await file.text());
+}
+
+export function parseImportedText(text: string, options: ParseImportedTextOptions = {}): ParsedFile {
+  return parseText(text, options);
 }
 
 export function autoMap(headers: string[]): Partial<ColumnMapping> {
