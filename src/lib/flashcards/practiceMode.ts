@@ -19,7 +19,16 @@ function normalizeAnswer(value: string): string {
     .trim();
 }
 
-function optionMatchesAnswer(option: string, answer: string): boolean {
+function optionMatchesAnswer(option: string, answer: string, optionIndex: number): boolean {
+  const isNumericAnswer = /^[\d\s,]+$/.test(answer);
+  if (isNumericAnswer) {
+    const indices = answer.split(',').map(s => parseInt(s.trim(), 10));
+    if (indices.includes(optionIndex + 1)) {
+      return true;
+    }
+    return false;
+  }
+
   const normalizedOption = normalizeAnswer(option);
   const normalizedAnswer = normalizeAnswer(answer);
   if (!normalizedOption || !normalizedAnswer) return false;
@@ -65,7 +74,7 @@ export function deriveQuestionInteraction(_card: {
   const mappedOptions = options.map((option, index) => ({
     id: `${option.marker}-${index}`,
     text: option.text,
-    correct: optionMatchesAnswer(option.text, _card.back),
+    correct: optionMatchesAnswer(option.text, _card.back, index),
   }));
 
   if (!mappedOptions.some((option) => option.correct)) {
