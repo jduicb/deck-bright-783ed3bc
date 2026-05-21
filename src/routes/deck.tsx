@@ -12,8 +12,8 @@ import { useT } from "@/lib/i18n";
 export const Route = createFileRoute("/deck")({
   head: () => ({
     meta: [
-      { title: "Recall — Deck" },
-      { name: "description", content: "Review your deck and start a study session." },
+      { title: "ריקול — חפיסה" },
+      { name: "description", content: "בדקו את החפיסה והתחילו מפגש לימוד." },
     ],
   }),
   component: DeckPage,
@@ -218,8 +218,8 @@ function DeckPage() {
             start({
               description:
                 selectedTags.size > 0
-                  ? `Tags: ${Array.from(selectedTags).join(", ")}`
-                  : "All cards",
+                  ? `${t("tags")}: ${Array.from(selectedTags).join(", ")}`
+                  : t("allCards"),
             })
           }
         >
@@ -231,7 +231,7 @@ function DeckPage() {
           variant="outline"
           className="h-14 text-base"
           disabled={mistakeCount === 0}
-          onClick={() => start({ onlyMistakes: true, description: "Mistakes" })}
+          onClick={() => start({ onlyMistakes: true, description: t("mistakes") })}
         >
           {t("studyMistakes")} ({mistakeCount})
         </Button>

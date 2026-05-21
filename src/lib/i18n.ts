@@ -8,17 +8,17 @@ type I18nState = {
   setLang: (l: Lang) => void;
 };
 
-const STORAGE_KEY = "flashcards.lang.v1";
+const STORAGE_KEY = "flashcards.lang.v2";
 
 function initial(): Lang {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "he";
   const saved = localStorage.getItem(STORAGE_KEY) as Lang | null;
   if (saved === "en" || saved === "he") return saved;
-  return navigator.language?.toLowerCase().startsWith("he") ? "he" : "en";
+  return "he";
 }
 
 export const useI18n = create<I18nState>((set) => ({
-  lang: "en",
+  lang: "he",
   setLang: (l) => {
     if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, l);
     set({ lang: l });
@@ -94,6 +94,8 @@ const en: Dict = {
   studyN: "Study",
   studyMistakes: "Study mistakes",
   uploadDifferent: "Upload a different file",
+  allCards: "All cards",
+  mistakes: "Mistakes",
 
   // quiz
   endSession: "End session",
@@ -176,6 +178,8 @@ const he: Dict = {
   studyN: "ללמוד",
   studyMistakes: "ללמוד טעויות",
   uploadDifferent: "העלאת קובץ אחר",
+  allCards: "כל הכרטיסים",
+  mistakes: "טעויות",
 
   endSession: "סיים מפגש",
   showAnswer: "הצג תשובה",

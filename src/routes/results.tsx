@@ -10,8 +10,8 @@ import { useT } from "@/lib/i18n";
 export const Route = createFileRoute("/results")({
   head: () => ({
     meta: [
-      { title: "Recall — Results" },
-      { name: "description", content: "How your study session went." },
+      { title: "ריקול — תוצאות" },
+      { name: "description", content: "סיכום מפגש הלימוד שלכם." },
     ],
   }),
   component: ResultsPage,
@@ -54,7 +54,7 @@ function ResultsPage() {
       cardIds: result!.missedCardIds,
       mode: "flashcard",
       shuffle: true,
-      description: "Mistakes",
+      description: t("mistakes"),
     });
     navigate({ to: "/quiz" });
   }

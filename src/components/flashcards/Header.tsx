@@ -46,7 +46,7 @@ export function AppHeader() {
             variant="ghost"
             size="sm"
             onClick={() => setLang(lang === "en" ? "he" : "en")}
-            aria-label="Toggle language"
+            aria-label="החלפת שפה"
           >
             <Languages className="h-4 w-4" />
             {lang === "en" ? "עב" : "EN"}

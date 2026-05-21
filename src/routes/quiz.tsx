@@ -12,8 +12,8 @@ import { useT } from "@/lib/i18n";
 export const Route = createFileRoute("/quiz")({
   head: () => ({
     meta: [
-      { title: "Recall — Quiz" },
-      { name: "description", content: "Active-recall flashcard session." },
+      { title: "ריקול — תרגול" },
+      { name: "description", content: "מפגש כרטיסיות לתרגול זכירה פעילה." },
     ],
   }),
   component: QuizPage,

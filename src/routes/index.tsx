@@ -19,8 +19,8 @@ import type { ColumnMapping } from "@/lib/flashcards/types";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Upload — Recall" },
-      { name: "description", content: "Upload a CSV or TSV file to create a flashcard deck." },
+      { title: "העלאת קובץ — ריקול" },
+      { name: "description", content: "העלו קובץ CSV או TSV כדי ליצור חפיסת כרטיסיות." },
     ],
   }),
   component: UploadPage,
@@ -106,7 +106,7 @@ function UploadPage() {
       setError(t("errNoRows"));
       return;
     }
-    setDeck(cards, file?.name ?? "Deck");
+    setDeck(cards, file?.name ?? t("deck"));
     navigate({ to: "/deck" });
   }
 
@@ -157,9 +157,9 @@ function UploadPage() {
             dir="ltr"
             className="overflow-x-auto text-start text-xs leading-relaxed text-muted-foreground"
           >
-            {`Question,Answer,Tags,Image
-What does DNS do?,Translates a domain into an IP address,"DNS,Networking",https://example.com/dns.png
-What is TCP?,A reliable connection-oriented transport protocol,TCP,https://example.com/tcp.png`}
+            {`שאלה,תשובה,תגיות,תמונה
+מה DNS עושה?,מתרגם שם דומיין לכתובת IP,"DNS,רשתות",https://example.com/dns.png
+מה זה TCP?,פרוטוקול תעבורה אמין ומבוסס חיבור,TCP,https://example.com/tcp.png`}
           </pre>
         </div>
 
@@ -213,12 +213,14 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP,https://examp
               value={mapping.front}
               onChange={(v) => setMapping({ ...mapping, front: v })}
               options={parsed.headers}
+              placeholder={t("selectColumn")}
             />
             <MapSelect
               label={t("answer")}
               value={mapping.back}
               onChange={(v) => setMapping({ ...mapping, back: v })}
               options={parsed.headers}
+              placeholder={t("selectColumn")}
             />
             <MapSelect
               label={t("image")}
@@ -282,8 +284,8 @@ function MapSelect({
   onChange,
   options,
   optional,
-  noneLabel = "— None —",
-  placeholder = "Select column",
+  noneLabel = "— ללא —",
+  placeholder = "בחרו עמודה",
 }: {
   label: string;
   value?: string;
