@@ -13,6 +13,7 @@ const BACK_KEYS = ["back", "answer", "a", "response", "definition", "תשובה"
 const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגית"];
 const DIFF_KEYS = ["difficulty", "level", "רמה", "קושי"];
 const PRIO_KEYS = ["priority", "importance", "עדיפות"];
+const MIN_PARTIAL_MATCH_LENGTH = 2;
 
 function detectDelimiter(text: string): string {
   const guessed = Papa.parse<string[]>(text, {
@@ -45,8 +46,12 @@ function looksLikeHeader(row: string[]): boolean {
   );
 }
 
+function stripUtf8Bom(text: string): string {
+  return text.replace(/^\uFEFF/, "");
+}
+
 export async function parseFile(file: File): Promise<ParsedFile> {
-  const text = (await file.text()).replace(/^\uFEFF/, "");
+  const text = stripUtf8Bom(await file.text());
   if (!text.trim()) throw new Error("The file is empty.");
   const delimiter = detectDelimiter(text);
 
@@ -95,7 +100,7 @@ export function autoMap(headers: string[]): Partial<ColumnMapping> {
       const i = normalized.indexOf(k);
       if (i >= 0) return headers[i];
     }
-    for (const k of normalizedKeys.filter((x) => x.length >= 2)) {
+    for (const k of normalizedKeys.filter((x) => x.length >= MIN_PARTIAL_MATCH_LENGTH)) {
       const i = normalized.findIndex((h) => h.includes(k) || k.includes(h));
       if (i >= 0) return headers[i];
     }

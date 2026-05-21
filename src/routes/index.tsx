@@ -27,6 +27,8 @@ export const Route = createFileRoute("/")({
 });
 
 const NONE = "__none__";
+const PREVIEW_CELL_CLASS =
+  "max-w-sm px-3 py-2 align-top whitespace-pre-wrap break-words text-muted-foreground";
 
 function UploadPage() {
   const navigate = useNavigate();
@@ -181,12 +183,7 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
                 {parsed.rows.slice(0, 5).map((r, i) => (
                   <tr key={i} className="border-t border-border">
                     {parsed.headers.map((h) => (
-                      <td
-                        key={h}
-                        dir="auto"
-                        className="max-w-sm px-3 py-2 align-top whitespace-pre-wrap break-words text-muted-foreground"
-                        title={r[h]}
-                      >
+                      <td key={h} dir="auto" className={PREVIEW_CELL_CLASS} title={r[h]}>
                         {r[h]}
                       </td>
                     ))}
