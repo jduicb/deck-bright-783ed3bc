@@ -5,11 +5,12 @@ import { Card } from "@/components/ui/card";
 import { useFlash } from "@/lib/flashcards/store";
 import { loadLastSession } from "@/lib/flashcards/storage";
 import type { SessionResult } from "@/lib/flashcards/types";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
     meta: [
-      { title: "Results — Recall" },
+      { title: "Recall — Results" },
       { name: "description", content: "How your study session went." },
     ],
   }),
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/results")({
 
 function ResultsPage() {
   const navigate = useNavigate();
+  const { t } = useT();
   const deck = useFlash((s) => s.deck);
   const startSession = useFlash((s) => s.startSession);
   const hydrate = useFlash((s) => s.hydrate);
@@ -32,9 +34,9 @@ function ResultsPage() {
   if (!result || !deck) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <p className="text-muted-foreground">No recent session.</p>
+        <p className="text-muted-foreground">{t("noRecent")}</p>
         <Button className="mt-4" asChild>
-          <Link to="/deck">Back to deck</Link>
+          <Link to="/deck">{t("backToDeck")}</Link>
         </Button>
       </main>
     );
@@ -59,36 +61,39 @@ function ResultsPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Session complete</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{t("sessionComplete")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {result.total} card{result.total === 1 ? "" : "s"} studied
+        {result.total} {result.total === 1 ? t("card") : t("cards")} {t("studied")}
       </p>
 
       <Card className="mt-6 p-6">
         <div className="text-center">
-          <div className="text-5xl font-semibold tabular-nums">
+          <div dir="ltr" className="text-5xl font-semibold tabular-nums">
             {Math.round(success)}%
           </div>
-          <div className="mt-1 text-sm text-muted-foreground">success rate</div>
+          <div className="mt-1 text-sm text-muted-foreground">{t("successRate")}</div>
         </div>
         <div className="mt-6 grid grid-cols-4 gap-2 text-center text-sm">
-          <Stat label="Again" value={result.again} color="bg-rate-again text-rate-again-foreground" />
-          <Stat label="Hard" value={result.hard} color="bg-rate-hard text-rate-hard-foreground" />
-          <Stat label="Good" value={result.good} color="bg-rate-good text-rate-good-foreground" />
-          <Stat label="Easy" value={result.easy} color="bg-rate-easy text-rate-easy-foreground" />
+          <Stat label={t("again")} value={result.again} color="bg-rate-again text-rate-again-foreground" />
+          <Stat label={t("hard")} value={result.hard} color="bg-rate-hard text-rate-hard-foreground" />
+          <Stat label={t("good")} value={result.good} color="bg-rate-good text-rate-good-foreground" />
+          <Stat label={t("easy")} value={result.easy} color="bg-rate-easy text-rate-easy-foreground" />
         </div>
       </Card>
 
       {result.weakestTags.length > 0 && (
         <Card className="mt-4 p-5">
-          <h2 className="text-sm font-semibold">Weakest tags</h2>
+          <h2 className="text-sm font-semibold">{t("weakestTags")}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {result.weakestTags.map((t) => (
+            {result.weakestTags.map((tg) => (
               <span
-                key={t.tag}
+                key={tg.tag}
                 className="rounded-full border border-border px-3 py-1 text-xs"
               >
-                {t.tag} <span className="text-muted-foreground">· {t.misses} miss{t.misses === 1 ? "" : "es"}</span>
+                <span dir="auto">{tg.tag}</span>{" "}
+                <span className="text-muted-foreground">
+                  · {tg.misses} {tg.misses === 1 ? t("miss") : t("misses")}
+                </span>
               </span>
             ))}
           </div>
@@ -97,7 +102,9 @@ function ResultsPage() {
 
       {missedCards.length > 0 && (
         <Card className="mt-4 p-5">
-          <h2 className="text-sm font-semibold">Missed cards ({missedCards.length})</h2>
+          <h2 className="text-sm font-semibold">
+            {t("missedCards")} ({missedCards.length})
+          </h2>
           <ul className="mt-3 divide-y divide-border">
             {missedCards.map(
               (c) =>
@@ -118,13 +125,13 @@ function ResultsPage() {
 
       <div className="mt-6 grid gap-2 sm:grid-cols-3">
         <Button onClick={practiceMistakes} disabled={missedCards.length === 0}>
-          Practice mistakes
+          {t("practiceMistakes")}
         </Button>
         <Button variant="outline" asChild>
-          <Link to="/deck">New session</Link>
+          <Link to="/deck">{t("newSession")}</Link>
         </Button>
         <Button variant="ghost" asChild>
-          <Link to="/deck">Back to deck</Link>
+          <Link to="/deck">{t("backToDeck")}</Link>
         </Button>
       </div>
     </main>
@@ -134,7 +141,9 @@ function ResultsPage() {
 function Stat({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <div className={`rounded-lg ${color} p-3`}>
-      <div className="text-2xl font-semibold tabular-nums">{value}</div>
+      <div dir="ltr" className="text-2xl font-semibold tabular-nums">
+        {value}
+      </div>
       <div className="text-xs opacity-80">{label}</div>
     </div>
   );
