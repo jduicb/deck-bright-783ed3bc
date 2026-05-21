@@ -48,36 +48,27 @@ function insertAt<T>(arr: T[], idx: number, item: T): T[] {
   return [...arr.slice(0, i), item, ...arr.slice(i)];
 }
 
-const DEFAULT_DECK_URL = "/decks/kurose_full_with_images.tsv";
+const DEFAULT_DECK_URL = "/decks/study_mate_kurose_merged.tsv";
 const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Deck";
-const DEFAULT_DECK_NAME = "Kurose Full Generated Deck";
+const DEFAULT_DECK_NAME = "Kurose Merged Ultimate Deck";
 const DEFAULT_MAPPING: Partial<ColumnMapping> = {
   front: "Front",
   back: "Back",
   tags: "Tags",
   image: "Images",
-  priority: "Priority",
-  difficulty: "QuestionType",
+  options: "Options",
 };
 
 function isOldKuroseDeck(deck: Deck): boolean {
+  if (deck.name === DEFAULT_DECK_NAME) return false;
   if (deck.name === LEGACY_DEFAULT_DECK_NAME) return true;
 
   const nameLooksKurose = /kurose/i.test(deck.name);
-  const hasOldGeneratedText = deck.cards.some(
-    (card) =>
-      card.front.includes("Explain / recall") ||
-      card.front.includes("<br>") ||
-      card.front.includes("&lt;br") ||
-      card.back.includes("<br>") ||
-      card.back.includes("&lt;br"),
-  );
-
-  return nameLooksKurose && (deck.cards.length !== 397 || hasOldGeneratedText);
+  return nameLooksKurose && deck.cards.length !== 594 && deck.cards.length !== 397;
 }
 
 function isCurrentDefaultDeck(deck: Deck): boolean {
-  return deck.name === DEFAULT_DECK_NAME && deck.cards.length === 397 && !isOldKuroseDeck(deck);
+  return deck.name === DEFAULT_DECK_NAME && deck.cards.length === 594 && !isOldKuroseDeck(deck);
 }
 
 type ImportedCard = Omit<
