@@ -50,7 +50,8 @@ const en: Dict = {
 
   // upload
   uploadTitle: "Turn a spreadsheet into flashcards",
-  uploadSubtitle: "Upload a CSV or TSV. Each row becomes one card. Everything stays in your browser.",
+  uploadSubtitle:
+    "Upload a CSV or TSV. Each row becomes one card. Everything stays in your browser.",
   savedDeck: "You have a saved deck",
   continue: "Continue",
   chooseFile: "Choose a CSV or TSV file",
@@ -62,7 +63,9 @@ const en: Dict = {
   columnMapping: "Column mapping",
   question: "Question / Front *",
   answer: "Answer / Back *",
+  image: "Image",
   tags: "Tags",
+  difficulty: "Difficulty",
   priority: "Priority",
   none: "— None —",
   selectColumn: "Select column",
@@ -143,7 +146,9 @@ const he: Dict = {
   columnMapping: "מיפוי עמודות",
   question: "שאלה / חזית *",
   answer: "תשובה / גב *",
+  image: "תמונה",
   tags: "תגיות",
+  difficulty: "קושי",
   priority: "עדיפות",
   none: "— ללא —",
   selectColumn: "בחרו עמודה",

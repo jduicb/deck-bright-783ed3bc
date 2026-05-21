@@ -8,36 +8,40 @@ export type ParsedFile = {
   hasHeader: boolean;
 };
 
-const FRONT_KEYS = ["front", "question", "q", "prompt", "term"];
-const BACK_KEYS = ["back", "answer", "a", "response", "definition"];
-const TAG_KEYS = ["tags", "tag", "category", "categories"];
-const DIFF_KEYS = ["difficulty", "level"];
-const PRIO_KEYS = ["priority", "importance"];
-
-function detectDelimiter(text: string): string {
-  const sample = text.split("\n").slice(0, 10).join("\n");
-  const tabs = (sample.match(/\t/g) || []).length;
-  const commas = (sample.match(/,/g) || []).length;
-  const semis = (sample.match(/;/g) || []).length;
-  if (tabs > commas && tabs > semis) return "\t";
-  if (semis > commas) return ";";
-  return ",";
-}
+const FRONT_KEYS = ["front", "question", "q", "prompt", "term", "שאלה", "חזית"];
+const BACK_KEYS = ["back", "answer", "a", "response", "definition", "תשובה", "גב"];
+const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגית"];
+const DIFF_KEYS = ["difficulty", "level", "רמה", "קושי"];
+const PRIO_KEYS = ["priority", "importance", "עדיפות"];
+const IMAGE_KEYS = ["image", "imageurl", "image_url", "img", "picture", "תמונה"];
+const MIN_PARTIAL_MATCH_LENGTH = 2;
 
 function looksLikeHeader(row: string[]): boolean {
-  const joined = row.join(" ").toLowerCase();
-  return [...FRONT_KEYS, ...BACK_KEYS, ...TAG_KEYS].some((k) =>
-    row.some((c) => c.trim().toLowerCase() === k),
-  ) || /question|answer|front|back/i.test(joined);
+  const normalize = (v: string) =>
+    v
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "");
+  const normalizedRow = row.map(normalize);
+  const headerKeys = [...FRONT_KEYS, ...BACK_KEYS, ...TAG_KEYS].map(normalize);
+  const joined = normalizedRow.join(" ");
+  return (
+    headerKeys.some((k) => normalizedRow.includes(k)) ||
+    /question|answer|front|back|שאלה|תשובה/.test(joined)
+  );
+}
+
+function stripUtf8Bom(text: string): string {
+  return text.replace(/^\uFEFF/, "");
 }
 
 export async function parseFile(file: File): Promise<ParsedFile> {
-  const text = await file.text();
+  const text = stripUtf8Bom(await file.text());
   if (!text.trim()) throw new Error("The file is empty.");
-  const delimiter = detectDelimiter(text);
 
   const result = Papa.parse<string[]>(text, {
-    delimiter,
+    delimiter: "",
+    delimitersToGuess: [",", "\t", ";", "|"],
     skipEmptyLines: true,
   });
 
@@ -65,14 +69,24 @@ export async function parseFile(file: File): Promise<ParsedFile> {
     return obj;
   });
 
-  return { headers, rows, delimiter, hasHeader };
+  return { headers, rows, delimiter: result.meta.delimiter ?? ",", hasHeader };
 }
 
 export function autoMap(headers: string[]): Partial<ColumnMapping> {
-  const lower = headers.map((h) => h.trim().toLowerCase());
+  const normalize = (v: string) =>
+    v
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "");
+  const normalized = headers.map(normalize);
   const find = (keys: string[]) => {
-    for (const k of keys) {
-      const i = lower.indexOf(k);
+    const normalizedKeys = keys.map(normalize);
+    for (const k of normalizedKeys) {
+      const i = normalized.indexOf(k);
+      if (i >= 0) return headers[i];
+    }
+    for (const k of normalizedKeys.filter((x) => x.length >= MIN_PARTIAL_MATCH_LENGTH)) {
+      const i = normalized.findIndex((h) => h.includes(k) || k.includes(h));
       if (i >= 0) return headers[i];
     }
     return undefined;
@@ -82,10 +96,19 @@ export function autoMap(headers: string[]): Partial<ColumnMapping> {
   return {
     front: front ?? headers[0],
     back: back ?? headers[1],
+    image: find(IMAGE_KEYS),
     tags: find(TAG_KEYS),
     difficulty: find(DIFF_KEYS),
     priority: find(PRIO_KEYS),
   };
+}
+
+export function cleanText(s: string): string {
+  return s
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+\n/g, "\n")
+    .trim();
 }
 
 export function splitTags(raw: string): string[] {
