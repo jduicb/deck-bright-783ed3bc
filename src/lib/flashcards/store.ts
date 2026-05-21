@@ -57,6 +57,22 @@ const DEFAULT_MAPPING: Partial<ColumnMapping> = {
   difficulty: "QuestionType",
 };
 
+function isOldKuroseDeck(deck: Deck): boolean {
+  if (deck.name === LEGACY_DEFAULT_DECK_NAME) return true;
+
+  const nameLooksKurose = /kurose/i.test(deck.name);
+  const hasOldGeneratedText = deck.cards.some(
+    (card) =>
+      card.front.includes("Explain / recall") ||
+      card.front.includes("<br>") ||
+      card.front.includes("&lt;br") ||
+      card.back.includes("<br>") ||
+      card.back.includes("&lt;br"),
+  );
+
+  return nameLooksKurose && (deck.cards.length !== 397 || hasOldGeneratedText);
+}
+
 type ImportedCard = Omit<
   Card,
   | "id"
@@ -119,7 +135,7 @@ export const useFlash = create<FlashState>((set, get) => ({
   },
   loadDefaultDeck: async () => {
     const existing = loadDeck();
-    if (existing && existing.name !== LEGACY_DEFAULT_DECK_NAME) {
+    if (existing && !isOldKuroseDeck(existing)) {
       set({ deck: existing, hydrated: true });
       return;
     }

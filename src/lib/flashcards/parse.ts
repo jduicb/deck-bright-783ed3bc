@@ -128,9 +128,11 @@ export function autoMap(headers: string[]): Partial<ColumnMapping> {
 
 export function cleanText(s: string): string {
   return s
+    .replace(/&lt;br\s*\/?&gt;/gi, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/&nbsp;/gi, " ")
     .replace(/\s+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
