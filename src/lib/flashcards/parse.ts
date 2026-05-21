@@ -13,7 +13,17 @@ const BACK_KEYS = ["back", "answer", "a", "response", "definition", "תשובה"
 const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגית"];
 const DIFF_KEYS = ["difficulty", "level", "רמה", "קושי"];
 const PRIO_KEYS = ["priority", "importance", "עדיפות"];
-const IMAGE_KEYS = ["image", "imageurl", "image_url", "img", "picture", "תמונה"];
+const IMAGE_KEYS = [
+  "image",
+  "images",
+  "imageurl",
+  "image_url",
+  "img",
+  "picture",
+  "figure",
+  "diagram",
+  "תמונה",
+];
 const MIN_PARTIAL_MATCH_LENGTH = 2;
 
 function looksLikeHeader(row: string[]): boolean {

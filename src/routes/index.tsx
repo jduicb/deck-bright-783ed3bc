@@ -33,6 +33,7 @@ const PREVIEW_CELL_CLASS =
 function normalizeImageUrl(raw: string): string | undefined {
   const value = raw.trim();
   if (!value) return undefined;
+  if (value.startsWith("/")) return value;
   try {
     const url = new URL(value);
     if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
@@ -40,6 +41,13 @@ function normalizeImageUrl(raw: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+function splitImageUrls(raw: string): string[] {
+  return raw
+    .split(";")
+    .map((x) => normalizeImageUrl(x))
+    .filter((x): x is string => Boolean(x));
 }
 
 function UploadPage() {
@@ -90,7 +98,9 @@ function UploadPage() {
       .map((r) => {
         const front = cleanText(r[mapping.front!] ?? "");
         const back = cleanText(r[mapping.back!] ?? "");
-        const imageUrl = mapping.image ? normalizeImageUrl(r[mapping.image] ?? "") : undefined;
+        const images = mapping.image ? splitImageUrls(r[mapping.image] ?? "") : [];
+        const image = images[0];
+        const imageUrl = image;
         const tags = mapping.tags ? splitTags(r[mapping.tags] ?? "") : [];
         const difficulty = mapping.difficulty
           ? cleanText(r[mapping.difficulty] ?? "") || undefined
@@ -98,7 +108,16 @@ function UploadPage() {
         const priority = mapping.priority
           ? cleanText(r[mapping.priority] ?? "") || undefined
           : undefined;
-        return { front, back, imageUrl, tags, difficulty, priority };
+        return {
+          front,
+          back,
+          image,
+          imageUrl,
+          images: images.length ? images : undefined,
+          tags,
+          difficulty,
+          priority,
+        };
       })
       .filter((c) => c.front && c.back);
 

@@ -96,10 +96,20 @@ function QuizPage() {
         <div dir="auto" className="text-2xl font-medium leading-relaxed md:text-3xl">
           {card.front}
         </div>
-        {card.imageUrl && (
+        {card.images?.map((src, index) => (
+          <img
+            key={`${src}-${index}`}
+            src={src}
+            alt={card.front}
+            className="max-w-full rounded-xl mx-auto my-3"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+          />
+        ))}
+        {!card.images?.length && (card.image ?? card.imageUrl) && (
           <div className="mt-5 overflow-hidden rounded-lg border border-border bg-muted/20">
             <img
-              src={card.imageUrl}
+              src={card.image ?? card.imageUrl}
               alt={card.front}
               className="max-h-80 w-full object-contain"
               loading="lazy"

@@ -4,7 +4,9 @@ export type Card = {
   id: string;
   front: string;
   back: string;
+  image?: string;
   imageUrl?: string;
+  images?: string[];
   tags: string[];
   difficulty?: string;
   priority?: string;
