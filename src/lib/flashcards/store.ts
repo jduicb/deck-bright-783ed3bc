@@ -24,8 +24,9 @@ type FlashState = {
   deck: Deck | null;
   session: SessionState | null;
   hydrated: boolean;
+  language: "en" | "he";
   hydrate: () => void;
-  loadDefaultDeck: () => Promise<void>;
+  loadDefaultDeck: (lang?: "en" | "he") => Promise<void>;
   setDeck: (cards: Omit<Card, "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake">[], name: string) => void;
   resetDeck: () => void;
   startSession: (opts: { cardIds: string[]; mode: StudyMode; shuffle?: boolean; description: string }) => void;
@@ -48,10 +49,16 @@ function insertAt<T>(arr: T[], idx: number, item: T): T[] {
   return [...arr.slice(0, i), item, ...arr.slice(i)];
 }
 
-const DEFAULT_DECK_URL = "/decks/study_mate_kurose_merged.tsv";
-const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Deck";
-const DEFAULT_DECK_NAME = "Kurose Merged Ultimate Deck";
+const DEFAULT_DECK_NAME_EN = "Kurose Merged Ultimate Deck";
+const DEFAULT_DECK_NAME_HE = "Kurose Merged Ultimate Deck (Hebrew)";
+const DEFAULT_DECK_URL_EN = "/decks/study_mate_kurose_merged.tsv";
+const DEFAULT_DECK_URL_HE = "/decks/study_mate_kurose_merged_he.tsv";
+const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Generated Deck";
+
+const DEFAULT_DECK_VERSION = "kurose-merged-v1";
+
 const DEFAULT_MAPPING: Partial<ColumnMapping> = {
+  cardId: "CardID",
   front: "Front",
   back: "Back",
   tags: "Tags",
@@ -61,15 +68,16 @@ const DEFAULT_MAPPING: Partial<ColumnMapping> = {
 };
 
 function isOldKuroseDeck(deck: Deck): boolean {
-  if (deck.name === DEFAULT_DECK_NAME) return false;
+  if (deck.version === DEFAULT_DECK_VERSION) return false;
   if (deck.name === LEGACY_DEFAULT_DECK_NAME) return true;
 
   const nameLooksKurose = /kurose/i.test(deck.name);
-  return nameLooksKurose && deck.cards.length !== 594 && deck.cards.length !== 397;
+  return nameLooksKurose && deck.version !== DEFAULT_DECK_VERSION;
 }
 
-function isCurrentDefaultDeck(deck: Deck): boolean {
-  return deck.name === DEFAULT_DECK_NAME && deck.cards.length === 594 && !isOldKuroseDeck(deck);
+function isCurrentDefaultDeck(deck: Deck, lang: "en" | "he"): boolean {
+  const expectedName = lang === "he" ? DEFAULT_DECK_NAME_HE : DEFAULT_DECK_NAME_EN;
+  return deck.name === expectedName && deck.version === DEFAULT_DECK_VERSION;
 }
 
 type ImportedCard = Omit<
@@ -83,14 +91,15 @@ type ImportedCard = Omit<
   | "isMistake"
 >;
 
-function createDeck(cards: ImportedCard[], name: string): Deck {
+function createDeck(cards: ImportedCard[], name: string, version?: string): Deck {
   return {
     id: nanoid(),
     name,
+    version,
     createdAt: Date.now(),
     cards: cards.map((c) => ({
       ...c,
-      id: nanoid(),
+      id: c.cardId || nanoid(),
       timesSeen: 0,
       timesAgain: 0,
       timesHard: 0,
@@ -128,30 +137,37 @@ export const useFlash = create<FlashState>((set, get) => ({
   deck: null,
   session: null,
   hydrated: false,
+  language: "en",
   hydrate: () => {
     const d = loadDeck();
-    set({ deck: d, hydrated: true });
+    let language: "en" | "he" = "en";
+    if (d && d.name === DEFAULT_DECK_NAME_HE) {
+      language = "he";
+    }
+    set({ deck: d, hydrated: true, language });
   },
-  loadDefaultDeck: async () => {
+  loadDefaultDeck: async (lang = "en") => {
     const existing = loadDeck();
-    if (existing && isCurrentDefaultDeck(existing)) {
-      set({ deck: existing, hydrated: true });
+    if (existing && isCurrentDefaultDeck(existing, lang as "en" | "he")) {
+      set({ deck: existing, hydrated: true, language: lang as "en" | "he" });
       return;
     }
 
     try {
-      const res = await fetch(DEFAULT_DECK_URL);
-      if (!res.ok) throw new Error("Could not load default deck.");
+      const url = lang === "he" ? DEFAULT_DECK_URL_HE : DEFAULT_DECK_URL_EN;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
 
       const parsed = parseText(await res.text(), { delimiter: "\t" });
       const cards = buildCardsFromParsed(parsed, DEFAULT_MAPPING);
       if (cards.length === 0) throw new Error("No cards found in default deck.");
 
-      const deck = createDeck(cards, DEFAULT_DECK_NAME);
+      const expectedName = lang === "he" ? DEFAULT_DECK_NAME_HE : DEFAULT_DECK_NAME_EN;
+      const deck = createDeck(cards, expectedName, DEFAULT_DECK_VERSION);
       saveDeck(deck);
-      set({ deck, hydrated: true });
+      set({ deck, session: null, hydrated: true, language: lang as "en" | "he" });
     } catch (error) {
-      set({ deck: null, hydrated: true });
+      set({ deck: null, session: null, hydrated: true });
       throw error;
     }
   },

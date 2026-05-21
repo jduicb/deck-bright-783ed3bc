@@ -12,6 +12,7 @@ export type Card = {
   difficulty?: string;
   priority?: string;
   source?: string;
+  cardId?: string;
   chapter?: number;
   section?: number;
   timesSeen: number;
@@ -26,6 +27,7 @@ export type Card = {
 export type Deck = {
   id: string;
   name: string;
+  version?: string;
   createdAt: number;
   cards: Card[];
 };
@@ -39,6 +41,7 @@ export type ColumnMapping = {
   difficulty?: string;
   priority?: string;
   source?: string;
+  cardId?: string;
 };
 
 export type StudyMode = "mcq_or_typed" | "typed";

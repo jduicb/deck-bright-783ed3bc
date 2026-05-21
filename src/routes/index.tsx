@@ -26,6 +26,7 @@ function PracticeHomePage() {
   const hydrated = useFlash((s) => s.hydrated);
   const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
   const startSession = useFlash((s) => s.startSession);
+  const language = useFlash((s) => s.language);
   const [mode, setMode] = useState<StudyMode>("mcq_or_typed");
   const [loadError, setLoadError] = useState<string | null>(null);
   
@@ -115,6 +116,26 @@ function PracticeHomePage() {
                 {mcqCount}
               </div>
               <div className="text-[11px] text-muted-foreground">אמריקאיות</div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-1.5">
+            <Label>שפה / Language</Label>
+            <div className="flex items-center gap-2 rounded-lg border p-1">
+              <button
+                type="button"
+                onClick={() => loadDefaultDeck("he")}
+                className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${language === "he" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted"}`}
+              >
+                עברית
+              </button>
+              <button
+                type="button"
+                onClick={() => loadDefaultDeck("en")}
+                className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${language === "en" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted"}`}
+              >
+                English
+              </button>
             </div>
           </div>
 

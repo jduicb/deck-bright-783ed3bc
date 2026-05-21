@@ -58,6 +58,7 @@ export function buildCardsFromParsed(
     .map((r) => {
       const front = cleanText(r[mapping.front!] ?? "");
       const back = cleanText(r[mapping.back!] ?? "");
+      const cardId = mapping.cardId ? cleanText(r[mapping.cardId] ?? "") || undefined : undefined;
       const images = mapping.image ? splitImageUrls(r[mapping.image] ?? "") : [];
       const options = mapping.options ? splitOptions(r[mapping.options] ?? "") : undefined;
       const tags = mapping.tags ? splitTags(r[mapping.tags] ?? "") : [];
@@ -82,6 +83,7 @@ export function buildCardsFromParsed(
       }
 
       return {
+        cardId,
         front,
         back,
         image: images[0],
