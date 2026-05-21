@@ -1,6 +1,5 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useFlash } from "@/lib/flashcards/store";
-import { Button } from "@/components/ui/button";
 import { BookOpen } from "lucide-react";
 import { useT, useLangBootstrap } from "@/lib/i18n";
 
@@ -8,8 +7,6 @@ export function AppHeader() {
   useLangBootstrap();
   const { t } = useT();
   const deck = useFlash((s) => s.deck);
-  const reset = useFlash((s) => s.resetDeck);
-  const navigate = useNavigate();
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
@@ -18,29 +15,8 @@ export function AppHeader() {
           <BookOpen className="h-5 w-5 text-primary" />
           <span>{t("appName")}</span>
         </Link>
-        <div className="flex items-center gap-2 text-sm">
-          {deck && (
-            <>
-              <span className="hidden text-muted-foreground sm:inline">
-                {deck.cards.length} {t("cards")}
-              </span>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/deck">{t("deck")}</Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  if (confirm(t("confirmReset"))) {
-                    reset();
-                    navigate({ to: "/" });
-                  }
-                }}
-              >
-                {t("newDeck")}
-              </Button>
-            </>
-          )}
+        <div className="text-sm text-muted-foreground">
+          {deck ? `${deck.cards.length} שאלות` : "תרגול Kurose"}
         </div>
       </div>
     </header>

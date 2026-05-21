@@ -4,11 +4,14 @@ import type { Card, ColumnMapping, Deck, Rating, SessionResult, StudyMode } from
 import { loadDeck, saveDeck, saveLastSession, clearDeck } from "./storage";
 import { parseText } from "./parse";
 import { buildCardsFromParsed } from "./buildCards";
+import { deriveQuestionInteraction } from "./practiceMode";
+import type { QuestionInteractionKind } from "./types";
 
 type SessionState = {
   queue: string[]; // remaining card ids in order
   currentId: string | null;
   mode: StudyMode;
+  cardModes: Record<string, QuestionInteractionKind>;
   filterDescription: string;
   startedAt: number;
   counts: { again: number; hard: number; good: number; easy: number };
@@ -73,6 +76,10 @@ function isOldKuroseDeck(deck: Deck): boolean {
   return nameLooksKurose && (deck.cards.length !== 397 || hasOldGeneratedText);
 }
 
+function isCurrentDefaultDeck(deck: Deck): boolean {
+  return deck.name === DEFAULT_DECK_NAME && deck.cards.length === 397 && !isOldKuroseDeck(deck);
+}
+
 type ImportedCard = Omit<
   Card,
   | "id"
@@ -135,7 +142,7 @@ export const useFlash = create<FlashState>((set, get) => ({
   },
   loadDefaultDeck: async () => {
     const existing = loadDeck();
-    if (existing && !isOldKuroseDeck(existing)) {
+    if (existing && isCurrentDefaultDeck(existing)) {
       set({ deck: existing, hydrated: true });
       return;
     }
@@ -166,12 +173,22 @@ export const useFlash = create<FlashState>((set, get) => ({
     set({ deck: null, session: null });
   },
   startSession: ({ cardIds, mode, shuffle, description }) => {
+    const deck = get().deck;
     const ids = shuffle ? shuffleArr(cardIds) : [...cardIds];
+    const cardModes = Object.fromEntries(
+      ids.map((id) => {
+        const card = deck?.cards.find((c) => c.id === id);
+        const interaction =
+          mode === "mcq_or_typed" && card ? deriveQuestionInteraction(card) : { kind: "typed" };
+        return [id, interaction.kind === "mcq" ? "mcq" : "typed"];
+      }),
+    );
     set({
       session: {
         queue: ids,
         currentId: ids[0] ?? null,
         mode,
+        cardModes,
         filterDescription: description,
         startedAt: Date.now(),
         counts: { again: 0, hard: 0, good: 0, easy: 0 },

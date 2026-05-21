@@ -35,7 +35,8 @@ export type ColumnMapping = {
   priority?: string;
 };
 
-export type StudyMode = "flashcard" | "written";
+export type StudyMode = "mcq_or_typed" | "typed";
+export type QuestionInteractionKind = "mcq" | "typed";
 
 export type SessionResult = {
   total: number;

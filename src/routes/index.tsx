@@ -1,293 +1,152 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { BookOpenCheck, Keyboard, ListChecks, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Upload, FileText, AlertCircle } from "lucide-react";
-import { parseFile, autoMap, type ParsedFile } from "@/lib/flashcards/parse";
-import { buildCardsFromParsed } from "@/lib/flashcards/buildCards";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useFlash } from "@/lib/flashcards/store";
-import { useT } from "@/lib/i18n";
-import type { ColumnMapping } from "@/lib/flashcards/types";
+import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
+import type { StudyMode } from "@/lib/flashcards/types";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "העלאת קובץ — ריקול" },
-      { name: "description", content: "העלו קובץ CSV או TSV כדי ליצור חפיסת כרטיסיות." },
+      { title: "תרגול Kurose" },
+      { name: "description", content: "תרגול שאלות Kurose במצב אמריקאי כשאפשר או הקלדה." },
     ],
   }),
-  component: UploadPage,
+  component: PracticeHomePage,
 });
 
-const NONE = "__none__";
-const PREVIEW_CELL_CLASS =
-  "max-w-sm px-3 py-2 align-top whitespace-pre-wrap break-words text-muted-foreground";
-function UploadPage() {
+function PracticeHomePage() {
   const navigate = useNavigate();
-  const { t } = useT();
-  const setDeck = useFlash((s) => s.setDeck);
-  const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
+  const deck = useFlash((s) => s.deck);
   const hydrated = useFlash((s) => s.hydrated);
-  const existingDeck = useFlash((s) => s.deck);
-
-  const [file, setFile] = useState<File | null>(null);
-  const [parsed, setParsed] = useState<ParsedFile | null>(null);
-  const [mapping, setMapping] = useState<Partial<ColumnMapping>>({});
-  const [error, setError] = useState<string | null>(null);
+  const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
+  const startSession = useFlash((s) => s.startSession);
+  const [mode, setMode] = useState<StudyMode>("mcq_or_typed");
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!hydrated) loadDefaultDeck().catch(console.error);
+    if (hydrated) return;
+    loadDefaultDeck().catch((error) => {
+      console.error(error);
+      setLoadError("לא הצלחתי לטעון את דק Kurose.");
+    });
   }, [hydrated, loadDefaultDeck]);
 
-  async function handleFile(f: File) {
-    setError(null);
-    setFile(f);
-    try {
-      const p = await parseFile(f);
-      if (p.headers.length < 2) {
-        setError(t("errOneCol"));
-        setParsed(null);
-        return;
-      }
-      setParsed(p);
-      setMapping(autoMap(p.headers));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("errReadFile"));
-      setParsed(null);
-    }
-  }
+  const mcqCount = useMemo(
+    () => deck?.cards.filter((card) => deriveQuestionInteraction(card).kind === "mcq").length ?? 0,
+    [deck],
+  );
 
-  function createDeck() {
-    if (!parsed || !mapping.front || !mapping.back) {
-      setError(t("errChooseCols"));
-      return;
-    }
-    if (mapping.front === mapping.back) {
-      setError(t("errSameCol"));
-      return;
-    }
-    const cards = buildCardsFromParsed(parsed, mapping);
-
-    if (cards.length === 0) {
-      setError(t("errNoRows"));
-      return;
-    }
-    setDeck(cards, file?.name ?? t("deck"));
-    navigate({ to: "/deck" });
+  function startPractice() {
+    if (!deck) return;
+    startSession({
+      cardIds: deck.cards.map((card) => card.id),
+      mode,
+      shuffle: true,
+      description: mode === "mcq_or_typed" ? "אמריקאי כשאפשר" : "הקלדה",
+    });
+    navigate({ to: "/quiz" });
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{t("uploadTitle")}</h1>
-        <p className="mt-3 text-muted-foreground">{t("uploadSubtitle")}</p>
-      </div>
-
-      {existingDeck && !parsed && (
-        <Card className="mb-6 border-primary/30 bg-primary/5 p-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="text-sm">
-              <div className="font-medium">{t("savedDeck")}</div>
-              <div className="text-muted-foreground">
-                {existingDeck.name} · {existingDeck.cards.length} {t("cards")}
-              </div>
-            </div>
-            <Button onClick={() => navigate({ to: "/deck" })}>{t("continue")}</Button>
+    <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-4xl flex-col px-4 py-6">
+      <section className="grid flex-1 items-center gap-5 lg:grid-cols-[1fr_0.86fr]">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground">
+            <BookOpenCheck className="h-4 w-4 text-primary" />
+            דק Kurose קבוע
           </div>
-        </Card>
-      )}
-
-      <Card className="p-6">
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/40 px-6 py-12 text-center transition hover:border-primary/50 hover:bg-muted">
-          <Upload className="h-8 w-8 text-muted-foreground" />
-          <div className="max-w-full break-all text-base font-medium">
-            {file ? file.name : t("chooseFile")}
-          </div>
-          <div className="text-xs text-muted-foreground">{t("fileHint")}</div>
-          <input
-            type="file"
-            accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
-            className="sr-only"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) handleFile(f);
-            }}
-          />
-        </label>
-
-        <div className="mt-5 rounded-lg bg-muted/40 p-4 text-sm">
-          <div className="mb-2 flex items-center gap-2 font-medium">
-            <FileText className="h-4 w-4" /> {t("exampleFormat")}
-          </div>
-          <pre
-            dir="ltr"
-            className="overflow-x-auto text-start text-xs leading-relaxed text-muted-foreground"
-          >
-            {`שאלה,תשובה,תגיות,תמונה
-מה DNS עושה?,מתרגם שם דומיין לכתובת IP,"DNS,רשתות",https://example.com/dns.png
-מה זה TCP?,פרוטוקול תעבורה אמין ומבוסס חיבור,TCP,https://example.com/tcp.png`}
-          </pre>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight md:text-5xl">
+            מתחילים לתרגל.
+            <br />
+            בלי חפיסות, בלי בלגן.
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
+            בחר מצב תשובה אחד וצא לסשן. שאלות עם אפשרויות אמיתיות יוצגו כאמריקאיות;
+            כל השאר יעברו אוטומטית להקלדה.
+          </p>
         </div>
 
-        {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-      </Card>
-
-      {parsed && (
-        <Card className="mt-6 p-6">
-          <h2 className="text-lg font-semibold">{t("preview")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {parsed.rows.length} {t("rowsDetected")}{" "}
-            <code className="rounded bg-muted px-1">
-              {parsed.delimiter === "\t" ? t("tab") : parsed.delimiter}
-            </code>
-          </p>
-
-          <div className="mt-4 overflow-x-auto rounded-lg border border-border">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/50">
-                <tr>
-                  {parsed.headers.map((h) => (
-                    <th key={h} className="px-3 py-2 text-start font-medium">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {parsed.rows.slice(0, 5).map((r, i) => (
-                  <tr key={i} className="border-t border-border">
-                    {parsed.headers.map((h) => (
-                      <td key={h} dir="auto" className={PREVIEW_CELL_CLASS} title={r[h]}>
-                        {r[h]}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <Card className="p-5 shadow-sm">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold">מצב תרגול</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {deck ? `${deck.cards.length} שאלות נטענו` : "טוען שאלות..."}
+              </p>
+            </div>
+            <div className="rounded-md bg-primary/10 px-3 py-2 text-center">
+              <div dir="ltr" className="text-xl font-semibold tabular-nums text-primary">
+                {mcqCount}
+              </div>
+              <div className="text-[11px] text-muted-foreground">אמריקאיות</div>
+            </div>
           </div>
 
-          <h3 className="mt-6 text-sm font-semibold">{t("columnMapping")}</h3>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <MapSelect
-              label={t("question")}
-              value={mapping.front}
-              onChange={(v) => setMapping({ ...mapping, front: v })}
-              options={parsed.headers}
-              placeholder={t("selectColumn")}
+          <RadioGroup
+            value={mode}
+            onValueChange={(value) => setMode(value as StudyMode)}
+            className="mt-5 grid gap-3"
+          >
+            <PracticeModeOption
+              value="mcq_or_typed"
+              title="אמריקאי כשאפשר"
+              description="אם יש אפשרויות אמיתיות בשאלה, תבחר תשובה. אחרת תקבל הקלדה."
+              icon={<ListChecks className="h-5 w-5" />}
             />
-            <MapSelect
-              label={t("answer")}
-              value={mapping.back}
-              onChange={(v) => setMapping({ ...mapping, back: v })}
-              options={parsed.headers}
-              placeholder={t("selectColumn")}
+            <PracticeModeOption
+              value="typed"
+              title="הקלדה בלבד"
+              description="כל השאלות יוצגו כשאלה פתוחה עם בדיקה עצמית."
+              icon={<Keyboard className="h-5 w-5" />}
             />
-            <MapSelect
-              label={t("image")}
-              value={mapping.image}
-              onChange={(v) => setMapping({ ...mapping, image: v })}
-              options={parsed.headers}
-              optional
-              noneLabel={t("none")}
-              placeholder={t("selectColumn")}
-            />
-            <MapSelect
-              label={t("tags")}
-              value={mapping.tags}
-              onChange={(v) => setMapping({ ...mapping, tags: v })}
-              options={parsed.headers}
-              optional
-              noneLabel={t("none")}
-              placeholder={t("selectColumn")}
-            />
-            <MapSelect
-              label={t("priority")}
-              value={mapping.priority}
-              onChange={(v) => setMapping({ ...mapping, priority: v })}
-              options={parsed.headers}
-              optional
-              noneLabel={t("none")}
-              placeholder={t("selectColumn")}
-            />
-            <MapSelect
-              label={t("difficulty")}
-              value={mapping.difficulty}
-              onChange={(v) => setMapping({ ...mapping, difficulty: v })}
-              options={parsed.headers}
-              optional
-              noneLabel={t("none")}
-              placeholder={t("selectColumn")}
-            />
-          </div>
+          </RadioGroup>
 
-          <div className="mt-6 flex justify-end gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setParsed(null);
-                setFile(null);
-              }}
-            >
-              {t("cancel")}
-            </Button>
-            <Button onClick={createDeck}>{t("createDeck")}</Button>
-          </div>
+          {loadError && (
+            <div className="mt-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              {loadError}
+            </div>
+          )}
+
+          <Button
+            size="lg"
+            className="mt-5 h-14 w-full text-base"
+            disabled={!deck}
+            onClick={startPractice}
+          >
+            <Play className="h-5 w-5" />
+            התחל תרגול
+          </Button>
         </Card>
-      )}
+      </section>
     </main>
   );
 }
 
-function MapSelect({
-  label,
+function PracticeModeOption({
   value,
-  onChange,
-  options,
-  optional,
-  noneLabel = "— ללא —",
-  placeholder = "בחרו עמודה",
+  title,
+  description,
+  icon,
 }: {
-  label: string;
-  value?: string;
-  onChange: (v: string | undefined) => void;
-  options: string[];
-  optional?: boolean;
-  noneLabel?: string;
-  placeholder?: string;
+  value: StudyMode;
+  title: string;
+  description: string;
+  icon: ReactNode;
 }) {
   return (
-    <div>
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      <Select
-        value={value ?? (optional ? NONE : undefined)}
-        onValueChange={(v) => onChange(v === NONE ? undefined : v)}
-      >
-        <SelectTrigger className="mt-1">
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {optional && <SelectItem value={NONE}>{noneLabel}</SelectItem>}
-          {options.map((o) => (
-            <SelectItem key={o} value={o}>
-              {o}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <Label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-4 transition hover:border-primary/40 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+      <RadioGroupItem value={value} className="mt-1" />
+      <span className="mt-0.5 text-primary">{icon}</span>
+      <span>
+        <span className="block font-medium">{title}</span>
+        <span className="mt-1 block text-sm leading-6 text-muted-foreground">{description}</span>
+      </span>
+    </Label>
   );
 }

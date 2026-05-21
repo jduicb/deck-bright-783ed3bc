@@ -1,19 +1,18 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, ImageIcon, SkipForward, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
 import { useFlash } from "@/lib/flashcards/store";
-import type { Rating } from "@/lib/flashcards/types";
-import { SkipForward } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
+import type { Card, Rating } from "@/lib/flashcards/types";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
     meta: [
-      { title: "ריקול — תרגול" },
-      { name: "description", content: "מפגש כרטיסיות לתרגול זכירה פעילה." },
+      { title: "תרגול Kurose" },
+      { name: "description", content: "תרגול שאלות קומפקטי במצב אמריקאי או הקלדה." },
     ],
   }),
   component: QuizPage,
@@ -21,24 +20,36 @@ export const Route = createFileRoute("/quiz")({
 
 function QuizPage() {
   const navigate = useNavigate();
-  const { t } = useT();
   const deck = useFlash((s) => s.deck);
   const session = useFlash((s) => s.session);
+  const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
+  const hydrated = useFlash((s) => s.hydrated);
   const rate = useFlash((s) => s.rate);
   const skip = useFlash((s) => s.skip);
   const endSession = useFlash((s) => s.endSession);
 
   const [revealed, setRevealed] = useState(false);
   const [written, setWritten] = useState("");
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!session) navigate({ to: "/deck" });
-  }, [session, navigate]);
+    if (!hydrated) loadDefaultDeck().catch(console.error);
+  }, [hydrated, loadDefaultDeck]);
+
+  useEffect(() => {
+    if (hydrated && !session) navigate({ to: "/" });
+  }, [hydrated, session, navigate]);
 
   const card = useMemo(() => {
     if (!session || !deck || !session.currentId) return null;
     return deck.cards.find((c) => c.id === session.currentId) ?? null;
   }, [session, deck]);
+
+  useEffect(() => {
+    setRevealed(false);
+    setWritten("");
+    setSelectedOptionId(null);
+  }, [session?.currentId]);
 
   const totalUnique = useMemo(() => {
     if (!session) return 0;
@@ -46,158 +57,278 @@ function QuizPage() {
     session.studiedIds.forEach((id) => remaining.add(id));
     return remaining.size;
   }, [session]);
-  const position = session ? session.studiedIds.size + 1 : 0;
-  const progress = totalUnique > 0 ? (session!.studiedIds.size / totalUnique) * 100 : 0;
+
+  const interaction = useMemo(() => {
+    if (!session || !card) return { kind: "typed" as const };
+    const cardMode = session.cardModes[card.id] ?? "typed";
+    if (cardMode !== "mcq") return { kind: "typed" as const };
+    return deriveQuestionInteraction(card);
+  }, [session, card]);
 
   if (!session || !card) return null;
 
-  function handleRate(r: Rating) {
-    const result = rate(r);
-    setRevealed(false);
-    setWritten("");
+  const position = session.studiedIds.size + 1;
+  const progress = totalUnique > 0 ? (session.studiedIds.size / totalUnique) * 100 : 0;
+  const selectedOption =
+    interaction.kind === "mcq"
+      ? interaction.options.find((option) => option.id === selectedOptionId)
+      : undefined;
+  const answered = interaction.kind === "mcq" ? Boolean(selectedOption) : revealed;
+
+  function handleRate(rating: Rating) {
+    const result = rate(rating);
     if (result) navigate({ to: "/results" });
   }
 
   function handleEnd() {
     const result = endSession();
     if (result) navigate({ to: "/results" });
-    else navigate({ to: "/deck" });
+    else navigate({ to: "/" });
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-2xl flex-col px-4 py-6">
-      <div className="mb-4">
-        <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-          <span dir="ltr">
-            {Math.min(position, totalUnique)} / {totalUnique}
-          </span>
-          <button onClick={handleEnd} className="hover:text-foreground">
-            {t("endSession")}
-          </button>
-        </div>
-        <Progress value={progress} className="h-1.5" />
-      </div>
-
-      <Card className="flex flex-1 flex-col p-6 md:p-10">
-        {card.tags.length > 0 && (
-          <div className="mb-4 flex flex-wrap gap-1.5">
-            {card.tags.map((tag) => (
-              <span
-                key={tag}
-                dir="auto"
-                className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-              >
-                {tag}
+    <main className="h-[calc(100vh-3.5rem)] overflow-hidden bg-background">
+      <div className="mx-auto flex h-full max-w-6xl flex-col gap-3 px-3 py-3 md:px-4">
+        <header className="shrink-0">
+          <div className="mb-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span dir="ltr" className="tabular-nums">
+                {Math.min(position, totalUnique)} / {totalUnique}
               </span>
-            ))}
+              <span className="hidden sm:inline">{session.filterDescription}</span>
+            </div>
+            <button onClick={handleEnd} className="hover:text-foreground">
+              סיים תרגול
+            </button>
           </div>
-        )}
+          <Progress value={progress} className="h-1.5" />
+        </header>
 
-        <div dir="auto" className="text-2xl font-medium leading-relaxed md:text-3xl">
-          {card.front}
-        </div>
-        {card.images?.map((src, index) => (
-          <CardImage
-            key={`${src}-${index}`}
-            src={src}
-            alt={card.front}
-            className="max-w-full rounded-xl mx-auto my-3"
-          />
-        ))}
-        {!card.images?.length && (card.image ?? card.imageUrl) && (
-          <div className="mt-5 overflow-hidden rounded-lg border border-border bg-muted/20">
-            <CardImage
-              src={card.image ?? card.imageUrl}
-              alt={card.front}
-              className="max-h-80 w-full object-contain"
+        <section className="min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
+          <div className="grid min-h-full gap-3 lg:h-full lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
+            <QuestionPanel
+              card={card}
+              interaction={interaction}
+              selectedOptionId={selectedOptionId}
+              onSelectOption={(id) => {
+                setSelectedOptionId(id);
+                setRevealed(true);
+              }}
+              revealed={revealed}
+              written={written}
+              setWritten={setWritten}
             />
+            <MediaPanel card={card} />
           </div>
-        )}
+        </section>
 
-        {session.mode === "written" && !revealed && (
-          <Textarea
-            value={written}
-            onChange={(e) => setWritten(e.target.value)}
-            placeholder={t("typeAnswer")}
-            dir="auto"
-            className="mt-6 min-h-32 resize-none text-base"
-            autoFocus
-          />
-        )}
-
-        {revealed && (
-          <div className="mt-8 border-t border-border pt-6">
-            {session.mode === "written" && written.trim() && (
-              <div className="mb-4 rounded-lg bg-muted/50 p-3 text-sm">
-                <div className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
-                  {t("yourAnswer")}
+        <footer className="shrink-0 rounded-lg border border-border bg-card/95 p-2 shadow-sm">
+          {!answered ? (
+            <div className="flex items-center gap-2">
+              {interaction.kind === "typed" ? (
+                <Button className="h-12 flex-1 text-base" onClick={() => setRevealed(true)}>
+                  בדוק / הצג תשובה
+                </Button>
+              ) : (
+                <div className="flex-1 px-2 text-sm text-muted-foreground">
+                  בחר תשובה כדי לראות אם צדקת.
                 </div>
-                <div dir="auto" className="whitespace-pre-wrap">
-                  {written}
-                </div>
-              </div>
-            )}
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              {t("answerLabel")}
-            </div>
-            <div dir="auto" className="mt-2 text-xl leading-relaxed md:text-2xl">
-              {card.back}
-            </div>
-          </div>
-        )}
-
-        <div className="mt-auto pt-8">
-          {!revealed ? (
-            <div className="flex gap-2">
-              <Button size="lg" className="h-12 flex-1 text-base" onClick={() => setRevealed(true)}>
-                {t("showAnswer")}
-              </Button>
+              )}
               <Button size="lg" variant="ghost" className="h-12" onClick={skip}>
                 <SkipForward className="h-4 w-4" />
-                {t("skip")}
+                דלג
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <RateBtn
-                label={t("again")}
-                hint={t("hintAgain")}
-                color="rate-again"
-                onClick={() => handleRate("again")}
-              />
-              <RateBtn
-                label={t("hard")}
-                hint={t("hintHard")}
-                color="rate-hard"
-                onClick={() => handleRate("hard")}
-              />
-              <RateBtn
-                label={t("good")}
-                hint={t("hintGood")}
-                color="rate-good"
-                onClick={() => handleRate("good")}
-              />
-              <RateBtn
-                label={t("easy")}
-                hint={t("hintEasy")}
-                color="rate-easy"
-                onClick={() => handleRate("easy")}
-              />
+            <div className="grid grid-cols-4 gap-2">
+              <RateBtn label="שוב" hint="< דקה" color="rate-again" onClick={() => handleRate("again")} />
+              <RateBtn label="קשה" hint="אחר כך" color="rate-hard" onClick={() => handleRate("hard")} />
+              <RateBtn label="טוב" hint="בסוף" color="rate-good" onClick={() => handleRate("good")} />
+              <RateBtn label="קל" hint="סיום" color="rate-easy" onClick={() => handleRate("easy")} />
             </div>
           )}
-        </div>
-      </Card>
+        </footer>
+      </div>
     </main>
   );
 }
 
-function CardImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+function QuestionPanel({
+  card,
+  interaction,
+  selectedOptionId,
+  onSelectOption,
+  revealed,
+  written,
+  setWritten,
+}: {
+  card: Card;
+  interaction: ReturnType<typeof deriveQuestionInteraction>;
+  selectedOptionId: string | null;
+  onSelectOption: (id: string) => void;
+  revealed: boolean;
+  written: string;
+  setWritten: (value: string) => void;
+}) {
+  const selectedOption =
+    interaction.kind === "mcq"
+      ? interaction.options.find((option) => option.id === selectedOptionId)
+      : undefined;
+
+  return (
+    <article className="min-h-[24rem] overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+          <div className="text-sm font-medium">
+            {interaction.kind === "mcq" ? "שאלה אמריקאית" : "הקלדה"}
+          </div>
+          {card.difficulty && (
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+              {card.difficulty}
+            </span>
+          )}
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
+          <div dir="auto" className="whitespace-pre-wrap text-lg font-medium leading-8 md:text-xl">
+            {card.front}
+          </div>
+
+          {interaction.kind === "mcq" ? (
+            <div className="mt-5 grid gap-2">
+              {interaction.options.map((option) => {
+                const selected = selectedOptionId === option.id;
+                const showResult = Boolean(selectedOptionId);
+                const resultClass =
+                  showResult && option.correct
+                    ? "border-green-500 bg-green-50 text-green-900"
+                    : showResult && selected
+                      ? "border-red-500 bg-red-50 text-red-900"
+                      : selected
+                        ? "border-primary bg-primary/5"
+                        : "border-border bg-background hover:border-primary/40";
+
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    disabled={showResult}
+                    onClick={() => onSelectOption(option.id)}
+                    className={`flex items-start gap-3 rounded-lg border p-3 text-start transition ${resultClass}`}
+                  >
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+                      {showResult && option.correct ? (
+                        <CheckCircle2 className="h-5 w-5" />
+                      ) : showResult && selected ? (
+                        <XCircle className="h-5 w-5" />
+                      ) : (
+                        <span className="h-2.5 w-2.5 rounded-full bg-current opacity-30" />
+                      )}
+                    </span>
+                    <span dir="auto" className="leading-6">
+                      {option.text}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            !revealed && (
+              <Textarea
+                value={written}
+                onChange={(event) => setWritten(event.target.value)}
+                placeholder="כתוב את התשובה..."
+                dir="auto"
+                className="mt-5 min-h-32 resize-none text-base"
+                autoFocus
+              />
+            )
+          )}
+
+          {revealed && (
+            <div className="mt-5 border-t border-border pt-5">
+              {interaction.kind === "mcq" && selectedOption && (
+                <div
+                  className={`mb-4 rounded-lg p-3 text-sm ${
+                    selectedOption.correct
+                      ? "bg-green-50 text-green-900"
+                      : "bg-red-50 text-red-900"
+                  }`}
+                >
+                  {selectedOption.correct ? "נכון." : "לא נכון."}
+                </div>
+              )}
+
+              {interaction.kind === "typed" && written.trim() && (
+                <div className="mb-4 rounded-lg bg-muted/50 p-3 text-sm">
+                  <div className="mb-1 text-xs text-muted-foreground">התשובה שלך</div>
+                  <div dir="auto" className="whitespace-pre-wrap">
+                    {written}
+                  </div>
+                </div>
+              )}
+
+              <div className="text-xs font-medium text-muted-foreground">תשובה נכונה</div>
+              <div dir="auto" className="mt-2 whitespace-pre-wrap text-base leading-7 md:text-lg">
+                {card.back}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function MediaPanel({ card }: { card: Card }) {
+  const images = card.images?.length ? card.images : card.image ?? card.imageUrl ? [card.image ?? card.imageUrl] : [];
+
+  return (
+    <aside className="min-h-0 overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
+          <ImageIcon className="h-4 w-4 text-primary" />
+          תמונה ומידע
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          {images.length > 0 ? (
+            <div className="grid gap-3">
+              {images.map((src, index) => (
+                <CardImage key={`${src}-${index}`} src={src} alt={card.front} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-lg bg-muted/40 p-4 text-sm leading-6 text-muted-foreground">
+              אין תמונה לשאלה הזו.
+            </div>
+          )}
+
+          {card.tags.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {card.tags.slice(0, 8).map((tag) => (
+                <span
+                  key={tag}
+                  dir="auto"
+                  className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function CardImage({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
     return (
-      <div className="my-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-center text-xs text-muted-foreground">
-        Image unavailable
+      <div className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-8 text-center text-xs text-muted-foreground">
+        התמונה לא זמינה
       </div>
     );
   }
@@ -206,7 +337,7 @@ function CardImage({ src, alt, className }: { src: string; alt: string; classNam
     <img
       src={src}
       alt={alt}
-      className={className}
+      className="mx-auto max-h-[46vh] w-full rounded-md object-contain lg:max-h-[calc(100vh-15rem)]"
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
@@ -231,10 +362,11 @@ function RateBtn({
     "rate-good": "bg-rate-good text-rate-good-foreground hover:brightness-95",
     "rate-easy": "bg-rate-easy text-rate-easy-foreground hover:brightness-95",
   }[color];
+
   return (
     <button
       onClick={onClick}
-      className={`flex h-14 flex-col items-center justify-center rounded-md text-sm font-medium transition ${cls}`}
+      className={`flex h-12 flex-col items-center justify-center rounded-md text-sm font-medium transition ${cls}`}
     >
       <span>{label}</span>
       <span className="text-[10px] opacity-70">{hint}</span>

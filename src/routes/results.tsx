@@ -36,7 +36,7 @@ function ResultsPage() {
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
         <p className="text-muted-foreground">{t("noRecent")}</p>
         <Button className="mt-4" asChild>
-          <Link to="/deck">{t("backToDeck")}</Link>
+          <Link to="/">{t("newSession")}</Link>
         </Button>
       </main>
     );
@@ -52,7 +52,7 @@ function ResultsPage() {
     if (result!.missedCardIds.length === 0) return;
     startSession({
       cardIds: result!.missedCardIds,
-      mode: "flashcard",
+      mode: "mcq_or_typed",
       shuffle: true,
       description: t("mistakes"),
     });
@@ -140,10 +140,10 @@ function ResultsPage() {
           {t("practiceMistakes")}
         </Button>
         <Button variant="outline" asChild>
-          <Link to="/deck">{t("newSession")}</Link>
+          <Link to="/">{t("newSession")}</Link>
         </Button>
         <Button variant="ghost" asChild>
-          <Link to="/deck">{t("backToDeck")}</Link>
+          <Link to="/">{t("backToDeck")}</Link>
         </Button>
       </div>
     </main>
