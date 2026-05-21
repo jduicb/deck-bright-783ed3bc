@@ -7,11 +7,12 @@ import { Progress } from "@/components/ui/progress";
 import { useFlash } from "@/lib/flashcards/store";
 import type { Rating } from "@/lib/flashcards/types";
 import { SkipForward } from "lucide-react";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
     meta: [
-      { title: "Quiz — Recall" },
+      { title: "Recall — Quiz" },
       { name: "description", content: "Active-recall flashcard session." },
     ],
   }),
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/quiz")({
 
 function QuizPage() {
   const navigate = useNavigate();
+  const { t } = useT();
   const deck = useFlash((s) => s.deck);
   const session = useFlash((s) => s.session);
   const rate = useFlash((s) => s.rate);
@@ -38,7 +40,6 @@ function QuizPage() {
     return deck.cards.find((c) => c.id === session.currentId) ?? null;
   }, [session, deck]);
 
-  // total = unique cards in this session (studied + remaining unique)
   const totalUnique = useMemo(() => {
     if (!session) return 0;
     const remaining = new Set(session.queue);
@@ -67,11 +68,11 @@ function QuizPage() {
     <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-2xl flex-col px-4 py-6">
       <div className="mb-4">
         <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-          <span>
+          <span dir="ltr">
             {Math.min(position, totalUnique)} / {totalUnique}
           </span>
           <button onClick={handleEnd} className="hover:text-foreground">
-            End session
+            {t("endSession")}
           </button>
         </div>
         <Progress value={progress} className="h-1.5" />
@@ -80,21 +81,19 @@ function QuizPage() {
       <Card className="flex flex-1 flex-col p-6 md:p-10">
         {card.tags.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-1.5">
-            {card.tags.map((t) => (
+            {card.tags.map((tag) => (
               <span
-                key={t}
+                key={tag}
+                dir="auto"
                 className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
               >
-                {t}
+                {tag}
               </span>
             ))}
           </div>
         )}
 
-        <div
-          dir="auto"
-          className="text-2xl font-medium leading-relaxed md:text-3xl"
-        >
+        <div dir="auto" className="text-2xl font-medium leading-relaxed md:text-3xl">
           {card.front}
         </div>
 
@@ -102,7 +101,7 @@ function QuizPage() {
           <Textarea
             value={written}
             onChange={(e) => setWritten(e.target.value)}
-            placeholder="Type your answer…"
+            placeholder={t("typeAnswer")}
             dir="auto"
             className="mt-6 min-h-32 resize-none text-base"
             autoFocus
@@ -114,7 +113,7 @@ function QuizPage() {
             {session.mode === "written" && written.trim() && (
               <div className="mb-4 rounded-lg bg-muted/50 p-3 text-sm">
                 <div className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">
-                  Your answer
+                  {t("yourAnswer")}
                 </div>
                 <div dir="auto" className="whitespace-pre-wrap">
                   {written}
@@ -122,12 +121,9 @@ function QuizPage() {
               </div>
             )}
             <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              Answer
+              {t("answerLabel")}
             </div>
-            <div
-              dir="auto"
-              className="mt-2 text-xl leading-relaxed md:text-2xl"
-            >
+            <div dir="auto" className="mt-2 text-xl leading-relaxed md:text-2xl">
               {card.back}
             </div>
           </div>
@@ -141,19 +137,19 @@ function QuizPage() {
                 className="h-12 flex-1 text-base"
                 onClick={() => setRevealed(true)}
               >
-                Show answer
+                {t("showAnswer")}
               </Button>
               <Button size="lg" variant="ghost" className="h-12" onClick={skip}>
                 <SkipForward className="h-4 w-4" />
-                Skip
+                {t("skip")}
               </Button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <RateBtn label="Again" hint="< 1m" color="rate-again" onClick={() => handleRate("again")} />
-              <RateBtn label="Hard" hint="later" color="rate-hard" onClick={() => handleRate("hard")} />
-              <RateBtn label="Good" hint="end" color="rate-good" onClick={() => handleRate("good")} />
-              <RateBtn label="Easy" hint="done" color="rate-easy" onClick={() => handleRate("easy")} />
+              <RateBtn label={t("again")} hint={t("hintAgain")} color="rate-again" onClick={() => handleRate("again")} />
+              <RateBtn label={t("hard")} hint={t("hintHard")} color="rate-hard" onClick={() => handleRate("hard")} />
+              <RateBtn label={t("good")} hint={t("hintGood")} color="rate-good" onClick={() => handleRate("good")} />
+              <RateBtn label={t("easy")} hint={t("hintEasy")} color="rate-easy" onClick={() => handleRate("easy")} />
             </div>
           )}
         </div>
@@ -171,7 +167,8 @@ function RateBtn({
   label: string;
   hint: string;
   color: "rate-again" | "rate-hard" | "rate-good" | "rate-easy";
-}  & { onClick: () => void }) {
+  onClick: () => void;
+}) {
   const cls = {
     "rate-again": "bg-rate-again text-rate-again-foreground hover:brightness-95",
     "rate-hard": "bg-rate-hard text-rate-hard-foreground hover:brightness-95",

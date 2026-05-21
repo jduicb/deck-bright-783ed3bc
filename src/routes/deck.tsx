@@ -2,17 +2,17 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useFlash } from "@/lib/flashcards/store";
 import { Shuffle, Play, AlertCircle } from "lucide-react";
 import type { StudyMode } from "@/lib/flashcards/types";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/deck")({
   head: () => ({
     meta: [
-      { title: "Your deck — Recall" },
+      { title: "Recall — Deck" },
       { name: "description", content: "Review your deck and start a study session." },
     ],
   }),
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/deck")({
 
 function DeckPage() {
   const navigate = useNavigate();
+  const { t } = useT();
   const deck = useFlash((s) => s.deck);
   const hydrate = useFlash((s) => s.hydrate);
   const hydrated = useFlash((s) => s.hydrated);
@@ -37,7 +38,7 @@ function DeckPage() {
 
   const tagCounts = useMemo(() => {
     const m: Record<string, number> = {};
-    deck?.cards.forEach((c) => c.tags.forEach((t) => (m[t] = (m[t] || 0) + 1)));
+    deck?.cards.forEach((c) => c.tags.forEach((tag) => (m[tag] = (m[tag] || 0) + 1)));
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
   }, [deck]);
 
@@ -56,10 +57,10 @@ function DeckPage() {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
         <AlertCircle className="mx-auto h-10 w-10 text-muted-foreground" />
-        <h1 className="mt-4 text-2xl font-semibold">No deck yet</h1>
-        <p className="mt-2 text-muted-foreground">Upload a CSV or TSV to get started.</p>
+        <h1 className="mt-4 text-2xl font-semibold">{t("noDeck")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("noDeckSub")}</p>
         <Button className="mt-6" onClick={() => navigate({ to: "/" })}>
-          Upload a file
+          {t("uploadFile")}
         </Button>
       </main>
     );
@@ -70,7 +71,7 @@ function DeckPage() {
     return deck!.cards
       .filter((c) => {
         if (opts.onlyMistakes && !c.isMistake) return false;
-        if (selectedTags.size > 0 && !c.tags.some((t) => selectedTags.has(t))) return false;
+        if (selectedTags.size > 0 && !c.tags.some((tag) => selectedTags.has(tag))) return false;
         if (priorityFilter && c.priority !== priorityFilter) return false;
         return true;
       })
@@ -84,10 +85,10 @@ function DeckPage() {
     navigate({ to: "/quiz" });
   }
 
-  function toggleTag(t: string) {
+  function toggleTag(tag: string) {
     const next = new Set(selectedTags);
-    if (next.has(t)) next.delete(t);
-    else next.add(t);
+    if (next.has(tag)) next.delete(tag);
+    else next.add(tag);
     setSelectedTags(next);
   }
 
@@ -96,32 +97,35 @@ function DeckPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <div className="mb-6">
-        <h1 className="text-3xl font-semibold tracking-tight">{deck.name}</h1>
+        <h1 dir="auto" className="text-3xl font-semibold tracking-tight">
+          {deck.name}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {deck.cards.length} cards · {tagCounts.length} tags · {mistakeCount} marked as mistake
+          {deck.cards.length} {t("cards")} · {tagCounts.length} {t("tags")} · {mistakeCount}{" "}
+          {t("misses")}
         </p>
       </div>
 
       {tagCounts.length > 0 && (
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Tags</h2>
+            <h2 className="text-sm font-semibold">{t("tags")}</h2>
             {selectedTags.size > 0 && (
               <button
                 className="text-xs text-muted-foreground hover:text-foreground"
                 onClick={() => setSelectedTags(new Set())}
               >
-                Clear
+                {t("clear")}
               </button>
             )}
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {tagCounts.map(([t, n]) => {
-              const active = selectedTags.has(t);
+            {tagCounts.map(([tag, n]) => {
+              const active = selectedTags.has(tag);
               return (
                 <button
-                  key={t}
-                  onClick={() => toggleTag(t)}
+                  key={tag}
+                  onClick={() => toggleTag(tag)}
                   className={
                     "rounded-full border px-3 py-1 text-xs transition " +
                     (active
@@ -129,7 +133,8 @@ function DeckPage() {
                       : "border-border bg-background hover:border-primary/40")
                   }
                 >
-                  {t} <span className="opacity-70">· {n}</span>
+                  <span dir="auto">{tag}</span>{" "}
+                  <span className="opacity-70">· {n}</span>
                 </button>
               );
             })}
@@ -139,7 +144,7 @@ function DeckPage() {
 
       {priorities.length > 0 && (
         <Card className="mt-4 p-5">
-          <h2 className="text-sm font-semibold">Priority</h2>
+          <h2 className="text-sm font-semibold">{t("priority")}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={() => setPriorityFilter(null)}
@@ -150,7 +155,7 @@ function DeckPage() {
                   : "border-border")
               }
             >
-              Any
+              {t("any")}
             </button>
             {priorities.map((p) => (
               <button
@@ -163,7 +168,7 @@ function DeckPage() {
                     : "border-border")
                 }
               >
-                {p}
+                <span dir="auto">{p}</span>
               </button>
             ))}
           </div>
@@ -171,7 +176,7 @@ function DeckPage() {
       )}
 
       <Card className="mt-4 p-5">
-        <h2 className="text-sm font-semibold">Study mode</h2>
+        <h2 className="text-sm font-semibold">{t("studyMode")}</h2>
         <RadioGroup
           value={mode}
           onValueChange={(v) => setMode(v as StudyMode)}
@@ -180,15 +185,15 @@ function DeckPage() {
           <Label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
             <RadioGroupItem value="flashcard" className="mt-1" />
             <div>
-              <div className="font-medium">Flashcard</div>
-              <div className="text-xs text-muted-foreground">Think it, reveal, rate.</div>
+              <div className="font-medium">{t("modeFlashcard")}</div>
+              <div className="text-xs text-muted-foreground">{t("modeFlashcardSub")}</div>
             </div>
           </Label>
           <Label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
             <RadioGroupItem value="written" className="mt-1" />
             <div>
-              <div className="font-medium">Written</div>
-              <div className="text-xs text-muted-foreground">Type, reveal, self-grade.</div>
+              <div className="font-medium">{t("modeWritten")}</div>
+              <div className="text-xs text-muted-foreground">{t("modeWrittenSub")}</div>
             </div>
           </Label>
         </RadioGroup>
@@ -200,7 +205,7 @@ function DeckPage() {
             onChange={(e) => setShuffle(e.target.checked)}
             className="h-4 w-4 rounded border-border"
           />
-          <Shuffle className="h-4 w-4" /> Shuffle
+          <Shuffle className="h-4 w-4" /> {t("shuffle")}
         </label>
       </Card>
 
@@ -219,7 +224,7 @@ function DeckPage() {
           }
         >
           <Play className="h-4 w-4" />
-          Study {totalFiltered} card{totalFiltered === 1 ? "" : "s"}
+          {t("studyN")} {totalFiltered} {totalFiltered === 1 ? t("card") : t("cards")}
         </Button>
         <Button
           size="lg"
@@ -228,13 +233,13 @@ function DeckPage() {
           disabled={mistakeCount === 0}
           onClick={() => start({ onlyMistakes: true, description: "Mistakes" })}
         >
-          Study mistakes ({mistakeCount})
+          {t("studyMistakes")} ({mistakeCount})
         </Button>
       </div>
 
       <div className="mt-6 text-center">
         <Link to="/" className="text-xs text-muted-foreground hover:text-foreground">
-          Upload a different file
+          {t("uploadDifferent")}
         </Link>
       </div>
     </main>

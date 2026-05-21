@@ -13,6 +13,7 @@ import {
 import { Upload, FileText, AlertCircle } from "lucide-react";
 import { parseFile, autoMap, splitTags, type ParsedFile } from "@/lib/flashcards/parse";
 import { useFlash } from "@/lib/flashcards/store";
+import { useT } from "@/lib/i18n";
 import type { ColumnMapping } from "@/lib/flashcards/types";
 
 export const Route = createFileRoute("/")({
@@ -29,6 +30,7 @@ const NONE = "__none__";
 
 function UploadPage() {
   const navigate = useNavigate();
+  const { t } = useT();
   const setDeck = useFlash((s) => s.setDeck);
   const hydrate = useFlash((s) => s.hydrate);
   const hydrated = useFlash((s) => s.hydrated);
@@ -49,25 +51,25 @@ function UploadPage() {
     try {
       const p = await parseFile(f);
       if (p.headers.length < 2) {
-        setError("This file has only one column. A flashcard needs both a question and an answer.");
+        setError(t("errOneCol"));
         setParsed(null);
         return;
       }
       setParsed(p);
       setMapping(autoMap(p.headers));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not read file.");
+      setError(e instanceof Error ? e.message : t("errReadFile"));
       setParsed(null);
     }
   }
 
   function createDeck() {
     if (!parsed || !mapping.front || !mapping.back) {
-      setError("Please choose which columns hold the question and the answer.");
+      setError(t("errChooseCols"));
       return;
     }
     if (mapping.front === mapping.back) {
-      setError("Question and answer must be different columns.");
+      setError(t("errSameCol"));
       return;
     }
     const cards = parsed.rows
@@ -82,7 +84,7 @@ function UploadPage() {
       .filter((c) => c.front && c.back);
 
     if (cards.length === 0) {
-      setError("No valid rows found. Each card needs both a question and an answer.");
+      setError(t("errNoRows"));
       return;
     }
     setDeck(cards, file?.name ?? "Deck");
@@ -93,23 +95,21 @@ function UploadPage() {
     <main className="mx-auto max-w-2xl px-4 py-10">
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-          Turn a spreadsheet into flashcards
+          {t("uploadTitle")}
         </h1>
-        <p className="mt-3 text-muted-foreground">
-          Upload a CSV or TSV. Each row becomes one card. Everything stays in your browser.
-        </p>
+        <p className="mt-3 text-muted-foreground">{t("uploadSubtitle")}</p>
       </div>
 
       {existingDeck && !parsed && (
         <Card className="mb-6 border-primary/30 bg-primary/5 p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="text-sm">
-              <div className="font-medium">You have a saved deck</div>
+              <div className="font-medium">{t("savedDeck")}</div>
               <div className="text-muted-foreground">
-                {existingDeck.name} · {existingDeck.cards.length} cards
+                {existingDeck.name} · {existingDeck.cards.length} {t("cards")}
               </div>
             </div>
-            <Button onClick={() => navigate({ to: "/deck" })}>Continue</Button>
+            <Button onClick={() => navigate({ to: "/deck" })}>{t("continue")}</Button>
           </div>
         </Card>
       )}
@@ -118,11 +118,9 @@ function UploadPage() {
         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/40 px-6 py-12 text-center transition hover:border-primary/50 hover:bg-muted">
           <Upload className="h-8 w-8 text-muted-foreground" />
           <div className="text-base font-medium">
-            {file ? file.name : "Choose a CSV or TSV file"}
+            {file ? file.name : t("chooseFile")}
           </div>
-          <div className="text-xs text-muted-foreground">
-            Comma- or tab-separated. Up to ~10MB.
-          </div>
+          <div className="text-xs text-muted-foreground">{t("fileHint")}</div>
           <input
             type="file"
             accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
@@ -136,9 +134,9 @@ function UploadPage() {
 
         <div className="mt-5 rounded-lg bg-muted/40 p-4 text-sm">
           <div className="mb-2 flex items-center gap-2 font-medium">
-            <FileText className="h-4 w-4" /> Example format
+            <FileText className="h-4 w-4" /> {t("exampleFormat")}
           </div>
-          <pre className="overflow-x-auto text-xs leading-relaxed text-muted-foreground">
+          <pre dir="ltr" className="overflow-x-auto text-start text-xs leading-relaxed text-muted-foreground">
 {`Question,Answer,Tags
 What does DNS do?,Translates a domain into an IP address,"DNS,Networking"
 What is TCP?,A reliable connection-oriented transport protocol,TCP`}
@@ -155,11 +153,11 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
 
       {parsed && (
         <Card className="mt-6 p-6">
-          <h2 className="text-lg font-semibold">Preview</h2>
+          <h2 className="text-lg font-semibold">{t("preview")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {parsed.rows.length} rows detected · delimiter:{" "}
+            {parsed.rows.length} {t("rowsDetected")}{" "}
             <code className="rounded bg-muted px-1">
-              {parsed.delimiter === "\t" ? "tab" : parsed.delimiter}
+              {parsed.delimiter === "\t" ? t("tab") : parsed.delimiter}
             </code>
           </p>
 
@@ -168,7 +166,7 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
               <thead className="bg-muted/50">
                 <tr>
                   {parsed.headers.map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-medium">
+                    <th key={h} className="px-3 py-2 text-start font-medium">
                       {h}
                     </th>
                   ))}
@@ -193,33 +191,37 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
             </table>
           </div>
 
-          <h3 className="mt-6 text-sm font-semibold">Column mapping</h3>
+          <h3 className="mt-6 text-sm font-semibold">{t("columnMapping")}</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <MapSelect
-              label="Question / Front *"
+              label={t("question")}
               value={mapping.front}
               onChange={(v) => setMapping({ ...mapping, front: v })}
               options={parsed.headers}
             />
             <MapSelect
-              label="Answer / Back *"
+              label={t("answer")}
               value={mapping.back}
               onChange={(v) => setMapping({ ...mapping, back: v })}
               options={parsed.headers}
             />
             <MapSelect
-              label="Tags"
+              label={t("tags")}
               value={mapping.tags}
               onChange={(v) => setMapping({ ...mapping, tags: v })}
               options={parsed.headers}
               optional
+              noneLabel={t("none")}
+              placeholder={t("selectColumn")}
             />
             <MapSelect
-              label="Priority"
+              label={t("priority")}
               value={mapping.priority}
               onChange={(v) => setMapping({ ...mapping, priority: v })}
               options={parsed.headers}
               optional
+              noneLabel={t("none")}
+              placeholder={t("selectColumn")}
             />
           </div>
 
@@ -231,9 +233,9 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
                 setFile(null);
               }}
             >
-              Cancel
+              {t("cancel")}
             </Button>
-            <Button onClick={createDeck}>Create deck</Button>
+            <Button onClick={createDeck}>{t("createDeck")}</Button>
           </div>
         </Card>
       )}
@@ -247,12 +249,16 @@ function MapSelect({
   onChange,
   options,
   optional,
+  noneLabel = "— None —",
+  placeholder = "Select column",
 }: {
   label: string;
   value?: string;
   onChange: (v: string | undefined) => void;
   options: string[];
   optional?: boolean;
+  noneLabel?: string;
+  placeholder?: string;
 }) {
   return (
     <div>
@@ -262,10 +268,10 @@ function MapSelect({
         onValueChange={(v) => onChange(v === NONE ? undefined : v)}
       >
         <SelectTrigger className="mt-1">
-          <SelectValue placeholder="Select column" />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
-          {optional && <SelectItem value={NONE}>— None —</SelectItem>}
+          {optional && <SelectItem value={NONE}>{noneLabel}</SelectItem>}
           {options.map((o) => (
             <SelectItem key={o} value={o}>
               {o}
