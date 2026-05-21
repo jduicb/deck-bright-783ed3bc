@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "build:he": "node scripts/build_hebrew_deck.mjs",
     "translate:batch": "node scripts/create_translation_batch.mjs",
+    "translate:apply": "node scripts/apply_translation_batch.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write ."
