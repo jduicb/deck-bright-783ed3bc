@@ -28,6 +28,9 @@ function PracticeHomePage() {
   const startSession = useFlash((s) => s.startSession);
   const [mode, setMode] = useState<StudyMode>("mcq_or_typed");
   const [loadError, setLoadError] = useState<string | null>(null);
+  
+  const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  const [selectedSection, setSelectedSection] = useState<number | null>(null);
 
   useEffect(() => {
     if (hydrated) return;
@@ -42,10 +45,37 @@ function PracticeHomePage() {
     [deck],
   );
 
+  const availableChapters = useMemo(() => {
+    if (!deck) return [];
+    const chapters = new Set<number>();
+    for (const card of deck.cards) {
+      if (card.chapter) chapters.add(card.chapter);
+    }
+    return Array.from(chapters).sort((a, b) => a - b);
+  }, [deck]);
+
+  const availableSections = useMemo(() => {
+    if (!deck || !selectedChapter) return [];
+    const sections = new Set<number>();
+    for (const card of deck.cards) {
+      if (card.chapter === selectedChapter && card.section) sections.add(card.section);
+    }
+    return Array.from(sections).sort((a, b) => a - b);
+  }, [deck, selectedChapter]);
+
   function startPractice() {
     if (!deck) return;
+
+    let pool = deck.cards;
+    if (selectedChapter) {
+        pool = pool.filter(c => c.chapter === selectedChapter);
+    }
+    if (selectedSection) {
+        pool = pool.filter(c => c.section === selectedSection);
+    }
+
     startSession({
-      cardIds: deck.cards.map((card) => card.id),
+      cardIds: pool.map((card) => card.id),
       mode,
       shuffle: true,
       description: mode === "mcq_or_typed" ? "אמריקאי כשאפשר" : "הקלדה",
@@ -85,6 +115,40 @@ function PracticeHomePage() {
                 {mcqCount}
               </div>
               <div className="text-[11px] text-muted-foreground">אמריקאיות</div>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label>פרק</Label>
+              <select
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedChapter ?? ""}
+                onChange={(e) => {
+                  setSelectedChapter(e.target.value ? Number(e.target.value) : null);
+                  setSelectedSection(null);
+                }}
+              >
+                <option value="">כל הפרקים</option>
+                {availableChapters.map(c => (
+                  <option key={c} value={c}>פרק {c}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div className="flex flex-col gap-1.5">
+              <Label>תת-נושא</Label>
+              <select
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedSection ?? ""}
+                onChange={(e) => setSelectedSection(e.target.value ? Number(e.target.value) : null)}
+                disabled={!selectedChapter || availableSections.length === 0}
+              >
+                <option value="">הכל</option>
+                {availableSections.map(s => (
+                  <option key={s} value={s}>נושא {s}</option>
+                ))}
+              </select>
             </div>
           </div>
 

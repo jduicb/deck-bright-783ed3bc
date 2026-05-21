@@ -57,6 +57,7 @@ const DEFAULT_MAPPING: Partial<ColumnMapping> = {
   tags: "Tags",
   image: "Images",
   options: "Options",
+  source: "Source",
 };
 
 function isOldKuroseDeck(deck: Deck): boolean {

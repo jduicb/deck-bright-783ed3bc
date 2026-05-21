@@ -11,6 +11,9 @@ export type Card = {
   tags: string[];
   difficulty?: string;
   priority?: string;
+  source?: string;
+  chapter?: number;
+  section?: number;
   timesSeen: number;
   timesAgain: number;
   timesHard: number;
@@ -35,6 +38,7 @@ export type ColumnMapping = {
   tags?: string;
   difficulty?: string;
   priority?: string;
+  source?: string;
 };
 
 export type StudyMode = "mcq_or_typed" | "typed";

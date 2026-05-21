@@ -67,6 +67,19 @@ export function buildCardsFromParsed(
       const priority = mapping.priority
         ? cleanText(r[mapping.priority] ?? "") || undefined
         : undefined;
+      const source = mapping.source
+        ? cleanText(r[mapping.source] ?? "") || undefined
+        : undefined;
+
+      let chapter: number | undefined;
+      let section: number | undefined;
+      if (source) {
+        const cMatch = source.match(/[?&]c=(\d+)/) || source.match(/chapter-(\d+)/);
+        if (cMatch) chapter = parseInt(cMatch[1], 10);
+        
+        const sMatch = source.match(/[?&]s=(\d+)/);
+        if (sMatch) section = parseInt(sMatch[1], 10);
+      }
 
       return {
         front,
@@ -78,6 +91,9 @@ export function buildCardsFromParsed(
         tags,
         difficulty,
         priority,
+        source,
+        chapter,
+        section,
       };
     })
     .filter((c) => c.front && c.back);
