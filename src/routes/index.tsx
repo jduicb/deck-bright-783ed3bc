@@ -77,8 +77,12 @@ function UploadPage() {
         const front = (r[mapping.front!] ?? "").trim();
         const back = (r[mapping.back!] ?? "").trim();
         const tags = mapping.tags ? splitTags(r[mapping.tags] ?? "") : [];
-        const difficulty = mapping.difficulty ? (r[mapping.difficulty] ?? "").trim() || undefined : undefined;
-        const priority = mapping.priority ? (r[mapping.priority] ?? "").trim() || undefined : undefined;
+        const difficulty = mapping.difficulty
+          ? (r[mapping.difficulty] ?? "").trim() || undefined
+          : undefined;
+        const priority = mapping.priority
+          ? (r[mapping.priority] ?? "").trim() || undefined
+          : undefined;
         return { front, back, tags, difficulty, priority };
       })
       .filter((c) => c.front && c.back);
@@ -94,9 +98,7 @@ function UploadPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-          {t("uploadTitle")}
-        </h1>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{t("uploadTitle")}</h1>
         <p className="mt-3 text-muted-foreground">{t("uploadSubtitle")}</p>
       </div>
 
@@ -117,7 +119,7 @@ function UploadPage() {
       <Card className="p-6">
         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/40 px-6 py-12 text-center transition hover:border-primary/50 hover:bg-muted">
           <Upload className="h-8 w-8 text-muted-foreground" />
-          <div className="text-base font-medium">
+          <div className="max-w-full break-all text-base font-medium">
             {file ? file.name : t("chooseFile")}
           </div>
           <div className="text-xs text-muted-foreground">{t("fileHint")}</div>
@@ -136,8 +138,11 @@ function UploadPage() {
           <div className="mb-2 flex items-center gap-2 font-medium">
             <FileText className="h-4 w-4" /> {t("exampleFormat")}
           </div>
-          <pre dir="ltr" className="overflow-x-auto text-start text-xs leading-relaxed text-muted-foreground">
-{`Question,Answer,Tags
+          <pre
+            dir="ltr"
+            className="overflow-x-auto text-start text-xs leading-relaxed text-muted-foreground"
+          >
+            {`Question,Answer,Tags
 What does DNS do?,Translates a domain into an IP address,"DNS,Networking"
 What is TCP?,A reliable connection-oriented transport protocol,TCP`}
           </pre>
@@ -179,7 +184,7 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
                       <td
                         key={h}
                         dir="auto"
-                        className="max-w-xs truncate px-3 py-2 text-muted-foreground"
+                        className="max-w-sm px-3 py-2 align-top whitespace-pre-wrap break-words text-muted-foreground"
                         title={r[h]}
                       >
                         {r[h]}
@@ -218,6 +223,15 @@ What is TCP?,A reliable connection-oriented transport protocol,TCP`}
               label={t("priority")}
               value={mapping.priority}
               onChange={(v) => setMapping({ ...mapping, priority: v })}
+              options={parsed.headers}
+              optional
+              noneLabel={t("none")}
+              placeholder={t("selectColumn")}
+            />
+            <MapSelect
+              label={t("difficulty")}
+              value={mapping.difficulty}
+              onChange={(v) => setMapping({ ...mapping, difficulty: v })}
               options={parsed.headers}
               optional
               noneLabel={t("none")}

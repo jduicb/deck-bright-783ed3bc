@@ -8,14 +8,20 @@ export type ParsedFile = {
   hasHeader: boolean;
 };
 
-const FRONT_KEYS = ["front", "question", "q", "prompt", "term"];
-const BACK_KEYS = ["back", "answer", "a", "response", "definition"];
-const TAG_KEYS = ["tags", "tag", "category", "categories"];
-const DIFF_KEYS = ["difficulty", "level"];
-const PRIO_KEYS = ["priority", "importance"];
+const FRONT_KEYS = ["front", "question", "q", "prompt", "term", "שאלה", "חזית"];
+const BACK_KEYS = ["back", "answer", "a", "response", "definition", "תשובה", "גב"];
+const TAG_KEYS = ["tags", "tag", "category", "categories", "תגיות", "תגית"];
+const DIFF_KEYS = ["difficulty", "level", "רמה", "קושי"];
+const PRIO_KEYS = ["priority", "importance", "עדיפות"];
 
 function detectDelimiter(text: string): string {
-  const sample = text.split("\n").slice(0, 10).join("\n");
+  const guessed = Papa.parse<string[]>(text, {
+    preview: 10,
+    skipEmptyLines: true,
+    delimitersToGuess: [",", "\t", ";", "|"],
+  }).meta.delimiter;
+  if (guessed) return guessed;
+  const sample = text.split(/\r?\n/).slice(0, 10).join("\n");
   const tabs = (sample.match(/\t/g) || []).length;
   const commas = (sample.match(/,/g) || []).length;
   const semis = (sample.match(/;/g) || []).length;
@@ -25,14 +31,22 @@ function detectDelimiter(text: string): string {
 }
 
 function looksLikeHeader(row: string[]): boolean {
-  const joined = row.join(" ").toLowerCase();
-  return [...FRONT_KEYS, ...BACK_KEYS, ...TAG_KEYS].some((k) =>
-    row.some((c) => c.trim().toLowerCase() === k),
-  ) || /question|answer|front|back/i.test(joined);
+  const normalize = (v: string) =>
+    v
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "");
+  const normalizedRow = row.map(normalize);
+  const headerKeys = [...FRONT_KEYS, ...BACK_KEYS, ...TAG_KEYS].map(normalize);
+  const joined = normalizedRow.join(" ");
+  return (
+    headerKeys.some((k) => normalizedRow.includes(k)) ||
+    /question|answer|front|back|שאלה|תשובה/.test(joined)
+  );
 }
 
 export async function parseFile(file: File): Promise<ParsedFile> {
-  const text = await file.text();
+  const text = (await file.text()).replace(/^\uFEFF/, "");
   if (!text.trim()) throw new Error("The file is empty.");
   const delimiter = detectDelimiter(text);
 
@@ -69,10 +83,20 @@ export async function parseFile(file: File): Promise<ParsedFile> {
 }
 
 export function autoMap(headers: string[]): Partial<ColumnMapping> {
-  const lower = headers.map((h) => h.trim().toLowerCase());
+  const normalize = (v: string) =>
+    v
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "");
+  const normalized = headers.map(normalize);
   const find = (keys: string[]) => {
-    for (const k of keys) {
-      const i = lower.indexOf(k);
+    const normalizedKeys = keys.map(normalize);
+    for (const k of normalizedKeys) {
+      const i = normalized.indexOf(k);
+      if (i >= 0) return headers[i];
+    }
+    for (const k of normalizedKeys.filter((x) => x.length >= 2)) {
+      const i = normalized.findIndex((h) => h.includes(k) || k.includes(h));
       if (i >= 0) return headers[i];
     }
     return undefined;
