@@ -190,7 +190,14 @@ function QuestionPanel({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
-          <div dir="auto" className="whitespace-pre-wrap text-lg font-medium leading-8 md:text-xl">
+          <div 
+            dir="auto" 
+            className={`whitespace-pre-wrap ${
+              card.front.length > 150 
+                ? "text-base font-normal leading-7 md:text-lg md:leading-8" 
+                : "text-lg font-medium leading-8 md:text-xl md:leading-9"
+            }`}
+          >
             {card.front}
           </div>
 
@@ -269,7 +276,14 @@ function QuestionPanel({
               )}
 
               <div className="text-xs font-medium text-muted-foreground">תשובה נכונה</div>
-              <div dir="auto" className="mt-2 whitespace-pre-wrap text-base leading-7 md:text-lg">
+              <div 
+                dir="auto" 
+                className={`mt-2 whitespace-pre-wrap ${
+                  card.back.length > 150
+                    ? "text-sm leading-6 md:text-base md:leading-7"
+                    : "text-base leading-7 md:text-lg md:leading-8"
+                }`}
+              >
                 {card.back}
               </div>
             </div>
@@ -281,7 +295,7 @@ function QuestionPanel({
 }
 
 function MediaPanel({ card }: { card: Card }) {
-  const images = card.images?.length ? card.images : card.image ?? card.imageUrl ? [card.image ?? card.imageUrl] : [];
+  const images = (card.images?.length ? card.images : card.image ?? card.imageUrl ? [card.image ?? card.imageUrl] : []).filter((src): src is string => Boolean(src));
 
   return (
     <aside className="min-h-0 overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">

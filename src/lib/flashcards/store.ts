@@ -182,7 +182,7 @@ export const useFlash = create<FlashState>((set, get) => ({
           mode === "mcq_or_typed" && card ? deriveQuestionInteraction(card) : { kind: "typed" };
         return [id, interaction.kind === "mcq" ? "mcq" : "typed"];
       }),
-    );
+    ) as Record<string, QuestionInteractionKind>;
     set({
       session: {
         queue: ids,
