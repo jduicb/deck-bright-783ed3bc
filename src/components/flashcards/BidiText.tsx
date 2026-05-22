@@ -8,7 +8,7 @@ type BidiTextProps = {
 
 const HEBREW_RE = /[\u0590-\u05FF]/;
 const LTR_RUN_RE =
-  /[A-Za-z0-9][A-Za-z0-9+#/@._:%^]*(?:[-–—][A-Za-z0-9+#/@._:%^]+)*(?:\s+[A-Za-z0-9][A-Za-z0-9+#/@._:%^]*(?:[-–—][A-Za-z0-9+#/@._:%^]+)*)*\.?/g;
+  /(?:(?:[.,][A-Za-z0-9]|[A-Za-z0-9])[A-Za-z0-9+#/@._:%^=<>*() ,\-]*[A-Za-z0-9%])|(?:[.,][A-Za-z0-9]|[A-Za-z0-9])/g;
 
 export function bidiDirection(text: string): "rtl" | "auto" {
   return HEBREW_RE.test(text) ? "rtl" : "auto";

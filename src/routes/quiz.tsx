@@ -108,10 +108,11 @@ function QuizPage() {
         </header>
 
         <section className="min-h-0 flex-1 overflow-hidden">
-          <ResizableGroup
-            orientation="horizontal"
-            className="hidden h-full min-h-0 lg:flex"
-          >
+          <div className="hidden h-full min-h-0 lg:block">
+            <ResizableGroup
+              orientation="horizontal"
+              className="h-full w-full"
+            >
             {fullscreen !== "media" && (
               <ResizablePanel id="question-desktop" defaultSize={fullscreen === "question" ? 100 : 65} minSize={25}>
                 <QuestionPanel
@@ -155,12 +156,14 @@ function QuizPage() {
                 />
               </ResizablePanel>
             )}
-          </ResizableGroup>
+            </ResizableGroup>
+          </div>
 
-          <ResizableGroup
-            orientation="vertical"
-            className="flex h-full min-h-0 flex-col lg:hidden"
-          >
+          <div className="block h-full min-h-0 lg:hidden">
+            <ResizableGroup
+              orientation="vertical"
+              className="flex h-full w-full flex-col"
+            >
             {fullscreen !== "media" && (
               <ResizablePanel id="question-mobile" defaultSize={fullscreen === "question" ? 100 : 65} minSize={25}>
                 <QuestionPanel
@@ -204,7 +207,8 @@ function QuizPage() {
                 />
               </ResizablePanel>
             )}
-          </ResizableGroup>
+            </ResizableGroup>
+          </div>
         </section>
 
         <footer className="shrink-0 rounded-lg border border-border bg-card/95 p-2 shadow-sm">
@@ -351,7 +355,19 @@ function QuestionPanel({
               })}
             </div>
           ) : interaction.kind === "matching" ? (
-            <MatchingPromptList interaction={interaction} />
+            <div className="flex flex-col gap-4 mt-5">
+              <MatchingPromptList interaction={interaction} />
+              {!revealed && (
+                <Textarea
+                  value={written}
+                  onChange={(event) => setWritten(event.target.value)}
+                  placeholder="כתוב את התאמות שלך כאן (לדוגמה: 1-א, 2-ב)..."
+                  dir={bidiDirection(written || card.front)}
+                  className="bidi-control min-h-24 resize-none text-base"
+                  autoFocus
+                />
+              )}
+            </div>
           ) : (
             !revealed && (
               <Textarea
