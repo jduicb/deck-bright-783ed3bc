@@ -184,6 +184,7 @@ function PracticeHomePage() {
           </div>
 
           <RadioGroup
+            dir="rtl"
             value={mode}
             onValueChange={(value) => setMode(value as StudyMode)}
             className="mt-5 grid gap-3"
@@ -214,9 +215,10 @@ function PracticeHomePage() {
             disabled={!deck}
             onClick={startPractice}
           >
-            <Play className="h-5 w-5" />
+            <Play className="h-5 w-5 -scale-x-100" />
             התחל תרגול
           </Button>
+
         </Card>
       </section>
     </main>

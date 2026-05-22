@@ -147,9 +147,10 @@ function QuizPage() {
                 </div>
               )}
               <Button size="lg" variant="ghost" className="h-12" onClick={skip}>
-                <SkipForward className="h-4 w-4" />
+                <SkipForward className="h-4 w-4 -scale-x-100" />
                 דלג
               </Button>
+
             </div>
           ) : (
             <div className="grid grid-cols-4 gap-2">

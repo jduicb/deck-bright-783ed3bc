@@ -96,8 +96,9 @@ export function useLangBootstrap() {
 export function useT() {
   function t(key: keyof typeof he, ...args: string[]): string {
     const v = he[key];
-    if (typeof v === "function") return v(...args);
+    if (typeof v === "function") return (v as (...a: string[]) => string)(...args);
     return v;
   }
   return { t, lang: "he" as const };
 }
+
