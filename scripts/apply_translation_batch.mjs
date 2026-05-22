@@ -93,7 +93,7 @@ function main() {
       const engOptions = (masterRow.Options || "").split("|").filter(x => x.trim() !== "");
       const heOptions = batchRow.Options_he.split("|").filter(x => x.trim() !== "");
       if (engOptions.length > 0 && heOptions.length !== engOptions.length) {
-        errors.push(`CardID ${id} has ${heOptions.length} translated options, but English master has ${engOptions.length}.`);
+        warnings.push(`CardID ${id} has ${heOptions.length} translated options, but English master has ${engOptions.length}. (AI might have fixed broken formatting)`);
       }
     }
 

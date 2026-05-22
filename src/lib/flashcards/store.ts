@@ -26,7 +26,7 @@ type FlashState = {
   hydrated: boolean;
   language: "en" | "he";
   hydrate: () => void;
-  loadDefaultDeck: (lang?: "en" | "he") => Promise<void>;
+  loadDefaultDeck: (lang?: "en" | "he", forceRefresh?: boolean) => Promise<void>;
   setDeck: (cards: Omit<Card, "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake">[], name: string) => void;
   resetDeck: () => void;
   startSession: (opts: { cardIds: string[]; mode: StudyMode; shuffle?: boolean; description: string }) => void;
@@ -146,9 +146,9 @@ export const useFlash = create<FlashState>((set, get) => ({
     }
     set({ deck: d, hydrated: true, language });
   },
-  loadDefaultDeck: async (lang = "en") => {
+  loadDefaultDeck: async (lang = "en", forceRefresh = false) => {
     const existing = loadDeck();
-    if (existing && isCurrentDefaultDeck(existing, lang as "en" | "he")) {
+    if (!forceRefresh && existing && isCurrentDefaultDeck(existing, lang as "en" | "he")) {
       set({ deck: existing, hydrated: true, language: lang as "en" | "he" });
       return;
     }

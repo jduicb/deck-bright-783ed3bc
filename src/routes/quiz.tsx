@@ -30,7 +30,7 @@ function QuizPage() {
 
   const [revealed, setRevealed] = useState(false);
   const [written, setWritten] = useState("");
-  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!hydrated) loadDefaultDeck().catch(console.error);
@@ -48,7 +48,7 @@ function QuizPage() {
   useEffect(() => {
     setRevealed(false);
     setWritten("");
-    setSelectedOptionId(null);
+    setSelectedOptionIds([]);
   }, [session?.currentId]);
 
   const totalUnique = useMemo(() => {
@@ -69,11 +69,11 @@ function QuizPage() {
 
   const position = session.studiedIds.size + 1;
   const progress = totalUnique > 0 ? (session.studiedIds.size / totalUnique) * 100 : 0;
-  const selectedOption =
-    interaction.kind === "mcq"
-      ? interaction.options.find((option) => option.id === selectedOptionId)
-      : undefined;
-  const answered = interaction.kind === "mcq" ? Boolean(selectedOption) : revealed;
+  
+  const isMultiSelect =
+    interaction.kind === "mcq" && interaction.options.filter((o) => o.correct).length > 1;
+
+  const answered = revealed;
 
   function handleRate(rating: Rating) {
     const result = rate(rating);
@@ -109,10 +109,17 @@ function QuizPage() {
             <QuestionPanel
               card={card}
               interaction={interaction}
-              selectedOptionId={selectedOptionId}
+              selectedOptionIds={selectedOptionIds}
+              isMultiSelect={isMultiSelect}
               onSelectOption={(id) => {
-                setSelectedOptionId(id);
-                setRevealed(true);
+                if (isMultiSelect) {
+                  setSelectedOptionIds((prev) =>
+                    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                  );
+                } else {
+                  setSelectedOptionIds([id]);
+                  setRevealed(true);
+                }
               }}
               revealed={revealed}
               written={written}
@@ -125,8 +132,12 @@ function QuizPage() {
         <footer className="shrink-0 rounded-lg border border-border bg-card/95 p-2 shadow-sm">
           {!answered ? (
             <div className="flex items-center gap-2">
-              {interaction.kind === "typed" ? (
-                <Button className="h-12 flex-1 text-base" onClick={() => setRevealed(true)}>
+              {interaction.kind === "typed" || isMultiSelect ? (
+                <Button 
+                  className="h-12 flex-1 text-base" 
+                  onClick={() => setRevealed(true)}
+                  disabled={isMultiSelect && selectedOptionIds.length === 0}
+                >
                   בדוק / הצג תשובה
                 </Button>
               ) : (
@@ -156,7 +167,8 @@ function QuizPage() {
 function QuestionPanel({
   card,
   interaction,
-  selectedOptionId,
+  selectedOptionIds,
+  isMultiSelect,
   onSelectOption,
   revealed,
   written,
@@ -164,16 +176,17 @@ function QuestionPanel({
 }: {
   card: Card;
   interaction: ReturnType<typeof deriveQuestionInteraction>;
-  selectedOptionId: string | null;
+  selectedOptionIds: string[];
+  isMultiSelect: boolean | undefined;
   onSelectOption: (id: string) => void;
   revealed: boolean;
   written: string;
   setWritten: (value: string) => void;
 }) {
-  const selectedOption =
-    interaction.kind === "mcq"
-      ? interaction.options.find((option) => option.id === selectedOptionId)
-      : undefined;
+  const isCorrect = 
+    interaction.kind === "mcq" &&
+    interaction.options.filter((o) => o.correct && !selectedOptionIds.includes(o.id)).length === 0 &&
+    selectedOptionIds.every((id) => interaction.options.find((o) => o.id === id)?.correct);
 
   return (
     <article className="min-h-[24rem] overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
@@ -204,15 +217,15 @@ function QuestionPanel({
           {interaction.kind === "mcq" ? (
             <div className="mt-5 grid gap-2">
               {interaction.options.map((option) => {
-                const selected = selectedOptionId === option.id;
-                const showResult = Boolean(selectedOptionId);
+                const selected = selectedOptionIds.includes(option.id);
+                const showResult = revealed;
                 const resultClass =
                   showResult && option.correct
                     ? "border-green-500 bg-green-50 text-green-900"
                     : showResult && selected
                       ? "border-red-500 bg-red-50 text-red-900"
                       : selected
-                        ? "border-primary bg-primary/5"
+                        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                         : "border-border bg-background hover:border-primary/40";
 
                 return (
@@ -221,7 +234,9 @@ function QuestionPanel({
                     type="button"
                     disabled={showResult}
                     onClick={() => onSelectOption(option.id)}
-                    className={`flex items-start gap-3 rounded-lg border p-3 text-start transition ${resultClass}`}
+                    className={`flex items-start gap-3 rounded-lg border p-3 text-start transition ${resultClass} ${
+                      selected && !showResult ? "shadow-sm" : ""
+                    }`}
                   >
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
                       {showResult && option.correct ? (
@@ -254,15 +269,15 @@ function QuestionPanel({
 
           {revealed && (
             <div className="mt-5 border-t border-border pt-5">
-              {interaction.kind === "mcq" && selectedOption && (
+              {interaction.kind === "mcq" && selectedOptionIds.length > 0 && (
                 <div
                   className={`mb-4 rounded-lg p-3 text-sm ${
-                    selectedOption.correct
+                    isCorrect
                       ? "bg-green-50 text-green-900"
                       : "bg-red-50 text-red-900"
                   }`}
                 >
-                  {selectedOption.correct ? "נכון." : "לא נכון."}
+                  {isCorrect ? "נכון." : "לא נכון."}
                 </div>
               )}
 

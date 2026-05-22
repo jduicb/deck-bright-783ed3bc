@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { BookOpenCheck, Keyboard, ListChecks, Play } from "lucide-react";
+import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -120,7 +120,17 @@ function PracticeHomePage() {
           </div>
 
           <div className="mt-5 flex flex-col gap-1.5">
-            <Label>שפה / Language</Label>
+            <div className="flex items-center justify-between">
+              <Label>שפה / Language</Label>
+              <button
+                type="button"
+                onClick={() => loadDefaultDeck(language, true)}
+                className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <RefreshCw className="h-3 w-3" />
+                רענן נתונים
+              </button>
+            </div>
             <div className="flex items-center gap-2 rounded-lg border p-1">
               <button
                 type="button"
