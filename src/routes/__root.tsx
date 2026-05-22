@@ -7,9 +7,11 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { DirectionProvider } from "@radix-ui/react-direction";
 
 import appCss from "../styles.css?url";
 import { AppHeader } from "@/components/flashcards/Header";
+
 
 function NotFoundComponent() {
   return (
