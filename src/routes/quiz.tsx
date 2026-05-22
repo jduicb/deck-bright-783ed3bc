@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ImageIcon, Maximize2, Minimize2, SkipForward, XCircle } from "lucide-react";
+import { CheckCircle2, ImageIcon, Maximize2, Minimize2, SkipForward, XCircle, GripVertical, GripHorizontal } from "lucide-react";
 import { Group as ResizableGroup, Panel as ResizablePanel, Separator as ResizableSeparator } from "react-resizable-panels";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -113,7 +113,7 @@ function QuizPage() {
             className="hidden h-full min-h-0 lg:flex"
           >
             {fullscreen !== "media" && (
-              <ResizablePanel id="question" defaultSize={fullscreen === "question" ? 100 : 62} minSize={25}>
+              <ResizablePanel id="question-desktop" defaultSize={fullscreen === "question" ? 100 : 65} minSize={25}>
                 <QuestionPanel
                   card={card}
                   interaction={interaction}
@@ -140,12 +140,12 @@ function QuizPage() {
               </ResizablePanel>
             )}
             {fullscreen === null && (
-              <ResizableSeparator className="group relative mx-1.5 flex w-1 items-center justify-center rounded-full bg-border/60 hover:bg-primary/60 transition-colors">
-                <div className="h-10 w-1 rounded-full bg-current opacity-0 group-hover:opacity-100" />
+              <ResizableSeparator className="group relative mx-2 flex w-3 items-center justify-center rounded-full bg-border/40 hover:bg-primary/50 transition-colors cursor-col-resize">
+                <GripVertical className="h-5 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
               </ResizableSeparator>
             )}
             {fullscreen !== "question" && (
-              <ResizablePanel id="media" defaultSize={fullscreen === "media" ? 100 : 38} minSize={20}>
+              <ResizablePanel id="media-desktop" defaultSize={fullscreen === "media" ? 100 : 35} minSize={20}>
                 <MediaPanel
                   card={card}
                   isFullscreen={fullscreen === "media"}
@@ -157,42 +157,54 @@ function QuizPage() {
             )}
           </ResizableGroup>
 
-          <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto lg:hidden">
+          <ResizableGroup
+            orientation="vertical"
+            className="flex h-full min-h-0 flex-col lg:hidden"
+          >
             {fullscreen !== "media" && (
-              <QuestionPanel
-                card={card}
-                interaction={interaction}
-                selectedOptionIds={selectedOptionIds}
-                isMultiSelect={isMultiSelect}
-                onSelectOption={(id) => {
-                  if (isMultiSelect) {
-                    setSelectedOptionIds((prev) =>
-                      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-                    );
-                  } else {
-                    setSelectedOptionIds([id]);
-                    setRevealed(true);
+              <ResizablePanel id="question-mobile" defaultSize={fullscreen === "question" ? 100 : 65} minSize={25}>
+                <QuestionPanel
+                  card={card}
+                  interaction={interaction}
+                  selectedOptionIds={selectedOptionIds}
+                  isMultiSelect={isMultiSelect}
+                  onSelectOption={(id) => {
+                    if (isMultiSelect) {
+                      setSelectedOptionIds((prev) =>
+                        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                      );
+                    } else {
+                      setSelectedOptionIds([id]);
+                      setRevealed(true);
+                    }
+                  }}
+                  revealed={revealed}
+                  written={written}
+                  setWritten={setWritten}
+                  isFullscreen={fullscreen === "question"}
+                  onToggleFullscreen={() =>
+                    setFullscreen((f) => (f === "question" ? null : "question"))
                   }
-                }}
-                revealed={revealed}
-                written={written}
-                setWritten={setWritten}
-                isFullscreen={fullscreen === "question"}
-                onToggleFullscreen={() =>
-                  setFullscreen((f) => (f === "question" ? null : "question"))
-                }
-              />
+                />
+              </ResizablePanel>
+            )}
+            {fullscreen === null && (
+              <ResizableSeparator className="group relative my-2 flex h-3 w-full items-center justify-center rounded-full bg-border/40 hover:bg-primary/50 transition-colors cursor-row-resize">
+                <GripHorizontal className="h-4 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+              </ResizableSeparator>
             )}
             {fullscreen !== "question" && (
-              <MediaPanel
-                card={card}
-                isFullscreen={fullscreen === "media"}
-                onToggleFullscreen={() =>
-                  setFullscreen((f) => (f === "media" ? null : "media"))
-                }
-              />
+              <ResizablePanel id="media-mobile" defaultSize={fullscreen === "media" ? 100 : 35} minSize={20}>
+                <MediaPanel
+                  card={card}
+                  isFullscreen={fullscreen === "media"}
+                  onToggleFullscreen={() =>
+                    setFullscreen((f) => (f === "media" ? null : "media"))
+                  }
+                />
+              </ResizablePanel>
             )}
-          </div>
+          </ResizableGroup>
         </section>
 
         <footer className="shrink-0 rounded-lg border border-border bg-card/95 p-2 shadow-sm">
@@ -260,7 +272,7 @@ function QuestionPanel({
     selectedOptionIds.every((id) => interaction.options.find((o) => o.id === id)?.correct);
 
   return (
-    <article className="h-full min-h-[24rem] overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
+    <article className="h-full min-h-0 overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex h-full min-h-0 flex-col">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-medium">
