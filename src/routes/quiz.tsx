@@ -108,12 +108,12 @@ function QuizPage() {
         </header>
 
         <section className="min-h-0 flex-1 overflow-hidden">
-          <ResizablePanelGroup
-            direction="horizontal"
-            className="hidden h-full min-h-0 gap-0 lg:flex"
+          <ResizableGroup
+            orientation="horizontal"
+            className="hidden h-full min-h-0 lg:flex"
           >
             {fullscreen !== "media" && (
-              <ResizablePanel defaultSize={fullscreen === "question" ? 100 : 62} minSize={25} order={1}>
+              <ResizablePanel id="question" defaultSize={fullscreen === "question" ? 100 : 62} minSize={25}>
                 <QuestionPanel
                   card={card}
                   interaction={interaction}
@@ -139,9 +139,13 @@ function QuizPage() {
                 />
               </ResizablePanel>
             )}
-            {fullscreen === null && <ResizableHandle withHandle className="mx-1.5 bg-transparent" />}
+            {fullscreen === null && (
+              <ResizableSeparator className="group relative mx-1.5 flex w-1 items-center justify-center rounded-full bg-border/60 hover:bg-primary/60 transition-colors">
+                <div className="h-10 w-1 rounded-full bg-current opacity-0 group-hover:opacity-100" />
+              </ResizableSeparator>
+            )}
             {fullscreen !== "question" && (
-              <ResizablePanel defaultSize={fullscreen === "media" ? 100 : 38} minSize={20} order={2}>
+              <ResizablePanel id="media" defaultSize={fullscreen === "media" ? 100 : 38} minSize={20}>
                 <MediaPanel
                   card={card}
                   isFullscreen={fullscreen === "media"}
@@ -151,7 +155,7 @@ function QuizPage() {
                 />
               </ResizablePanel>
             )}
-          </ResizablePanelGroup>
+          </ResizableGroup>
 
           <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto lg:hidden">
             {fullscreen !== "media" && (
