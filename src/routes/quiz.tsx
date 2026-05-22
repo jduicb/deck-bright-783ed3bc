@@ -431,15 +431,35 @@ function MatchingPromptList({
   );
 }
 
-function MediaPanel({ card }: { card: Card }) {
+function MediaPanel({
+  card,
+  isFullscreen,
+  onToggleFullscreen,
+}: {
+  card: Card;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
+}) {
   const images = (card.images?.length ? card.images : card.image ?? card.imageUrl ? [card.image ?? card.imageUrl] : []).filter((src): src is string => Boolean(src));
 
   return (
-    <aside className="min-h-0 overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
+    <aside className="h-full min-h-0 overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
-          <ImageIcon className="h-4 w-4 text-primary" />
-          תמונה ומידע
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3 text-sm font-medium">
+          <div className="flex items-center gap-2">
+            <ImageIcon className="h-4 w-4 text-primary" />
+            תמונה ומידע
+          </div>
+          {onToggleFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              aria-label={isFullscreen ? "צמצם" : "הרחב"}
+              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+          )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {images.length > 0 ? (
