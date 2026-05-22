@@ -29,6 +29,7 @@ type FlashState = {
   loadDefaultDeck: (lang?: "en" | "he", forceRefresh?: boolean) => Promise<void>;
   setDeck: (cards: Omit<Card, "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake">[], name: string) => void;
   resetDeck: () => void;
+  resetProgress: () => void;
   startSession: (opts: { cardIds: string[]; mode: StudyMode; shuffle?: boolean; description: string }) => void;
   rate: (rating: Rating) => SessionResult | null;
   skip: () => void;
@@ -175,6 +176,13 @@ export const useFlash = create<FlashState>((set, get) => ({
     const deck = createDeck(cards, name);
     saveDeck(deck);
     set({ deck });
+  },
+  resetProgress: () => {
+    const { deck } = get();
+    if (!deck) return;
+    const updatedDeck = { ...deck, cards: deck.cards.map(c => ({ ...c, timesSeen: 0, timesAgain: 0, timesHard: 0, timesGood: 0, timesEasy: 0, isMistake: false, lastRating: undefined })) };
+    require('./storage').saveDeck(updatedDeck);
+    set({ deck: updatedDeck, session: null });
   },
   resetDeck: () => {
     clearDeck();
