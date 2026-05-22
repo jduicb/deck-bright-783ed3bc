@@ -1,0 +1,215 @@
+CardID	Front_en	Back_en	Options_en	Front_he_draft	Back_he_draft	Options_he_draft	Notes
+c6_q1	"**Error Detection and Correction: Two Dimensional Parity**
+
+Suppose that a packet’s payload consists of 10 eight-bit values (e.g., representing ten ASCII-encoded characters) shown below. (Here, we have arranged the ten eight-bit values as five sixteen-bit values):
+
+**Question:** For figure 1, compute the two-dimensional parity bits for the 16 columns. Combine the bits into one string"	"**Answer:** 0010010100110100
+
+**Explanation:**
+The parity bits for the 16 columns is:
+00100101 00110100"					
+c6_q2	"**Error Detection and Correction: Two Dimensional Parity**
+
+Suppose that a packet’s payload consists of 10 eight-bit values (e.g., representing ten ASCII-encoded characters) shown below. (Here, we have arranged the ten eight-bit values as five sixteen-bit values):
+
+**Question:** For figure 1, compute the two-dimensional parity bits for the 5 rows (starting from the top). Combine the bits into one string"	"The parity bits for the 5 rows is:
+11000"					
+c6_q3	"**Error Detection and Correction: Two Dimensional Parity**
+
+Suppose that a packet’s payload consists of 10 eight-bit values (e.g., representing ten ASCII-encoded characters) shown below. (Here, we have arranged the ten eight-bit values as five sixteen-bit values):
+
+**Question:** For figure 1, compute the parity bit for the parity bit row from question 1. Assume that the result should be even."	"The parity bit for the parity row is:
+0"					
+c6_q4	"**Error Detection and Correction: Two Dimensional Parity**
+
+Suppose that a packet’s payload consists of 10 eight-bit values (e.g., representing ten ASCII-encoded characters) shown below. (Here, we have arranged the ten eight-bit values as five sixteen-bit values):
+
+**Question:** For figure 2, indicate the row and column with the flipped bit (format as: x,y), assuming the top-left bit is 0,0"	"The bit that was flipped in figure 2 is
+(6,3)
+:
+
+01100000 00111010
+0
+01110001 01000001
+0
+01111101 10100100
+1
+110101
+0
+0 00001011
+0
+01110101 11101011
+1
+1
+1
+0
+0
+1
+1
+1
+1
+
+0
+0
+1
+1
+1
+1
+1
+1
+0
+
+For figure 3, the bits that were flipped are
+(14,4)
+and
+(10,2)
+:
+
+01111010 11111011
+0
+11010111 01111000
+0
+00010111 11
+0
+00100
+0
+00010111 11111011
+1
+00101111 110110
+1
+0
+1
+1
+0
+0
+0
+0
+0
+1
+0
+
+0
+1
+0
+0
+0
+1
+0
+0
+0"					
+c6_q5	"**Error Detection and Correction: Two Dimensional Parity**
+
+Suppose that a packet’s payload consists of 10 eight-bit values (e.g., representing ten ASCII-encoded characters) shown below. (Here, we have arranged the ten eight-bit values as five sixteen-bit values):
+
+**Question:** For figure 3, is it possible to detect and correct the bit flips? Yes or No"	No, with 2D parity, you can detect the presence of two flipped bits, but you can't know their exact locations in order to correct them.					
+c6_q6	"**Error Detection and Correction: Cyclic Redundancy Check**
+
+Consider the Cyclic Redundancy Check (CRC) algorithm discussed in Section 6.2.3 of the text. Suppose that the 4-bit generator (G) is 1001, that the data payload (D) is 10011110 and that r = 3.
+
+**Question:** What are the CRC bits (R) associated with the data payload D, given that r = 3?"	111					
+c6_q7	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** What is the source mac address at point6?"	"The source mac address at point
+6
+is A3-37-DA-8B-79-95"					
+c6_q8	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** What is the destination mac address at point6?"	"The destination mac address at point
+6
+is 98-19-62-38-5D-92"					
+c6_q9	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** What is the source IP address at point6?"	"The source IP address at point
+6
+is 128.119.1.91"					
+c6_q10	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** What is the destination IP address at point6?"	"The destination IP address at point
+6
+is 128.119.192.214"					
+c6_q11	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** Do the source and destinaton mac addresses change at point4? Answer with yes or no."	No, datagrams can be sent across the subnet via the link layer in one go.					
+c6_q12	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** Do the source and destinaton mac addresses change at point3? Answer with yes or no."	Yes, the datagram is being passed through a router, which causes a subnet change.					
+c6_q13	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** What is the source mac address at point3?"	"The source mac address at point
+3
+is C5-B2-E5-CD-12-CC"					
+c6_q14	"**Link Layer (and network layer) addressing, forwarding**
+
+Consider the figure below. The IP and MAC addresses are shown for nodes A, B, C and D, as well as for the router's interfaces.
+
+**Question:** What is the destination mac address at point3?"	"The destination mac address at point
+3
+is DA-EC-90-35-E6-D0"					
+c6_q15	"**Learning Switches - Basic**
+
+Consider the LAN below consisting of 10 computers connected by two self-learning
+Ethernet switches. (You may want to re-read section 6.4.3 in the 8th edition textbook). At t=0 the
+switch table entries for both switches are empty. At t = 1, 2, 3, and 4, a source
+node sends to a destination node as shown below, and the destination replies immediately
+(well before the next time step).
+
+**Question:** At t=1, what is the source entry for switch 1? Format your answer as letter,number or 'n/a'"	At time t=1, (F,6) is added as an entry to switch table 1.					
+c6_q16	"**Learning Switches - Basic**
+
+Consider the LAN below consisting of 10 computers connected by two self-learning
+Ethernet switches. (You may want to re-read section 6.4.3 in the 8th edition textbook). At t=0 the
+switch table entries for both switches are empty. At t = 1, 2, 3, and 4, a source
+node sends to a destination node as shown below, and the destination replies immediately
+(well before the next time step).
+
+**Question:** At t=1, what is the destination entry for switch 1? Format your answer as letter,number or 'n/a'"	At time t=1, (I,7) is added as an entry to switch table 1.					
+c6_q17	"**Learning Switches - Basic**
+
+Consider the LAN below consisting of 10 computers connected by two self-learning
+Ethernet switches. (You may want to re-read section 6.4.3 in the 8th edition textbook). At t=0 the
+switch table entries for both switches are empty. At t = 1, 2, 3, and 4, a source
+node sends to a destination node as shown below, and the destination replies immediately
+(well before the next time step).
+
+**Question:** At t=1, what is the source entry for switch 2? Format your answer as letter,number or 'n/a'"	At time t=1, (F,8) is added as an entry to switch table 2.					
+c6_q18	"**Learning Switches - Basic**
+
+Consider the LAN below consisting of 10 computers connected by two self-learning
+Ethernet switches. (You may want to re-read section 6.4.3 in the 8th edition textbook). At t=0 the
+switch table entries for both switches are empty. At t = 1, 2, 3, and 4, a source
+node sends to a destination node as shown below, and the destination replies immediately
+(well before the next time step).
+
+**Question:** At t=1, what is the destination entry for switch 2? Format your answer as letter,number or 'n/a'"	At time t=1, (I,12) is added as an entry to switch table 2.					
+c6_q19	"**Learning Switches - Basic**
+
+Consider the LAN below consisting of 10 computers connected by two self-learning
+Ethernet switches. (You may want to re-read section 6.4.3 in the 8th edition textbook). At t=0 the
+switch table entries for both switches are empty. At t = 1, 2, 3, and 4, a source
+node sends to a destination node as shown below, and the destination replies immediately
+(well before the next time step).
+
+**Question:** At t=2, what is the source entry for switch 1? Format your answer as letter,number or 'n/a'"	At time t=2, (A,1) is added as an entry to switch table 1.					
+c6_q20	"**Learning Switches - Basic**
+
+Consider the LAN below consisting of 10 computers connected by two self-learning
+Ethernet switches. (You may want to re-read section 6.4.3 in the 8th edition textbook). At t=0 the
+switch table entries for both switches are empty. At t = 1, 2, 3, and 4, a source
+node sends to a destination node as shown below, and the destination replies immediately
+(well before the next time step).
+
+**Question:** At t=2, what is the destination entry for switch 1? Format your answer as letter,number or 'n/a'"	At time t=2, (C,3) is added as an entry to switch table 1.					
