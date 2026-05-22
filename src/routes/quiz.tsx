@@ -240,6 +240,8 @@ function QuestionPanel({
   revealed,
   written,
   setWritten,
+  isFullscreen,
+  onToggleFullscreen,
 }: {
   card: Card;
   interaction: ReturnType<typeof deriveQuestionInteraction>;
@@ -249,6 +251,8 @@ function QuestionPanel({
   revealed: boolean;
   written: string;
   setWritten: (value: string) => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }) {
   const isCorrect = 
     interaction.kind === "mcq" &&
@@ -256,21 +260,33 @@ function QuestionPanel({
     selectedOptionIds.every((id) => interaction.options.find((o) => o.id === id)?.correct);
 
   return (
-    <article className="min-h-[24rem] overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
+    <article className="h-full min-h-[24rem] overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
       <div className="flex h-full min-h-0 flex-col">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-          <div className="text-sm font-medium">
+          <div className="flex items-center gap-2 text-sm font-medium">
             {interaction.kind === "mcq"
               ? "שאלה אמריקאית"
               : interaction.kind === "matching"
                 ? "שאלת התאמה"
                 : "הקלדה"}
           </div>
-          {card.difficulty && (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-              {card.difficulty}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {card.difficulty && (
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                {card.difficulty}
+              </span>
+            )}
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                onClick={onToggleFullscreen}
+                aria-label={isFullscreen ? "צמצם" : "הרחב"}
+                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
