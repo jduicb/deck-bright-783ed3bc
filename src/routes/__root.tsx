@@ -120,8 +120,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AppHeader />
-      <Outlet />
+      <DirectionProvider dir="rtl">
+        <AppHeader />
+        <Outlet />
+      </DirectionProvider>
     </QueryClientProvider>
   );
 }
+
