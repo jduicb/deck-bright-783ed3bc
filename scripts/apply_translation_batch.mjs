@@ -104,7 +104,7 @@ function main() {
     overlayRow.Back_he = batchRow.Back_he || batchRow.Back_he_draft || "";
     overlayRow.Options_he = batchRow.Options_he || batchRow.Options_he_draft || "";
     overlayRow.Notes = batchRow.Notes || overlayRow.Notes || "";
-    overlayRow.Status = "reviewed";
+    overlayRow.Status = "draft";
 
     updated++;
   }
