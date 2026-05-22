@@ -110,7 +110,7 @@ function ResultsPage() {
               (c) =>
                 c && (
                   <li key={c.id} className="py-3">
-                    <div dir="auto" className="font-medium">
+                    <div dir="auto" className="bidi-text font-medium">
                       {c.front}
                     </div>
                     {c.images?.[0] && (
@@ -125,7 +125,7 @@ function ResultsPage() {
                         }}
                       />
                     )}
-                    <div dir="auto" className="mt-1 text-sm text-muted-foreground">
+                    <div dir="auto" className="bidi-text mt-1 text-sm text-muted-foreground">
                       {c.back}
                     </div>
                   </li>

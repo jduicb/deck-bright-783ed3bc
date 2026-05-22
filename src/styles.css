@@ -102,3 +102,16 @@
     font-feature-settings: "cv11", "ss01";
   }
 }
+
+@layer utilities {
+  .bidi-text {
+    unicode-bidi: plaintext;
+    text-align: start;
+    white-space: pre-wrap;
+  }
+
+  .bidi-control {
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+}

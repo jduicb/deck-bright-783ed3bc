@@ -209,7 +209,7 @@ function QuestionPanel({
         <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
           <div 
             dir="auto" 
-            className={`whitespace-pre-wrap ${
+            className={`bidi-text ${
               card.front.length > 150 
                 ? "text-base font-normal leading-7 md:text-lg md:leading-8" 
                 : "text-lg font-medium leading-8 md:text-xl md:leading-9"
@@ -236,11 +236,12 @@ function QuestionPanel({
                   <button
                     key={option.id}
                     type="button"
-                    disabled={showResult}
-                    onClick={() => onSelectOption(option.id)}
-                    className={`flex items-start gap-3 rounded-lg border p-3 text-start transition ${resultClass} ${
+                    dir="auto"
+                    className={`bidi-control flex items-start gap-3 rounded-lg border p-3 transition ${resultClass} ${
                       selected && !showResult ? "shadow-sm" : ""
                     }`}
+                    disabled={showResult}
+                    onClick={() => onSelectOption(option.id)}
                   >
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
                       {showResult && option.correct ? (
@@ -251,7 +252,7 @@ function QuestionPanel({
                         <span className="h-2.5 w-2.5 rounded-full bg-current opacity-30" />
                       )}
                     </span>
-                    <span dir="auto" className="leading-6">
+                    <span dir="auto" className="bidi-control leading-6">
                       {option.text}
                     </span>
                   </button>
@@ -267,7 +268,7 @@ function QuestionPanel({
                 onChange={(event) => setWritten(event.target.value)}
                 placeholder="כתוב את התשובה..."
                 dir="auto"
-                className="mt-5 min-h-32 resize-none text-base"
+                className="bidi-control mt-5 min-h-32 resize-none text-base"
                 autoFocus
               />
             )
@@ -290,7 +291,7 @@ function QuestionPanel({
               {interaction.kind === "typed" && written.trim() && (
                 <div className="mb-4 rounded-lg bg-muted/50 p-3 text-sm">
                   <div className="mb-1 text-xs text-muted-foreground">התשובה שלך</div>
-                  <div dir="auto" className="whitespace-pre-wrap">
+                  <div dir="auto" className="bidi-text">
                     {written}
                   </div>
                 </div>
@@ -299,7 +300,7 @@ function QuestionPanel({
               <div className="text-xs font-medium text-muted-foreground">תשובה נכונה</div>
               <div 
                 dir="auto" 
-                className={`mt-2 whitespace-pre-wrap ${
+                className={`bidi-text mt-2 ${
                   card.back.length > 150
                     ? "text-sm leading-6 md:text-base md:leading-7"
                     : "text-base leading-7 md:text-lg md:leading-8"
@@ -329,7 +330,7 @@ function MatchingPromptList({
             <li
               key={`${prompt}-${index}`}
               dir="auto"
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm leading-6"
+              className="bidi-text rounded-md border border-border bg-background px-3 py-2 text-sm leading-6"
             >
               {prompt}
             </li>
@@ -345,7 +346,7 @@ function MatchingPromptList({
               <span
                 key={`${choice}-${index}`}
                 dir="auto"
-                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm leading-6"
+                className="bidi-text rounded-md border border-border bg-background px-3 py-1.5 text-sm leading-6"
               >
                 {choice}
               </span>
