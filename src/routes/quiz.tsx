@@ -33,6 +33,7 @@ function QuizPage() {
   const [revealed, setRevealed] = useState(false);
   const [written, setWritten] = useState("");
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
+  const [fullscreen, setFullscreen] = useState<"question" | "media" | null>(null);
 
   useEffect(() => {
     if (!hydrated) loadDefaultDeck().catch(console.error);
