@@ -107,28 +107,87 @@ function QuizPage() {
           <Progress value={progress} className="h-1.5" />
         </header>
 
-        <section className="min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
-          <div className="grid min-h-full gap-3 lg:h-full lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
-            <QuestionPanel
-              card={card}
-              interaction={interaction}
-              selectedOptionIds={selectedOptionIds}
-              isMultiSelect={isMultiSelect}
-              onSelectOption={(id) => {
-                if (isMultiSelect) {
-                  setSelectedOptionIds((prev) =>
-                    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-                  );
-                } else {
-                  setSelectedOptionIds([id]);
-                  setRevealed(true);
+        <section className="min-h-0 flex-1 overflow-hidden">
+          <ResizablePanelGroup
+            direction="horizontal"
+            className="hidden h-full min-h-0 gap-0 lg:flex"
+          >
+            {fullscreen !== "media" && (
+              <ResizablePanel defaultSize={fullscreen === "question" ? 100 : 62} minSize={25} order={1}>
+                <QuestionPanel
+                  card={card}
+                  interaction={interaction}
+                  selectedOptionIds={selectedOptionIds}
+                  isMultiSelect={isMultiSelect}
+                  onSelectOption={(id) => {
+                    if (isMultiSelect) {
+                      setSelectedOptionIds((prev) =>
+                        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                      );
+                    } else {
+                      setSelectedOptionIds([id]);
+                      setRevealed(true);
+                    }
+                  }}
+                  revealed={revealed}
+                  written={written}
+                  setWritten={setWritten}
+                  isFullscreen={fullscreen === "question"}
+                  onToggleFullscreen={() =>
+                    setFullscreen((f) => (f === "question" ? null : "question"))
+                  }
+                />
+              </ResizablePanel>
+            )}
+            {fullscreen === null && <ResizableHandle withHandle className="mx-1.5 bg-transparent" />}
+            {fullscreen !== "question" && (
+              <ResizablePanel defaultSize={fullscreen === "media" ? 100 : 38} minSize={20} order={2}>
+                <MediaPanel
+                  card={card}
+                  isFullscreen={fullscreen === "media"}
+                  onToggleFullscreen={() =>
+                    setFullscreen((f) => (f === "media" ? null : "media"))
+                  }
+                />
+              </ResizablePanel>
+            )}
+          </ResizablePanelGroup>
+
+          <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto lg:hidden">
+            {fullscreen !== "media" && (
+              <QuestionPanel
+                card={card}
+                interaction={interaction}
+                selectedOptionIds={selectedOptionIds}
+                isMultiSelect={isMultiSelect}
+                onSelectOption={(id) => {
+                  if (isMultiSelect) {
+                    setSelectedOptionIds((prev) =>
+                      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                    );
+                  } else {
+                    setSelectedOptionIds([id]);
+                    setRevealed(true);
+                  }
+                }}
+                revealed={revealed}
+                written={written}
+                setWritten={setWritten}
+                isFullscreen={fullscreen === "question"}
+                onToggleFullscreen={() =>
+                  setFullscreen((f) => (f === "question" ? null : "question"))
                 }
-              }}
-              revealed={revealed}
-              written={written}
-              setWritten={setWritten}
-            />
-            <MediaPanel card={card} />
+              />
+            )}
+            {fullscreen !== "question" && (
+              <MediaPanel
+                card={card}
+                isFullscreen={fullscreen === "media"}
+                onToggleFullscreen={() =>
+                  setFullscreen((f) => (f === "media" ? null : "media"))
+                }
+              />
+            )}
           </div>
         </section>
 
