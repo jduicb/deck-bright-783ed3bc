@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { StudyMode } from "@/lib/flashcards/types";
@@ -29,6 +30,7 @@ function PracticeHomePage() {
   const language = useFlash((s) => s.language);
   const [mode, setMode] = useState<StudyMode>("mcq_or_typed");
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [hideSeen, setHideSeen] = useState<boolean>(true);
   
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
@@ -73,6 +75,14 @@ function PracticeHomePage() {
     }
     if (selectedSection) {
         pool = pool.filter(c => c.section === selectedSection);
+    }
+    if (hideSeen) {
+        pool = pool.filter(c => c.timesSeen === 0);
+    }
+
+    if (pool.length === 0) {
+      alert("לא נמצאו שאלות זמינות עם הסינונים הנוכחיים. אולי כדאי לאפס זיכרון או לבטל את ההסתרה.");
+      return;
     }
 
     startSession({
@@ -147,6 +157,30 @@ function PracticeHomePage() {
                 English
               </button>
             </div>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <Label>התקדמות / Progress</Label>
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirm("האם לאפס את ההתקדמות (למחוק את הזיכרון של כל השאלות שנענו)?")) {
+                    useFlash.getState().resetProgress();
+                  }
+                }}
+                className="flex items-center gap-1 text-[11px] font-medium text-destructive hover:text-destructive/80 transition-colors"
+              >
+                איפוס זיכרון
+              </button>
+            </div>
+            <Label className="flex items-center gap-3 rounded-md border border-border bg-card p-3 cursor-pointer mt-1">
+              <Checkbox
+                checked={hideSeen}
+                onCheckedChange={(checked) => setHideSeen(checked === true)}
+              />
+              <span className="text-sm font-medium">הסתר שאלות שעשיתי כבר</span>
+            </Label>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-4">
