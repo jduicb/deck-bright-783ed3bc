@@ -1,0 +1,189 @@
+CardID	Front_en	Back_en	Options_en	Front_he_draft	Back_he_draft	Options_he_draft	Notes
+c3_q45	"**TCP retransmissions (reliable data transmission with ACK loss)**
+
+Consider the figure below in which a TCP sender and receiver communicate over a connection in which
+the segments can be lost. The TCP sender wants to send a total of 10 segments to the receiver and sends an initial window of 5 segments at t = 1, 2, 3, 4, and 5, respectively.
+Suppose the initial value of the sequence number is 170 and every segment sent to the receiver each
+contains 834 bytes. The delay between the sender and receiver is 7 time units, and so the first segment arrives
+at the receiver at t = 8, and an ACK for this segment arrives at t = 15. As shown in the figure, 2 of the 5
+segments is lost between the sender and the receiver, butnoneof the ACKs are lost. Assume there are no timeouts and any out of order segments received are
+thrown out.
+
+**Question:** What is the sequence number of the segment sent at t = 16? (If ACK never arrives, write 'x')"	The sequence number of this segment is calculated the same way as the first five segments. The sequence number is 5174.					
+c3_q46	"**TCP retransmissions (reliable data transmission with ACK loss)**
+
+Consider the figure below in which a TCP sender and receiver communicate over a connection in which
+the segments can be lost. The TCP sender wants to send a total of 10 segments to the receiver and sends an initial window of 5 segments at t = 1, 2, 3, 4, and 5, respectively.
+Suppose the initial value of the sequence number is 170 and every segment sent to the receiver each
+contains 834 bytes. The delay between the sender and receiver is 7 time units, and so the first segment arrives
+at the receiver at t = 8, and an ACK for this segment arrives at t = 15. As shown in the figure, 2 of the 5
+segments is lost between the sender and the receiver, butnoneof the ACKs are lost. Assume there are no timeouts and any out of order segments received are
+thrown out.
+
+**Question:** What is the sequence number of the segment sent at t = 17? (If ACK never arrives, write 'x')"	Since there was nothing to send (as we're waiting for ACKs), the answer is x.					
+c3_q47	"**TCP retransmissions (reliable data transmission with ACK loss)**
+
+Consider the figure below in which a TCP sender and receiver communicate over a connection in which
+the segments can be lost. The TCP sender wants to send a total of 10 segments to the receiver and sends an initial window of 5 segments at t = 1, 2, 3, 4, and 5, respectively.
+Suppose the initial value of the sequence number is 170 and every segment sent to the receiver each
+contains 834 bytes. The delay between the sender and receiver is 7 time units, and so the first segment arrives
+at the receiver at t = 8, and an ACK for this segment arrives at t = 15. As shown in the figure, 2 of the 5
+segments is lost between the sender and the receiver, butnoneof the ACKs are lost. Assume there are no timeouts and any out of order segments received are
+thrown out.
+
+**Question:** What is the sequence number of the segment sent at t = 18? (If ACK never arrives, write 'x')"	Since there was nothing to send (as we're waiting for ACKs), the answer is x.					
+c3_q48	"**TCP retransmissions (reliable data transmission with ACK loss)**
+
+Consider the figure below in which a TCP sender and receiver communicate over a connection in which
+the segments can be lost. The TCP sender wants to send a total of 10 segments to the receiver and sends an initial window of 5 segments at t = 1, 2, 3, 4, and 5, respectively.
+Suppose the initial value of the sequence number is 170 and every segment sent to the receiver each
+contains 834 bytes. The delay between the sender and receiver is 7 time units, and so the first segment arrives
+at the receiver at t = 8, and an ACK for this segment arrives at t = 15. As shown in the figure, 2 of the 5
+segments is lost between the sender and the receiver, butnoneof the ACKs are lost. Assume there are no timeouts and any out of order segments received are
+thrown out.
+
+**Question:** What is the sequence number of the segment sent at t = 19? (If ACK never arrives, write 'x')"	Since there was nothing to send (as we're waiting for ACKs), the answer is x.					
+c3_q49	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the source port # for packet B?"	The source port for packet B is port 7390.					
+c3_q50	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the destination port # for packet B?"	The destination port for packet B is port 5105.					
+c3_q51	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the source port # for packet A?"	The source port for packet A is port 5105.					
+c3_q52	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the destination port # for packet A?"	The destination port for packet A is port 7390.					
+c3_q53	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the source port # for packet D?"	The source port for packet D is port 7390.					
+c3_q54	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the destination port # for packet D?"	The destination port for packet D is port 5105.					
+c3_q55	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the source port # for packet C?"	The source port for packet C is port 5105.					
+c3_q56	"**UDP Mux and Demux**
+
+In the scenario below, the left and right clients communicate with a server using UDP sockets.
+The same socket at the server is used to communicate with both clients. The Python code used to
+create the sockets is shown in the figure. Consider the four transport-layer packets – A, B, C
+and D – shown in the figure below.
+
+**Question:** What is the destination port # for packet C?"	The destination port for packet C is port 7390.					
+c3_q57	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the source port # for packet A?"	The source port for packet A is port 6957.					
+c3_q58	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the destination port # for packet A?"	The destination port for packet A is port 5310.					
+c3_q59	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the source port # for packet C?"	The source port for packet C is port 6457.					
+c3_q60	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the destination port # for packet C?"	The destination port for packet C is port 5310.					
+c3_q61	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the source port # for packet D?"	The source port for packet D is port 6317.					
+c3_q62	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the destination port # for packet D?"	The destination port for packet D is port 5310.					
+c3_q63	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the source port # for packet B?"	The source port for packet B is port 5310.					
+c3_q64	"**TCP Mux and Demux**
+
+In the scenario below, the left and right TCP clients communicate with a TCP server using TCP sockets.
+The Python code used to create a single welcoming socket in the server is shown in the figure (the welcoming
+socket itself is not shown graphically); code is also shown for the client sockets as well. The three sockets
+shown in server were created as a result of the server accepting connection requests on this welcoming socket
+from the two clients (one connection from the client on the left, and two connections from the client on the
+right).
+
+**Question:** What is the destination port # for packet B?"	The destination port for packet B is port 6957.					
