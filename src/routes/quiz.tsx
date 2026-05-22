@@ -4,6 +4,7 @@ import { CheckCircle2, ImageIcon, SkipForward, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import { BidiText, bidiDirection } from "@/components/flashcards/BidiText";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { Card, Rating } from "@/lib/flashcards/types";
@@ -207,16 +208,14 @@ function QuestionPanel({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
-          <div 
-            dir="auto" 
+          <BidiText
+            text={card.front}
             className={`bidi-text ${
               card.front.length > 150 
                 ? "text-base font-normal leading-7 md:text-lg md:leading-8" 
                 : "text-lg font-medium leading-8 md:text-xl md:leading-9"
             }`}
-          >
-            {card.front}
-          </div>
+          />
 
           {interaction.kind === "mcq" ? (
             <div className="mt-5 grid gap-2">
@@ -236,7 +235,7 @@ function QuestionPanel({
                   <button
                     key={option.id}
                     type="button"
-                    dir="auto"
+                    dir={bidiDirection(option.text)}
                     className={`bidi-control flex items-start gap-3 rounded-lg border p-3 transition ${resultClass} ${
                       selected && !showResult ? "shadow-sm" : ""
                     }`}
@@ -252,9 +251,7 @@ function QuestionPanel({
                         <span className="h-2.5 w-2.5 rounded-full bg-current opacity-30" />
                       )}
                     </span>
-                    <span dir="auto" className="bidi-control leading-6">
-                      {option.text}
-                    </span>
+                    <BidiText as="span" text={option.text} className="bidi-control leading-6" />
                   </button>
                 );
               })}
@@ -267,7 +264,7 @@ function QuestionPanel({
                 value={written}
                 onChange={(event) => setWritten(event.target.value)}
                 placeholder="כתוב את התשובה..."
-                dir="auto"
+                dir={bidiDirection(written || card.front)}
                 className="bidi-control mt-5 min-h-32 resize-none text-base"
                 autoFocus
               />
@@ -291,23 +288,19 @@ function QuestionPanel({
               {interaction.kind === "typed" && written.trim() && (
                 <div className="mb-4 rounded-lg bg-muted/50 p-3 text-sm">
                   <div className="mb-1 text-xs text-muted-foreground">התשובה שלך</div>
-                  <div dir="auto" className="bidi-text">
-                    {written}
-                  </div>
+                  <BidiText text={written} className="bidi-text" />
                 </div>
               )}
 
               <div className="text-xs font-medium text-muted-foreground">תשובה נכונה</div>
-              <div 
-                dir="auto" 
+              <BidiText
+                text={card.back}
                 className={`bidi-text mt-2 ${
                   card.back.length > 150
                     ? "text-sm leading-6 md:text-base md:leading-7"
                     : "text-base leading-7 md:text-lg md:leading-8"
                 }`}
-              >
-                {card.back}
-              </div>
+              />
             </div>
           )}
         </div>
@@ -327,13 +320,12 @@ function MatchingPromptList({
         <div className="mb-2 text-xs font-medium text-muted-foreground">פריטים להתאמה</div>
         <ol className="grid gap-2">
           {interaction.prompts.map((prompt, index) => (
-            <li
+            <BidiText
+              as="li"
               key={`${prompt}-${index}`}
-              dir="auto"
+              text={prompt}
               className="bidi-text rounded-md border border-border bg-background px-3 py-2 text-sm leading-6"
-            >
-              {prompt}
-            </li>
+            />
           ))}
         </ol>
       </div>
@@ -343,13 +335,12 @@ function MatchingPromptList({
           <div className="mb-2 text-xs font-medium text-muted-foreground">בנק תשובות</div>
           <div className="flex flex-wrap gap-2">
             {interaction.answerChoices.map((choice, index) => (
-              <span
+              <BidiText
+                as="span"
                 key={`${choice}-${index}`}
-                dir="auto"
+                text={choice}
                 className="bidi-text rounded-md border border-border bg-background px-3 py-1.5 text-sm leading-6"
-              >
-                {choice}
-              </span>
+              />
             ))}
           </div>
         </div>

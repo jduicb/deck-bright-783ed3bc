@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { BidiText } from "@/components/flashcards/BidiText";
 import { useFlash } from "@/lib/flashcards/store";
 import { loadLastSession } from "@/lib/flashcards/storage";
 import type { SessionResult } from "@/lib/flashcards/types";
@@ -110,9 +111,7 @@ function ResultsPage() {
               (c) =>
                 c && (
                   <li key={c.id} className="py-3">
-                    <div dir="auto" className="bidi-text font-medium">
-                      {c.front}
-                    </div>
+                    <BidiText text={c.front} className="bidi-text font-medium" />
                     {c.images?.[0] && (
                       <img
                         src={c.images[0]}
@@ -125,9 +124,7 @@ function ResultsPage() {
                         }}
                       />
                     )}
-                    <div dir="auto" className="bidi-text mt-1 text-sm text-muted-foreground">
-                      {c.back}
-                    </div>
+                    <BidiText text={c.back} className="bidi-text mt-1 text-sm text-muted-foreground" />
                   </li>
                 ),
             )}
