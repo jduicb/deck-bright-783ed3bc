@@ -56,7 +56,7 @@ const DEFAULT_DECK_URL_EN = "/decks/study_mate_kurose_merged.tsv";
 const DEFAULT_DECK_URL_HE = "/decks/study_mate_kurose_merged_he_clean.tsv";
 const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Generated Deck";
 
-const DEFAULT_DECK_VERSION = "kurose-merged-v1";
+const DEFAULT_DECK_VERSION = "kurose-merged-v2";
 
 const DEFAULT_MAPPING: Partial<ColumnMapping> = {
   cardId: "CardID",
@@ -155,7 +155,11 @@ export const useFlash = create<FlashState>((set, get) => ({
     }
 
     try {
-      const url = lang === "he" ? DEFAULT_DECK_URL_HE : DEFAULT_DECK_URL_EN;
+      let url = lang === "he" ? DEFAULT_DECK_URL_HE : DEFAULT_DECK_URL_EN;
+      const base = import.meta.env.BASE_URL || '/';
+      if (url.startsWith("/")) {
+        url = base.replace(/\/$/, '') + url;
+      }
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
 

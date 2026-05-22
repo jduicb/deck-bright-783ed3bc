@@ -17,8 +17,14 @@ function normalizeImageUrl(raw: string): string | undefined {
   const value = raw.trim();
   if (!value) return undefined;
 
-  if (value.startsWith("/")) return value;
-  if (value.startsWith("img/")) return `/${value}`;
+  const base = import.meta.env.BASE_URL || '/';
+
+  if (value.startsWith("/")) {
+    return base.replace(/\/$/, '') + value;
+  }
+  if (value.startsWith("img/") || value.startsWith("decks/")) {
+    return base.replace(/\/$/, '') + '/' + value;
+  }
 
   try {
     const url = new URL(value);
