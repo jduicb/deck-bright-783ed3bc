@@ -61,7 +61,7 @@ function QuizPage() {
   const interaction = useMemo(() => {
     if (!session || !card) return { kind: "typed" as const };
     const cardMode = session.cardModes[card.id] ?? "typed";
-    if (cardMode !== "mcq") return { kind: "typed" as const };
+    if (cardMode === "typed") return { kind: "typed" as const };
     return deriveQuestionInteraction(card);
   }, [session, card]);
 
@@ -132,7 +132,7 @@ function QuizPage() {
         <footer className="shrink-0 rounded-lg border border-border bg-card/95 p-2 shadow-sm">
           {!answered ? (
             <div className="flex items-center gap-2">
-              {interaction.kind === "typed" || isMultiSelect ? (
+              {interaction.kind !== "mcq" || isMultiSelect ? (
                 <Button 
                   className="h-12 flex-1 text-base" 
                   onClick={() => setRevealed(true)}
@@ -193,7 +193,11 @@ function QuestionPanel({
       <div className="flex h-full min-h-0 flex-col">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
           <div className="text-sm font-medium">
-            {interaction.kind === "mcq" ? "שאלה אמריקאית" : "הקלדה"}
+            {interaction.kind === "mcq"
+              ? "שאלה אמריקאית"
+              : interaction.kind === "matching"
+                ? "שאלת התאמה"
+                : "הקלדה"}
           </div>
           {card.difficulty && (
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -254,6 +258,8 @@ function QuestionPanel({
                 );
               })}
             </div>
+          ) : interaction.kind === "matching" ? (
+            <MatchingPromptList interaction={interaction} />
           ) : (
             !revealed && (
               <Textarea
@@ -306,6 +312,48 @@ function QuestionPanel({
         </div>
       </div>
     </article>
+  );
+}
+
+function MatchingPromptList({
+  interaction,
+}: {
+  interaction: Extract<ReturnType<typeof deriveQuestionInteraction>, { kind: "matching" }>;
+}) {
+  return (
+    <div className="mt-5 grid gap-4">
+      <div className="rounded-lg border border-border bg-muted/20 p-3">
+        <div className="mb-2 text-xs font-medium text-muted-foreground">פריטים להתאמה</div>
+        <ol className="grid gap-2">
+          {interaction.prompts.map((prompt, index) => (
+            <li
+              key={`${prompt}-${index}`}
+              dir="auto"
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm leading-6"
+            >
+              {prompt}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {interaction.answerChoices.length > 0 && (
+        <div className="rounded-lg border border-border bg-muted/20 p-3">
+          <div className="mb-2 text-xs font-medium text-muted-foreground">בנק תשובות</div>
+          <div className="flex flex-wrap gap-2">
+            {interaction.answerChoices.map((choice, index) => (
+              <span
+                key={`${choice}-${index}`}
+                dir="auto"
+                className="rounded-md border border-border bg-background px-3 py-1.5 text-sm leading-6"
+              >
+                {choice}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

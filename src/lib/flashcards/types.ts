@@ -45,7 +45,7 @@ export type ColumnMapping = {
 };
 
 export type StudyMode = "mcq_or_typed" | "typed";
-export type QuestionInteractionKind = "mcq" | "typed";
+export type QuestionInteractionKind = "mcq" | "matching" | "typed";
 
 export type SessionResult = {
   total: number;

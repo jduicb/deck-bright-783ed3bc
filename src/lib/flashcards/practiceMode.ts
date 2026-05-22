@@ -3,12 +3,47 @@ export type PracticeInteraction =
       kind: "mcq";
       options: { id: string; text: string; correct: boolean }[];
     }
+  | {
+      kind: "matching";
+      prompts: string[];
+      answerChoices: string[];
+    }
   | { kind: "typed" };
 
 type ParsedOption = {
   marker: string;
   text: string;
 };
+
+type SplitMatchingOptions = {
+  prompts: string[];
+  answerChoices: string[];
+};
+
+type MatchingPair = {
+  prompt: string;
+  answer: string;
+};
+
+const MATCHING_FRONT_CUES = [
+  "התאם בין",
+  "התאם את",
+  "התאימו",
+  "שאלת התאמה",
+  "תפריט נפתח",
+  "תפריטים הנפתחים",
+  "באמצעות התפריט",
+  "using the dropdown",
+  "drop-down",
+  "dropdown",
+  "match the",
+  "match each",
+  "matching question",
+];
+
+const ANSWER_LIST_MARKER_PATTERN = /^\s*(?:רשימת תשובות|Answer List)\s*[:：]?\s*/i;
+const MAPPING_ARROW_PATTERN = /(?:←|→|->|=>)/;
+const MAPPING_PAIR_PATTERN = /(?:^|\.\s+|\n)\s*([^←→\n]+?)\s*(?:←|→|->|=>)\s*(.+?)(?=(?:\.\s+|\n|$))/g;
 
 function normalizeAnswer(value: string): string {
   return value
@@ -60,6 +95,89 @@ function parseExplicitOptions(front: string): ParsedOption[] {
   return options;
 }
 
+function isMatchingQuestion(card: { front: string; back: string }, optionTexts: string[]): boolean {
+  if (optionTexts.length < 2) return false;
+
+  const normalizedFront = card.front.toLowerCase();
+  const hasMatchingCue = MATCHING_FRONT_CUES.some((cue) =>
+    normalizedFront.includes(cue.toLowerCase()),
+  );
+  const hasAnswerList = optionTexts.some((option) => ANSWER_LIST_MARKER_PATTERN.test(option));
+  const hasMappingAnswer = MAPPING_ARROW_PATTERN.test(card.back);
+
+  return hasMatchingCue || hasMappingAnswer || hasAnswerList;
+}
+
+function parseMatchingPairs(back: string): MatchingPair[] {
+  return Array.from(back.matchAll(MAPPING_PAIR_PATTERN))
+    .map((match) => ({
+      prompt: match[1]?.trim().replace(/\.$/, "") ?? "",
+      answer: match[2]?.trim().replace(/\.$/, "") ?? "",
+    }))
+    .filter((pair) => pair.prompt && pair.answer);
+}
+
+function uniqueNormalized(values: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const value of values) {
+    const key = normalizeAnswer(value);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(value);
+  }
+
+  return result;
+}
+
+function countExactNormalizedMatches(optionTexts: string[], values: string[]): number {
+  const normalizedValues = new Set(values.map(normalizeAnswer).filter(Boolean));
+  return optionTexts.filter((option) => normalizedValues.has(normalizeAnswer(option))).length;
+}
+
+function splitMatchingOptions(optionTexts: string[], back: string): SplitMatchingOptions {
+  const prompts: string[] = [];
+  const answerChoices: string[] = [];
+  let inAnswerList = false;
+
+  for (const option of optionTexts) {
+    const cleaned = option.trim();
+    if (!cleaned) continue;
+
+    if (ANSWER_LIST_MARKER_PATTERN.test(cleaned)) {
+      inAnswerList = true;
+      const withoutMarker = cleaned.replace(ANSWER_LIST_MARKER_PATTERN, "").trim();
+      if (withoutMarker) answerChoices.push(withoutMarker);
+      continue;
+    }
+
+    if (inAnswerList) answerChoices.push(cleaned);
+    else prompts.push(cleaned);
+  }
+
+  if (!inAnswerList) {
+    const pairs = parseMatchingPairs(back);
+    if (pairs.length > 0) {
+      const pairPrompts = pairs.map((pair) => pair.prompt);
+      const pairAnswers = uniqueNormalized(pairs.map((pair) => pair.answer));
+      const promptMatches = countExactNormalizedMatches(optionTexts, pairPrompts);
+      const answerMatches = countExactNormalizedMatches(optionTexts, pairAnswers);
+
+      if (promptMatches > answerMatches) {
+        return { prompts: optionTexts, answerChoices: pairAnswers };
+      }
+
+      return { prompts: pairPrompts, answerChoices: optionTexts };
+    }
+  }
+
+  return {
+    prompts: prompts.length ? prompts : optionTexts,
+    answerChoices,
+  };
+}
+
 export function deriveQuestionInteraction(_card: {
   front: string;
   back: string;
@@ -70,6 +188,16 @@ export function deriveQuestionInteraction(_card: {
     ? explicitOptions.map((text, index) => ({ marker: String(index + 1), text }))
     : parseExplicitOptions(_card.front);
   if (options.length < 2) return { kind: "typed" };
+
+  const optionTexts = options.map((option) => option.text);
+  if (isMatchingQuestion(_card, optionTexts)) {
+    const split = splitMatchingOptions(optionTexts, _card.back);
+    return {
+      kind: "matching",
+      prompts: split.prompts,
+      answerChoices: split.answerChoices,
+    };
+  }
 
   const mappedOptions = options.map((option, index) => ({
     id: `${option.marker}-${index}`,

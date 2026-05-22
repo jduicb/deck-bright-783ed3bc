@@ -79,7 +79,7 @@ function PracticeHomePage() {
       cardIds: pool.map((card) => card.id),
       mode,
       shuffle: true,
-      description: mode === "mcq_or_typed" ? "אמריקאי כשאפשר" : "הקלדה",
+      description: mode === "mcq_or_typed" ? "אמריקאי/התאמה כשאפשר" : "הקלדה",
     });
     navigate({ to: "/quiz" });
   }
@@ -98,7 +98,7 @@ function PracticeHomePage() {
             בלי חפיסות, בלי בלגן.
           </h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
-            בחר מצב תשובה אחד וצא לסשן. שאלות עם אפשרויות אמיתיות יוצגו כאמריקאיות;
+            בחר מצב תשובה אחד וצא לסשן. שאלות בחירה יוצגו כאמריקאיות, שאלות התאמה יוצגו כמיפוי;
             כל השאר יעברו אוטומטית להקלדה.
           </p>
         </div>
@@ -190,8 +190,8 @@ function PracticeHomePage() {
           >
             <PracticeModeOption
               value="mcq_or_typed"
-              title="אמריקאי כשאפשר"
-              description="אם יש אפשרויות אמיתיות בשאלה, תבחר תשובה. אחרת תקבל הקלדה."
+              title="אמריקאי/התאמה כשאפשר"
+              description="שאלות בחירה יוצגו לבחירה, שאלות התאמה יוצגו כמיפוי. אחרת תקבל הקלדה."
               icon={<ListChecks className="h-5 w-5" />}
             />
             <PracticeModeOption

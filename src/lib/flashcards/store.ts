@@ -52,7 +52,7 @@ function insertAt<T>(arr: T[], idx: number, item: T): T[] {
 const DEFAULT_DECK_NAME_EN = "Kurose Merged Ultimate Deck";
 const DEFAULT_DECK_NAME_HE = "Kurose Merged Ultimate Deck (Hebrew)";
 const DEFAULT_DECK_URL_EN = "/decks/study_mate_kurose_merged.tsv";
-const DEFAULT_DECK_URL_HE = "/decks/study_mate_kurose_merged_he.tsv";
+const DEFAULT_DECK_URL_HE = "/decks/study_mate_kurose_merged_he_clean.tsv";
 const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Generated Deck";
 
 const DEFAULT_DECK_VERSION = "kurose-merged-v1";
@@ -188,7 +188,7 @@ export const useFlash = create<FlashState>((set, get) => ({
         const card = deck?.cards.find((c) => c.id === id);
         const interaction =
           mode === "mcq_or_typed" && card ? deriveQuestionInteraction(card) : { kind: "typed" };
-        return [id, interaction.kind === "mcq" ? "mcq" : "typed"];
+        return [id, interaction.kind];
       }),
     ) as Record<string, QuestionInteractionKind>;
     set({
