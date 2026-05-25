@@ -87,6 +87,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "ריקול — כרטיסיות מקובץ CSV" },
+      { name: "description", content: "Study Mate is a web app for creating and studying flashcards from CSV/TSV files." },
+      { property: "og:description", content: "Study Mate is a web app for creating and studying flashcards from CSV/TSV files." },
+      { name: "twitter:description", content: "Study Mate is a web app for creating and studying flashcards from CSV/TSV files." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/de34badd-543e-461f-9998-21258e3f2b67/id-preview-81221422--a0fdf855-adde-4009-a322-ac1a30119398.lovable.app-1779703419810.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/de34badd-543e-461f-9998-21258e3f2b67/id-preview-81221422--a0fdf855-adde-4009-a322-ac1a30119398.lovable.app-1779703419810.png" },
     ],
     links: [
       {
