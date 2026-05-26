@@ -234,11 +234,19 @@ function QuizPage() {
 
             </div>
           ) : (
-            <div className="grid grid-cols-4 gap-2">
-              <RateBtn label="שוב" hint="< דקה" color="rate-again" onClick={() => handleRate("again")} />
-              <RateBtn label="קשה" hint="אחר כך" color="rate-hard" onClick={() => handleRate("hard")} />
-              <RateBtn label="טוב" hint="בסוף" color="rate-good" onClick={() => handleRate("good")} />
-              <RateBtn label="קל" hint="סיום" color="rate-easy" onClick={() => handleRate("easy")} />
+            <div className="space-y-2" dir="rtl">
+              <div className="px-1 text-right">
+                <div className="text-sm font-semibold text-foreground">דרג את התשובה שלך</div>
+                <div className="text-xs text-muted-foreground">
+                  ככל שידעת טוב יותר, הכרטיס יחזור מאוחר יותר.
+                </div>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                <RateBtn label="לא ידעתי" hint="יחזור עוד רגע" color="rate-again" onClick={() => handleRate("again")} />
+                <RateBtn label="ידעתי בקושי" hint="צריך חזרה" color="rate-hard" onClick={() => handleRate("hard")} />
+                <RateBtn label="ידעתי טוב" hint="ממשיכים הלאה" color="rate-good" onClick={() => handleRate("good")} />
+                <RateBtn label="ידעתי בקלות" hint="סיים להיום" color="rate-easy" onClick={() => handleRate("easy")} />
+              </div>
             </div>
           )}
         </footer>
