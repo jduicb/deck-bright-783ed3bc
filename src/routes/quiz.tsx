@@ -278,6 +278,14 @@ function QuestionPanel({
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
 }) {
+  const [selectedMatchIndex, setSelectedMatchIndex] = useState<number | null>(null);
+  const [matchedAnswers, setMatchedAnswers] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    setSelectedMatchIndex(null);
+    setMatchedAnswers({});
+  }, [card.id, interaction.kind]);
+
   const isCorrect = 
     interaction.kind === "mcq" &&
     interaction.options.filter((o) => o.correct && !selectedOptionIds.includes(o.id)).length === 0 &&
@@ -364,17 +372,33 @@ function QuestionPanel({
             </div>
           ) : interaction.kind === "matching" ? (
             <div className="flex flex-col gap-4 mt-5">
-              <MatchingPromptList interaction={interaction} />
-              {!revealed && (
-                <Textarea
-                  value={written}
-                  onChange={(event) => setWritten(event.target.value)}
-                  placeholder="כתוב את התאמות שלך כאן (לדוגמה: 1-א, 2-ב)..."
-                  dir={bidiDirection(written || card.front)}
-                  className="bidi-control min-h-24 resize-none text-base"
-                  autoFocus
-                />
-              )}
+              <MatchingPromptList
+                interaction={interaction}
+                matchedAnswers={matchedAnswers}
+                selectedPromptIndex={selectedMatchIndex}
+                revealed={revealed}
+                onSelectPrompt={setSelectedMatchIndex}
+                onSelectAnswer={(answer) => {
+                  if (selectedMatchIndex === null) return;
+
+                  const nextMatches = Object.fromEntries(
+                    Object.entries(matchedAnswers).filter(([, value]) => value !== answer),
+                  ) as Record<number, string>;
+                  nextMatches[selectedMatchIndex] = answer;
+                  setMatchedAnswers(nextMatches);
+                  setWritten(formatMatchingAnswer(interaction.prompts, nextMatches));
+
+                  const nextEmptyIndex = interaction.prompts.findIndex((_, index) => !nextMatches[index]);
+                  setSelectedMatchIndex(nextEmptyIndex >= 0 ? nextEmptyIndex : null);
+                }}
+                onClearAnswer={(promptIndex) => {
+                  const nextMatches = { ...matchedAnswers };
+                  delete nextMatches[promptIndex];
+                  setMatchedAnswers(nextMatches);
+                  setWritten(formatMatchingAnswer(interaction.prompts, nextMatches));
+                  setSelectedMatchIndex(promptIndex);
+                }}
+              />
             </div>
           ) : (
             !revealed && (
@@ -427,39 +451,140 @@ function QuestionPanel({
   );
 }
 
+function formatMatchingAnswer(prompts: string[], matches: Record<number, string>) {
+  return prompts
+    .map((prompt, index) => {
+      const answer = matches[index];
+      return answer ? `${index + 1}. ${prompt} -> ${answer}` : "";
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
 function MatchingPromptList({
   interaction,
+  matchedAnswers,
+  selectedPromptIndex,
+  revealed,
+  onSelectPrompt,
+  onSelectAnswer,
+  onClearAnswer,
 }: {
   interaction: Extract<ReturnType<typeof deriveQuestionInteraction>, { kind: "matching" }>;
+  matchedAnswers: Record<number, string>;
+  selectedPromptIndex: number | null;
+  revealed: boolean;
+  onSelectPrompt: (index: number) => void;
+  onSelectAnswer: (answer: string) => void;
+  onClearAnswer: (index: number) => void;
 }) {
+  const usedAnswers = new Set(Object.values(matchedAnswers));
+  const needsAnswer = selectedPromptIndex !== null && !matchedAnswers[selectedPromptIndex];
+
   return (
-    <div className="mt-5 grid gap-4">
-      <div className="rounded-lg border border-border bg-muted/20 p-3">
-        <div className="mb-2 text-xs font-medium text-muted-foreground">פריטים להתאמה</div>
-        <ol className="grid gap-2">
-          {interaction.prompts.map((prompt, index) => (
-            <BidiText
-              as="li"
+    <div className="mt-5 grid gap-4 text-right" dir="rtl">
+      <div>
+        <div className="text-sm font-semibold text-foreground">התאם כל מושג לתשובה המתאימה</div>
+        <div className="mt-1 text-xs text-muted-foreground">
+          לחץ על מושג ואז לחץ על התשובה המתאימה.
+        </div>
+      </div>
+
+      <div className="grid gap-2">
+        {interaction.prompts.map((prompt, index) => {
+          const selected = selectedPromptIndex === index;
+          const answer = matchedAnswers[index];
+
+          return (
+            <div
               key={`${prompt}-${index}`}
-              text={prompt}
-              className="bidi-text rounded-md border border-border bg-background px-3 py-2 text-sm leading-6"
-            />
-          ))}
-        </ol>
+              role="button"
+              tabIndex={revealed ? -1 : 0}
+              onClick={() => !revealed && onSelectPrompt(index)}
+              onKeyDown={(event) => {
+                if (!revealed && (event.key === "Enter" || event.key === " ")) {
+                  event.preventDefault();
+                  onSelectPrompt(index);
+                }
+              }}
+              className={`bidi-control w-full cursor-pointer rounded-lg border p-3 text-right transition active:scale-[0.99] ${
+                selected
+                  ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                  : "border-border bg-background hover:border-primary/50 hover:bg-muted/40"
+              }`}
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <BidiText text={prompt} className="bidi-text text-sm font-medium leading-6" />
+                <span
+                  className={`min-h-10 rounded-md border px-3 py-2 text-sm leading-6 ${
+                    answer
+                      ? "border-primary/30 bg-primary/10 text-foreground"
+                      : "border-dashed border-border bg-muted/30 text-muted-foreground"
+                  }`}
+                >
+                  {answer ? (
+                    <span className="flex items-center gap-2">
+                      <BidiText as="span" text={answer} className="bidi-text" />
+                      {!revealed && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onClearAnswer(index);
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              onClearAnswer(index);
+                            }
+                          }}
+                          className="shrink-0 rounded-full border border-border bg-background px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          נקה
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    "בחר תשובה..."
+                  )}
+                </span>
+              </div>
+              {selected && !revealed && (
+                <div className="mt-2 text-xs font-medium text-primary">בחר עכשיו תשובה מהבנק</div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {interaction.answerChoices.length > 0 && (
         <div className="rounded-lg border border-border bg-muted/20 p-3">
-          <div className="mb-2 text-xs font-medium text-muted-foreground">בנק תשובות</div>
+          <div className="text-sm font-semibold text-foreground">בנק תשובות</div>
+          <div className="mb-3 mt-1 text-xs text-muted-foreground">תשובות לבחירה</div>
           <div className="flex flex-wrap gap-2">
-            {interaction.answerChoices.map((choice, index) => (
-              <BidiText
-                as="span"
-                key={`${choice}-${index}`}
-                text={choice}
-                className="bidi-text rounded-md border border-border bg-background px-3 py-1.5 text-sm leading-6"
-              />
-            ))}
+            {interaction.answerChoices.map((choice, index) => {
+              const used = usedAnswers.has(choice);
+
+              return (
+                <button
+                  key={`${choice}-${index}`}
+                  type="button"
+                  onClick={() => !used && !revealed && onSelectAnswer(choice)}
+                  disabled={used || revealed}
+                  className={`bidi-control cursor-pointer rounded-full border px-3 py-1.5 text-sm leading-6 transition active:scale-95 ${
+                    used
+                      ? "border-primary/20 bg-primary/10 text-muted-foreground line-through opacity-70"
+                      : needsAnswer
+                        ? "border-primary/40 bg-background hover:bg-primary/10"
+                        : "border-border bg-background hover:border-primary/50 hover:bg-muted/40"
+                  }`}
+                >
+                  <BidiText as="span" text={choice} className="bidi-text" />
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
