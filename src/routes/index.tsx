@@ -286,6 +286,12 @@ function PracticeHomePage() {
               icon={<ListChecks className="h-5 w-5" />}
             />
             <PracticeModeOption
+              value="mcq_only"
+              title="אמריקאי בלבד"
+              description="רק שאלות בחירה אמריקאיות יוצגו. שאלות אחרות ידולגו."
+              icon={<ListChecks className="h-5 w-5" />}
+            />
+            <PracticeModeOption
               value="typed"
               title="הקלדה בלבד"
               description="כל השאלות יוצגו כשאלה פתוחה עם בדיקה עצמית."
