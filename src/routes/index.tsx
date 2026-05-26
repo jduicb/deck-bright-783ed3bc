@@ -95,6 +95,9 @@ function PracticeHomePage() {
     if (hideSeen) {
         pool = pool.filter(c => c.timesSeen === 0);
     }
+    if (mode === "mcq_only") {
+        pool = pool.filter(c => deriveQuestionInteraction(c).kind === "mcq");
+    }
 
     if (pool.length === 0) {
       alert("לא נמצאו שאלות זמינות עם הסינונים הנוכחיים. אולי כדאי לאפס זיכרון או לבטל את ההסתרה.");
@@ -105,7 +108,12 @@ function PracticeHomePage() {
       cardIds: pool.map((card) => card.id),
       mode,
       shuffle: true,
-      description: mode === "mcq_or_typed" ? "אמריקאי/התאמה כשאפשר" : "הקלדה",
+      description:
+        mode === "mcq_or_typed"
+          ? "אמריקאי/התאמה כשאפשר"
+          : mode === "mcq_only"
+            ? "אמריקאי בלבד"
+            : "הקלדה",
     });
     navigate({ to: "/quiz" });
   }
