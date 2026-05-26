@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { StudyMode } from "@/lib/flashcards/types";
@@ -258,17 +259,21 @@ function PracticeHomePage() {
 
             <div className="flex flex-col gap-1.5">
               <Label>תת-נושא</Label>
-              <select
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                value={selectedSection ?? ""}
-                onChange={(e) => setSelectedSection(e.target.value ? Number(e.target.value) : null)}
+              <Select
+                value={selectedSection ? String(selectedSection) : "all"}
+                onValueChange={(v) => setSelectedSection(v === "all" ? null : Number(v))}
                 disabled={selectedChapters.length !== 1 || availableSections.length === 0}
               >
-                <option value="">הכל</option>
-                {availableSections.map(s => (
-                  <option key={s} value={s}>נושא {s}</option>
-                ))}
-              </select>
+                <SelectTrigger>
+                  <SelectValue placeholder="הכל" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">הכל</SelectItem>
+                  {availableSections.map((s) => (
+                    <SelectItem key={s} value={String(s)}>נושא {s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
