@@ -202,29 +202,59 @@ function PracticeHomePage() {
 
           <div className="mt-5 grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label>פרק</Label>
-              <select
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                value={selectedChapter ?? ""}
-                onChange={(e) => {
-                  setSelectedChapter(e.target.value ? Number(e.target.value) : null);
-                  setSelectedSection(null);
-                }}
-              >
-                <option value="">כל הפרקים</option>
-                {availableChapters.map(c => (
-                  <option key={c} value={c}>פרק {c}</option>
-                ))}
-              </select>
+              <Label>פרקים</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  >
+                    <span className="truncate text-start">{chaptersLabel}</span>
+                    <ChevronDown className="h-4 w-4 opacity-50" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-56 p-2">
+                  <div className="flex items-center justify-between px-2 pb-2">
+                    <button
+                      type="button"
+                      className="text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => { setSelectedChapters([]); setSelectedSection(null); }}
+                    >
+                      נקה הכל
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => { setSelectedChapters(availableChapters); setSelectedSection(null); }}
+                    >
+                      בחר הכל
+                    </button>
+                  </div>
+                  <div className="max-h-64 overflow-y-auto">
+                    {availableChapters.map((c) => (
+                      <Label
+                        key={c}
+                        className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
+                      >
+                        <Checkbox
+                          checked={selectedChapters.includes(c)}
+                          onCheckedChange={() => toggleChapter(c)}
+                        />
+                        <span className="text-sm">פרק {c}</span>
+                      </Label>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
-            
+
             <div className="flex flex-col gap-1.5">
               <Label>תת-נושא</Label>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 value={selectedSection ?? ""}
                 onChange={(e) => setSelectedSection(e.target.value ? Number(e.target.value) : null)}
-                disabled={!selectedChapter || availableSections.length === 0}
+                disabled={selectedChapters.length !== 1 || availableSections.length === 0}
               >
                 <option value="">הכל</option>
                 {availableSections.map(s => (
@@ -233,6 +263,7 @@ function PracticeHomePage() {
               </select>
             </div>
           </div>
+
 
           <RadioGroup
             dir="rtl"
