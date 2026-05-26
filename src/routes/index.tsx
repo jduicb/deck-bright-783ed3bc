@@ -1,12 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw } from "lucide-react";
+import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { StudyMode } from "@/lib/flashcards/types";
@@ -32,7 +33,7 @@ function PracticeHomePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   
-  const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
 
   useEffect(() => {
@@ -58,22 +59,37 @@ function PracticeHomePage() {
   }, [deck]);
 
   const availableSections = useMemo(() => {
-    if (!deck || !selectedChapter) return [];
+    if (!deck || selectedChapters.length !== 1) return [];
+    const only = selectedChapters[0];
     const sections = new Set<number>();
     for (const card of deck.cards) {
-      if (card.chapter === selectedChapter && card.section) sections.add(card.section);
+      if (card.chapter === only && card.section) sections.add(card.section);
     }
     return Array.from(sections).sort((a, b) => a - b);
-  }, [deck, selectedChapter]);
+  }, [deck, selectedChapters]);
+
+  function toggleChapter(c: number) {
+    setSelectedChapters((prev) =>
+      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c].sort((a, b) => a - b),
+    );
+    setSelectedSection(null);
+  }
+
+  const chaptersLabel =
+    selectedChapters.length === 0
+      ? "כל הפרקים"
+      : selectedChapters.length === 1
+        ? `פרק ${selectedChapters[0]}`
+        : `${selectedChapters.length} פרקים נבחרו`;
 
   function startPractice() {
     if (!deck) return;
 
     let pool = deck.cards;
-    if (selectedChapter) {
-        pool = pool.filter(c => c.chapter === selectedChapter);
+    if (selectedChapters.length > 0) {
+        pool = pool.filter(c => c.chapter !== undefined && selectedChapters.includes(c.chapter));
     }
-    if (selectedSection) {
+    if (selectedSection && selectedChapters.length === 1) {
         pool = pool.filter(c => c.section === selectedSection);
     }
     if (hideSeen) {
@@ -93,6 +109,7 @@ function PracticeHomePage() {
     });
     navigate({ to: "/quiz" });
   }
+
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-4xl flex-col px-4 py-6">
@@ -185,29 +202,59 @@ function PracticeHomePage() {
 
           <div className="mt-5 grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label>פרק</Label>
-              <select
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                value={selectedChapter ?? ""}
-                onChange={(e) => {
-                  setSelectedChapter(e.target.value ? Number(e.target.value) : null);
-                  setSelectedSection(null);
-                }}
-              >
-                <option value="">כל הפרקים</option>
-                {availableChapters.map(c => (
-                  <option key={c} value={c}>פרק {c}</option>
-                ))}
-              </select>
+              <Label>פרקים</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  >
+                    <span className="truncate text-start">{chaptersLabel}</span>
+                    <ChevronDown className="h-4 w-4 opacity-50" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-56 p-2">
+                  <div className="flex items-center justify-between px-2 pb-2">
+                    <button
+                      type="button"
+                      className="text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => { setSelectedChapters([]); setSelectedSection(null); }}
+                    >
+                      נקה הכל
+                    </button>
+                    <button
+                      type="button"
+                      className="text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => { setSelectedChapters(availableChapters); setSelectedSection(null); }}
+                    >
+                      בחר הכל
+                    </button>
+                  </div>
+                  <div className="max-h-64 overflow-y-auto">
+                    {availableChapters.map((c) => (
+                      <Label
+                        key={c}
+                        className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
+                      >
+                        <Checkbox
+                          checked={selectedChapters.includes(c)}
+                          onCheckedChange={() => toggleChapter(c)}
+                        />
+                        <span className="text-sm">פרק {c}</span>
+                      </Label>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
-            
+
             <div className="flex flex-col gap-1.5">
               <Label>תת-נושא</Label>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 value={selectedSection ?? ""}
                 onChange={(e) => setSelectedSection(e.target.value ? Number(e.target.value) : null)}
-                disabled={!selectedChapter || availableSections.length === 0}
+                disabled={selectedChapters.length !== 1 || availableSections.length === 0}
               >
                 <option value="">הכל</option>
                 {availableSections.map(s => (
@@ -216,6 +263,7 @@ function PracticeHomePage() {
               </select>
             </div>
           </div>
+
 
           <RadioGroup
             dir="rtl"
