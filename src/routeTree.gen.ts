@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ResultsRouteImport } from './routes/results'
+import { Route as QuizMobileRouteImport } from './routes/quiz-mobile'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as DeckRouteImport } from './routes/deck'
 import { Route as IndexRouteImport } from './routes/index'
@@ -17,6 +18,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const ResultsRoute = ResultsRouteImport.update({
   id: '/results',
   path: '/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizMobileRoute = QuizMobileRouteImport.update({
+  id: '/quiz-mobile',
+  path: '/quiz-mobile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuizRoute = QuizRouteImport.update({
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
   '/quiz': typeof QuizRoute
+  '/quiz-mobile': typeof QuizMobileRoute
   '/results': typeof ResultsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
   '/quiz': typeof QuizRoute
+  '/quiz-mobile': typeof QuizMobileRoute
   '/results': typeof ResultsRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/deck': typeof DeckRoute
   '/quiz': typeof QuizRoute
+  '/quiz-mobile': typeof QuizMobileRoute
   '/results': typeof ResultsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/deck' | '/quiz' | '/results'
+  fullPaths: '/' | '/deck' | '/quiz' | '/quiz-mobile' | '/results'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/deck' | '/quiz' | '/results'
-  id: '__root__' | '/' | '/deck' | '/quiz' | '/results'
+  to: '/' | '/deck' | '/quiz' | '/quiz-mobile' | '/results'
+  id: '__root__' | '/' | '/deck' | '/quiz' | '/quiz-mobile' | '/results'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DeckRoute: typeof DeckRoute
   QuizRoute: typeof QuizRoute
+  QuizMobileRoute: typeof QuizMobileRoute
   ResultsRoute: typeof ResultsRoute
 }
 
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/results'
       fullPath: '/results'
       preLoaderRoute: typeof ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz-mobile': {
+      id: '/quiz-mobile'
+      path: '/quiz-mobile'
+      fullPath: '/quiz-mobile'
+      preLoaderRoute: typeof QuizMobileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quiz': {
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DeckRoute: DeckRoute,
   QuizRoute: QuizRoute,
+  QuizMobileRoute: QuizMobileRoute,
   ResultsRoute: ResultsRoute,
 }
 export const routeTree = rootRouteImport

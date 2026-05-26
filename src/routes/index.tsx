@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw, ChevronDown } from "lucide-react";
+import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw, ChevronDown, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -33,6 +33,7 @@ function PracticeHomePage() {
   const [mode, setMode] = useState<StudyMode>("mcq_or_typed");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hideSeen, setHideSeen] = useState<boolean>(true);
+  const [mobileMode, setMobileMode] = useState<boolean>(false);
   
   const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
@@ -116,7 +117,7 @@ function PracticeHomePage() {
             ? "אמריקאי בלבד"
             : "הקלדה",
     });
-    navigate({ to: "/quiz" });
+    navigate({ to: mobileMode ? "/quiz-mobile" : "/quiz" });
   }
 
 
@@ -310,9 +311,20 @@ function PracticeHomePage() {
             </div>
           )}
 
+          <Label className="mt-5 flex cursor-pointer items-center gap-3 rounded-md border border-border bg-card p-3">
+            <Checkbox
+              checked={mobileMode}
+              onCheckedChange={(checked) => setMobileMode(checked === true)}
+            />
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <Smartphone className="h-4 w-4 text-primary" />
+              ממשק מובייל (מסך אחד, ללא פאנלים)
+            </span>
+          </Label>
+
           <Button
             size="lg"
-            className="mt-5 h-14 w-full text-base"
+            className="mt-3 h-14 w-full text-base"
             disabled={!deck}
             onClick={startPractice}
           >
