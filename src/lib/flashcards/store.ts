@@ -138,16 +138,18 @@ export const useFlash = create<FlashState>((set, get) => ({
   deck: null,
   session: null,
   hydrated: false,
-  language: "en",
+  language: "he",
   hydrate: () => {
     const d = loadDeck();
-    let language: "en" | "he" = "en";
+    let language: "en" | "he" = "he";
     if (d && d.name === DEFAULT_DECK_NAME_HE) {
       language = "he";
+    } else if (d) {
+      language = "en";
     }
     set({ deck: d, hydrated: true, language });
   },
-  loadDefaultDeck: async (lang = "en", forceRefresh = false) => {
+  loadDefaultDeck: async (lang = "he", forceRefresh = false) => {
     const existing = loadDeck();
     if (!forceRefresh && existing && isCurrentDefaultDeck(existing, lang as "en" | "he")) {
       set({ deck: existing, hydrated: true, language: lang as "en" | "he" });
@@ -199,7 +201,7 @@ export const useFlash = create<FlashState>((set, get) => ({
       ids.map((id) => {
         const card = deck?.cards.find((c) => c.id === id);
         const interaction =
-          mode === "mcq_or_typed" && card ? deriveQuestionInteraction(card) : { kind: "typed" };
+          (mode === "mcq_or_typed" || mode === "mcq_only") && card ? deriveQuestionInteraction(card) : { kind: "typed" };
         return [id, interaction.kind];
       }),
     ) as Record<string, QuestionInteractionKind>;

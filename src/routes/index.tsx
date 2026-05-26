@@ -95,6 +95,9 @@ function PracticeHomePage() {
     if (hideSeen) {
         pool = pool.filter(c => c.timesSeen === 0);
     }
+    if (mode === "mcq_only") {
+        pool = pool.filter(c => deriveQuestionInteraction(c).kind === "mcq");
+    }
 
     if (pool.length === 0) {
       alert("לא נמצאו שאלות זמינות עם הסינונים הנוכחיים. אולי כדאי לאפס זיכרון או לבטל את ההסתרה.");
@@ -105,7 +108,12 @@ function PracticeHomePage() {
       cardIds: pool.map((card) => card.id),
       mode,
       shuffle: true,
-      description: mode === "mcq_or_typed" ? "אמריקאי/התאמה כשאפשר" : "הקלדה",
+      description:
+        mode === "mcq_or_typed"
+          ? "אמריקאי/התאמה כשאפשר"
+          : mode === "mcq_only"
+            ? "אמריקאי בלבד"
+            : "הקלדה",
     });
     navigate({ to: "/quiz" });
   }
@@ -275,6 +283,12 @@ function PracticeHomePage() {
               value="mcq_or_typed"
               title="אמריקאי/התאמה כשאפשר"
               description="שאלות בחירה יוצגו לבחירה, שאלות התאמה יוצגו כמיפוי. אחרת תקבל הקלדה."
+              icon={<ListChecks className="h-5 w-5" />}
+            />
+            <PracticeModeOption
+              value="mcq_only"
+              title="אמריקאי בלבד"
+              description="רק שאלות בחירה אמריקאיות יוצגו. שאלות אחרות ידולגו."
               icon={<ListChecks className="h-5 w-5" />}
             />
             <PracticeModeOption

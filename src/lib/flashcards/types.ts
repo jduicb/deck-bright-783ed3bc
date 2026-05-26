@@ -44,7 +44,7 @@ export type ColumnMapping = {
   cardId?: string;
 };
 
-export type StudyMode = "mcq_or_typed" | "typed";
+export type StudyMode = "mcq_or_typed" | "mcq_only" | "typed";
 export type QuestionInteractionKind = "mcq" | "matching" | "typed";
 
 export type SessionResult = {
