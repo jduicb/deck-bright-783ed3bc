@@ -201,7 +201,7 @@ export const useFlash = create<FlashState>((set, get) => ({
       ids.map((id) => {
         const card = deck?.cards.find((c) => c.id === id);
         const interaction =
-          mode === "mcq_or_typed" && card ? deriveQuestionInteraction(card) : { kind: "typed" };
+          (mode === "mcq_or_typed" || mode === "mcq_only") && card ? deriveQuestionInteraction(card) : { kind: "typed" };
         return [id, interaction.kind];
       }),
     ) as Record<string, QuestionInteractionKind>;
