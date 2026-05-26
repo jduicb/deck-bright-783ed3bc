@@ -33,7 +33,7 @@ function PracticeHomePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   
-  const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
 
   useEffect(() => {
@@ -59,22 +59,37 @@ function PracticeHomePage() {
   }, [deck]);
 
   const availableSections = useMemo(() => {
-    if (!deck || !selectedChapter) return [];
+    if (!deck || selectedChapters.length !== 1) return [];
+    const only = selectedChapters[0];
     const sections = new Set<number>();
     for (const card of deck.cards) {
-      if (card.chapter === selectedChapter && card.section) sections.add(card.section);
+      if (card.chapter === only && card.section) sections.add(card.section);
     }
     return Array.from(sections).sort((a, b) => a - b);
-  }, [deck, selectedChapter]);
+  }, [deck, selectedChapters]);
+
+  function toggleChapter(c: number) {
+    setSelectedChapters((prev) =>
+      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c].sort((a, b) => a - b),
+    );
+    setSelectedSection(null);
+  }
+
+  const chaptersLabel =
+    selectedChapters.length === 0
+      ? "כל הפרקים"
+      : selectedChapters.length === 1
+        ? `פרק ${selectedChapters[0]}`
+        : `${selectedChapters.length} פרקים נבחרו`;
 
   function startPractice() {
     if (!deck) return;
 
     let pool = deck.cards;
-    if (selectedChapter) {
-        pool = pool.filter(c => c.chapter === selectedChapter);
+    if (selectedChapters.length > 0) {
+        pool = pool.filter(c => c.chapter !== undefined && selectedChapters.includes(c.chapter));
     }
-    if (selectedSection) {
+    if (selectedSection && selectedChapters.length === 1) {
         pool = pool.filter(c => c.section === selectedSection);
     }
     if (hideSeen) {
@@ -94,6 +109,7 @@ function PracticeHomePage() {
     });
     navigate({ to: "/quiz" });
   }
+
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-4xl flex-col px-4 py-6">
