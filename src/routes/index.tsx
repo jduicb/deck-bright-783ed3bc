@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, ClientOnly } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw, ChevronDown, Smartphone } from "lucide-react";
