@@ -178,7 +178,26 @@ function splitMatchingOptions(optionTexts: string[], back: string): SplitMatchin
   };
 }
 
-export function deriveQuestionInteraction(_card: {
+const interactionCache = new Map<string, PracticeInteraction>();
+
+export function deriveQuestionInteraction(card: {
+  id?: string;
+  front: string;
+  back: string;
+  options?: string[];
+}): PracticeInteraction {
+  if (card.id && interactionCache.has(card.id)) {
+    return interactionCache.get(card.id)!;
+  }
+  
+  const interaction = _deriveQuestionInteraction(card);
+  if (card.id) {
+    interactionCache.set(card.id, interaction);
+  }
+  return interaction;
+}
+
+function _deriveQuestionInteraction(_card: {
   front: string;
   back: string;
   options?: string[];

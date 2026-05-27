@@ -14,9 +14,13 @@ export function loadDeck(): Deck | null {
   }
 }
 
+let saveTimeout: any;
 export function saveDeck(deck: Deck) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(DECK_KEY, JSON.stringify(deck));
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => {
+    localStorage.setItem(DECK_KEY, JSON.stringify(deck));
+  }, 500);
 }
 
 export function clearDeck() {
