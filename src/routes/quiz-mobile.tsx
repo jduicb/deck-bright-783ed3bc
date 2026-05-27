@@ -70,9 +70,13 @@ function MobileQuizPage() {
 
   const interaction = useMemo(() => {
     if (!session || !card) return { kind: "typed" as const };
-    const cardMode = session.cardModes[card.id] ?? "typed";
-    if (cardMode === "typed") return { kind: "typed" as const };
-    return deriveQuestionInteraction(card);
+    if (session.mode === "typed") return { kind: "typed" as const };
+    
+    const derived = deriveQuestionInteraction(card);
+    if (session.mode === "mcq_only" && derived.kind !== "mcq") {
+      return { kind: "typed" as const };
+    }
+    return derived;
   }, [session, card]);
 
   if (!session || !card) return null;

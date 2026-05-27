@@ -11,7 +11,6 @@ type SessionState = {
   queue: string[]; // remaining card ids in order
   currentId: string | null;
   mode: StudyMode;
-  cardModes: Record<string, QuestionInteractionKind>;
   filterDescription: string;
   startedAt: number;
   counts: { again: number; hard: number; good: number; easy: number };
@@ -197,20 +196,11 @@ export const useFlash = create<FlashState>((set, get) => ({
   startSession: ({ cardIds, mode, shuffle, description }) => {
     const deck = get().deck;
     const ids = shuffle ? shuffleArr(cardIds) : [...cardIds];
-    const cardModes = Object.fromEntries(
-      ids.map((id) => {
-        const card = deck?.cards.find((c) => c.id === id);
-        const interaction =
-          (mode === "mcq_or_typed" || mode === "mcq_only") && card ? deriveQuestionInteraction(card) : { kind: "typed" };
-        return [id, interaction.kind];
-      }),
-    ) as Record<string, QuestionInteractionKind>;
     set({
       session: {
         queue: ids,
         currentId: ids[0] ?? null,
         mode,
-        cardModes,
         filterDescription: description,
         startedAt: Date.now(),
         counts: { again: 0, hard: 0, good: 0, easy: 0 },
