@@ -331,7 +331,7 @@ function PracticeHomePage() {
             <Play className="h-5 w-5 -scale-x-100" />
             התחל תרגול
           </Button>
-          </ClientOnly>
+
 
         </Card>
       </section>
