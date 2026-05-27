@@ -210,11 +210,6 @@ function PracticeHomePage() {
             </Label>
           </div>
 
-          <ClientOnly
-            fallback={
-              <div className="mt-5 h-64 animate-pulse rounded-md bg-muted/40" aria-hidden />
-            }
-          >
             <div className="mt-5 grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <Label>פרקים</Label>
