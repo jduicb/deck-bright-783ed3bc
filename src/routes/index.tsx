@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, ClientOnly } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw, ChevronDown, Smartphone } from "lucide-react";
@@ -210,7 +210,12 @@ function PracticeHomePage() {
             </Label>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-4">
+          <ClientOnly
+            fallback={
+              <div className="mt-5 h-64 animate-pulse rounded-md bg-muted/40" aria-hidden />
+            }
+          >
+            <div className="mt-5 grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <Label>פרקים</Label>
               <Popover>
@@ -331,6 +336,7 @@ function PracticeHomePage() {
             <Play className="h-5 w-5 -scale-x-100" />
             התחל תרגול
           </Button>
+          </ClientOnly>
 
         </Card>
       </section>
