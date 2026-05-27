@@ -511,9 +511,11 @@ function MobileCardImage({ src, alt }: { src: string; alt: string }) {
     );
   }
 
+  const secureSrc = src.startsWith("http:") ? src.replace("http:", "https:") : src;
+
   return (
     <img
-      src={src}
+      src={secureSrc}
       alt={alt}
       className="mx-auto max-h-64 w-full rounded-lg object-contain"
       loading="lazy"

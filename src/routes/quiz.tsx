@@ -669,9 +669,11 @@ function CardImage({ src, alt }: { src: string; alt: string }) {
     );
   }
 
+  const secureSrc = src.startsWith("http:") ? src.replace("http:", "https:") : src;
+
   return (
     <img
-      src={src}
+      src={secureSrc}
       alt={alt}
       className="mx-auto max-h-[46vh] w-full rounded-md object-contain lg:max-h-[calc(100vh-15rem)]"
       loading="lazy"

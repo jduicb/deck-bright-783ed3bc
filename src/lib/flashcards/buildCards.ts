@@ -29,6 +29,7 @@ function normalizeImageUrl(raw: string): string | undefined {
   try {
     const url = new URL(value);
     if (url.protocol !== "http:" && url.protocol !== "https:") return undefined;
+    if (url.protocol === "http:") url.protocol = "https:";
     return url.toString();
   } catch {
     return undefined;
