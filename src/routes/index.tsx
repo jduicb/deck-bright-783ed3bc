@@ -55,7 +55,7 @@ function PracticeHomePage() {
     if (!deck) return [];
     const chapters = new Set<number>();
     for (const card of deck.cards) {
-      if (card.chapter) chapters.add(card.chapter);
+      if (card.chapter && card.chapter !== 6 && card.chapter !== 7) chapters.add(card.chapter);
     }
     return Array.from(chapters).sort((a, b) => a - b);
   }, [deck]);
