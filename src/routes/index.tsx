@@ -87,10 +87,12 @@ function PracticeHomePage() {
   function startPractice() {
     if (!deck) return;
 
-    let pool = deck.cards;
-    if (selectedChapters.length > 0) {
-        pool = pool.filter(c => c.chapter !== undefined && selectedChapters.includes(c.chapter));
+    let pool = deck.cards.filter(c => c.chapter !== 6 && c.chapter !== 7);
+    if (selectedChapters.length === 0) {
+      alert("בחר לפחות פרק אחד.");
+      return;
     }
+    pool = pool.filter(c => c.chapter !== undefined && selectedChapters.includes(c.chapter));
     if (selectedSection && selectedChapters.length === 1) {
         pool = pool.filter(c => c.section === selectedSection);
     }
