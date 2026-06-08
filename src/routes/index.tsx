@@ -55,7 +55,7 @@ function PracticeHomePage() {
     if (!deck) return [];
     const chapters = new Set<number>();
     for (const card of deck.cards) {
-      if (card.chapter) chapters.add(card.chapter);
+      if (card.chapter && card.chapter !== 6 && card.chapter !== 7) chapters.add(card.chapter);
     }
     return Array.from(chapters).sort((a, b) => a - b);
   }, [deck]);
@@ -79,7 +79,7 @@ function PracticeHomePage() {
 
   const chaptersLabel =
     selectedChapters.length === 0
-      ? "כל הפרקים"
+      ? "בחר פרקים"
       : selectedChapters.length === 1
         ? `פרק ${selectedChapters[0]}`
         : `${selectedChapters.length} פרקים נבחרו`;
@@ -87,10 +87,12 @@ function PracticeHomePage() {
   function startPractice() {
     if (!deck) return;
 
-    let pool = deck.cards;
-    if (selectedChapters.length > 0) {
-        pool = pool.filter(c => c.chapter !== undefined && selectedChapters.includes(c.chapter));
+    let pool = deck.cards.filter(c => c.chapter !== 6 && c.chapter !== 7);
+    if (selectedChapters.length === 0) {
+      alert("בחר לפחות פרק אחד.");
+      return;
     }
+    pool = pool.filter(c => c.chapter !== undefined && selectedChapters.includes(c.chapter));
     if (selectedSection && selectedChapters.length === 1) {
         pool = pool.filter(c => c.section === selectedSection);
     }
