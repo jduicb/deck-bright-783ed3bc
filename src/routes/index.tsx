@@ -46,6 +46,19 @@ function PracticeHomePage() {
     });
   }, [hydrated, loadDefaultDeck]);
 
+  // Default-select all available chapters once the deck is loaded.
+  useEffect(() => {
+    if (!deck) return;
+    setSelectedChapters((prev) => {
+      if (prev.length > 0) return prev;
+      const chapters = new Set<number>();
+      for (const card of deck.cards) {
+        if (card.chapter && card.chapter !== 6 && card.chapter !== 7) chapters.add(card.chapter);
+      }
+      return Array.from(chapters).sort((a, b) => a - b);
+    });
+  }, [deck]);
+
   const mcqCount = useMemo(
     () => deck?.cards.filter((card) => deriveQuestionInteraction(card).kind === "mcq").length ?? 0,
     [deck],
