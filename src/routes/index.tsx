@@ -79,7 +79,7 @@ function PracticeHomePage() {
 
   const chaptersLabel =
     selectedChapters.length === 0
-      ? "כל הפרקים"
+      ? "בחר פרקים"
       : selectedChapters.length === 1
         ? `פרק ${selectedChapters[0]}`
         : `${selectedChapters.length} פרקים נבחרו`;
