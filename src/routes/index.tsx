@@ -71,6 +71,14 @@ function PracticeHomePage() {
     });
   }, [hydrated, loadDefaultDeck]);
 
+  useEffect(() => {
+    if (!deck || availableChapters.length > 0) return;
+    loadDefaultDeck(language, true).catch((error) => {
+      console.error(error);
+      setLoadError("לא הצלחתי לטעון מחדש את פרקי Kurose.");
+    });
+  }, [availableChapters.length, deck, language, loadDefaultDeck]);
+
   // Default-select all available chapters once the deck is loaded.
   useEffect(() => {
     if (!deck) return;
