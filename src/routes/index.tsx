@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
-import type { Card, StudyMode } from "@/lib/flashcards/types";
+import type { Card as FlashCard, StudyMode } from "@/lib/flashcards/types";
 
 // Kick off deck fetch as soon as this module loads — long before the
 // component mounts and its useEffect would fire. This removes the
@@ -21,14 +21,14 @@ if (typeof window !== "undefined") {
   if (!s.deck) s.loadDefaultDeck().catch(() => {});
 }
 
-function getCardChapter(card: Card): number | undefined {
+function getCardChapter(card: FlashCard): number | undefined {
   if (card.chapter) return card.chapter;
   const value = `${card.cardId ?? ""} ${card.source ?? ""}`;
   const match = value.match(/\bc(\d+)s\d+\b/i) || value.match(/[?&]c=(\d+)/i) || value.match(/chapter-(\d+)/i);
   return match ? Number(match[1]) : undefined;
 }
 
-function getCardSection(card: Card): number | undefined {
+function getCardSection(card: FlashCard): number | undefined {
   if (card.section) return card.section;
   const value = `${card.cardId ?? ""} ${card.source ?? ""}`;
   const match = value.match(/\bc\d+s(\d+)\b/i) || value.match(/[?&]s=(\d+)/i);
