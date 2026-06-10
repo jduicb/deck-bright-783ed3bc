@@ -232,9 +232,12 @@ function PracticeHomePage() {
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    disabled={availableChapters.length === 0}
+                    className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="truncate text-start">{chaptersLabel}</span>
+                    <span className="truncate text-start">
+                      {availableChapters.length === 0 ? "טוען פרקים..." : chaptersLabel}
+                    </span>
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </button>
                 </PopoverTrigger>
@@ -256,18 +259,24 @@ function PracticeHomePage() {
                     </button>
                   </div>
                   <div className="max-h-64 overflow-y-auto">
-                    {availableChapters.map((c) => (
-                      <Label
-                        key={c}
-                        className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
-                      >
-                        <Checkbox
-                          checked={selectedChapters.includes(c)}
-                          onCheckedChange={() => toggleChapter(c)}
-                        />
-                        <span className="text-sm">פרק {c}</span>
-                      </Label>
-                    ))}
+                    {availableChapters.length === 0 ? (
+                      <div className="px-2 py-3 text-center text-xs text-muted-foreground">
+                        טוען פרקים...
+                      </div>
+                    ) : (
+                      availableChapters.map((c) => (
+                        <Label
+                          key={c}
+                          className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
+                        >
+                          <Checkbox
+                            checked={selectedChapters.includes(c)}
+                            onCheckedChange={() => toggleChapter(c)}
+                          />
+                          <span className="text-sm">פרק {c}</span>
+                        </Label>
+                      ))
+                    )}
                   </div>
                 </PopoverContent>
               </Popover>
