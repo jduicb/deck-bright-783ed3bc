@@ -86,13 +86,16 @@ export function buildCardsFromParsed(
 
       let chapter: number | undefined;
       let section: number | undefined;
-      if (source) {
-        const cMatch = source.match(/[?&]c=(\d+)/) || source.match(/chapter-(\d+)/);
-        if (cMatch) chapter = parseInt(cMatch[1], 10);
-        
-        const sMatch = source.match(/[?&]s=(\d+)/);
-        if (sMatch) section = parseInt(sMatch[1], 10);
-      }
+
+      const chapterSource = `${cardId ?? ""} ${source ?? ""}`;
+      const cMatch =
+        chapterSource.match(/\bc(\d+)s\d+\b/i) ||
+        chapterSource.match(/[?&]c=(\d+)/i) ||
+        chapterSource.match(/chapter-(\d+)/i);
+      if (cMatch) chapter = parseInt(cMatch[1], 10);
+
+      const sMatch = chapterSource.match(/\bc\d+s(\d+)\b/i) || chapterSource.match(/[?&]s=(\d+)/i);
+      if (sMatch) section = parseInt(sMatch[1], 10);
 
       return {
         cardId,
