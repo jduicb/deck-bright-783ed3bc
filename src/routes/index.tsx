@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
-import type { StudyMode } from "@/lib/flashcards/types";
+import type { Card as FlashCard, StudyMode } from "@/lib/flashcards/types";
 
 // Kick off deck fetch as soon as this module loads — long before the
 // component mounts and its useEffect would fire. This removes the
@@ -19,6 +19,20 @@ import type { StudyMode } from "@/lib/flashcards/types";
 if (typeof window !== "undefined") {
   const s = useFlash.getState();
   if (!s.deck) s.loadDefaultDeck().catch(() => {});
+}
+
+function getCardChapter(card: FlashCard): number | undefined {
+  if (card.chapter) return card.chapter;
+  const value = `${card.cardId ?? ""} ${card.id ?? ""} ${card.source ?? ""}`;
+  const match = value.match(/c(\d+)s\d+/i) || value.match(/[?&]c=(\d+)/i) || value.match(/chapter-(\d+)/i);
+  return match ? Number(match[1]) : undefined;
+}
+
+function getCardSection(card: FlashCard): number | undefined {
+  if (card.section) return card.section;
+  const value = `${card.cardId ?? ""} ${card.id ?? ""} ${card.source ?? ""}`;
+  const match = value.match(/c\d+s(\d+)/i) || value.match(/[?&]s=(\d+)/i);
+  return match ? Number(match[1]) : undefined;
 }
 
 export const Route = createFileRoute("/")({
@@ -45,6 +59,7 @@ function PracticeHomePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   const [mobileMode, setMobileMode] = useState<boolean>(false);
+  const [repairedDeckWithoutChapters, setRepairedDeckWithoutChapters] = useState<boolean>(false);
   
   const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
@@ -64,7 +79,8 @@ function PracticeHomePage() {
       if (prev.length > 0) return prev;
       const chapters = new Set<number>();
       for (const card of deck.cards) {
-        if (card.chapter && card.chapter !== 6 && card.chapter !== 7) chapters.add(card.chapter);
+        const chapter = getCardChapter(card);
+        if (chapter && chapter !== 6 && chapter !== 7) chapters.add(chapter);
       }
       return Array.from(chapters).sort((a, b) => a - b);
     });
@@ -79,17 +95,28 @@ function PracticeHomePage() {
     if (!deck) return [];
     const chapters = new Set<number>();
     for (const card of deck.cards) {
-      if (card.chapter && card.chapter !== 6 && card.chapter !== 7) chapters.add(card.chapter);
+      const chapter = getCardChapter(card);
+      if (chapter && chapter !== 6 && chapter !== 7) chapters.add(chapter);
     }
     return Array.from(chapters).sort((a, b) => a - b);
   }, [deck]);
+
+  useEffect(() => {
+    if (!deck || availableChapters.length > 0 || repairedDeckWithoutChapters) return;
+    setRepairedDeckWithoutChapters(true);
+    loadDefaultDeck(language, true).catch((error) => {
+      console.error(error);
+      setLoadError("לא הצלחתי לטעון מחדש את פרקי Kurose.");
+    });
+  }, [availableChapters.length, deck, language, loadDefaultDeck, repairedDeckWithoutChapters]);
 
   const availableSections = useMemo(() => {
     if (!deck || selectedChapters.length !== 1) return [];
     const only = selectedChapters[0];
     const sections = new Set<number>();
     for (const card of deck.cards) {
-      if (card.chapter === only && card.section) sections.add(card.section);
+      const section = getCardSection(card);
+      if (getCardChapter(card) === only && section) sections.add(section);
     }
     return Array.from(sections).sort((a, b) => a - b);
   }, [deck, selectedChapters]);
@@ -111,14 +138,17 @@ function PracticeHomePage() {
   function startPractice() {
     if (!deck) return;
 
-    let pool = deck.cards.filter(c => c.chapter !== 6 && c.chapter !== 7);
+    let pool = deck.cards.filter((c) => getCardChapter(c) !== 6 && getCardChapter(c) !== 7);
     if (selectedChapters.length === 0) {
       alert("בחר לפחות פרק אחד.");
       return;
     }
-    pool = pool.filter(c => c.chapter !== undefined && selectedChapters.includes(c.chapter));
+    pool = pool.filter((c) => {
+      const chapter = getCardChapter(c);
+      return chapter !== undefined && selectedChapters.includes(chapter);
+    });
     if (selectedSection && selectedChapters.length === 1) {
-        pool = pool.filter(c => c.section === selectedSection);
+        pool = pool.filter((c) => getCardSection(c) === selectedSection);
     }
     if (hideSeen) {
         pool = pool.filter(c => c.timesSeen === 0);
