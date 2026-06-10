@@ -14,8 +14,13 @@ type ImportedCard = Omit<
 >;
 
 function normalizeImageUrl(raw: string): string | undefined {
-  const value = raw.trim();
+  let value = raw.trim();
   if (!value) return undefined;
+
+  // Prefer the WebP variant for any local PNG references (deck images were converted).
+  if (/\.png(\?|$)/i.test(value) && !/^https?:/i.test(value)) {
+    value = value.replace(/\.png(\?|$)/i, ".webp$1");
+  }
 
   const base = import.meta.env.BASE_URL || '/';
 
