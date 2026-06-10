@@ -13,6 +13,14 @@ import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { StudyMode } from "@/lib/flashcards/types";
 
+// Kick off deck fetch as soon as this module loads — long before the
+// component mounts and its useEffect would fire. This removes the
+// "empty chapters" wait on first visit.
+if (typeof window !== "undefined") {
+  const s = useFlash.getState();
+  if (!s.deck) s.loadDefaultDeck().catch(() => {});
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
