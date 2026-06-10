@@ -19,6 +19,9 @@ export const Route = createFileRoute("/")({
       { title: "תרגול Kurose" },
       { name: "description", content: "תרגול שאלות Kurose במצב אמריקאי כשאפשר או הקלדה." },
     ],
+    links: [
+      { rel: "preload", as: "fetch", href: "/decks/study_mate_kurose_merged_he_clean.tsv", crossOrigin: "anonymous" },
+    ],
   }),
   component: PracticeHomePage,
 });
