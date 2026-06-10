@@ -23,14 +23,14 @@ if (typeof window !== "undefined") {
 
 function getCardChapter(card: FlashCard): number | undefined {
   if (card.chapter) return card.chapter;
-  const value = `${card.cardId ?? ""} ${card.source ?? ""}`;
+  const value = `${card.cardId ?? ""} ${card.id ?? ""} ${card.source ?? ""}`;
   const match = value.match(/\bc(\d+)s\d+\b/i) || value.match(/[?&]c=(\d+)/i) || value.match(/chapter-(\d+)/i);
   return match ? Number(match[1]) : undefined;
 }
 
 function getCardSection(card: FlashCard): number | undefined {
   if (card.section) return card.section;
-  const value = `${card.cardId ?? ""} ${card.source ?? ""}`;
+  const value = `${card.cardId ?? ""} ${card.id ?? ""} ${card.source ?? ""}`;
   const match = value.match(/\bc\d+s(\d+)\b/i) || value.match(/[?&]s=(\d+)/i);
   return match ? Number(match[1]) : undefined;
 }
