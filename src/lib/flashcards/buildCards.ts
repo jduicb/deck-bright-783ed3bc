@@ -89,12 +89,12 @@ export function buildCardsFromParsed(
 
       const chapterSource = `${cardId ?? ""} ${source ?? ""}`;
       const cMatch =
-        chapterSource.match(/\bc(\d+)s\d+\b/i) ||
+        chapterSource.match(/c(\d+)s\d+/i) ||
         chapterSource.match(/[?&]c=(\d+)/i) ||
         chapterSource.match(/chapter-(\d+)/i);
       if (cMatch) chapter = parseInt(cMatch[1], 10);
 
-      const sMatch = chapterSource.match(/\bc\d+s(\d+)\b/i) || chapterSource.match(/[?&]s=(\d+)/i);
+      const sMatch = chapterSource.match(/c\d+s(\d+)/i) || chapterSource.match(/[?&]s=(\d+)/i);
       if (sMatch) section = parseInt(sMatch[1], 10);
 
       return {
