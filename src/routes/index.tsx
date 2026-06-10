@@ -59,6 +59,7 @@ function PracticeHomePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   const [mobileMode, setMobileMode] = useState<boolean>(false);
+  const [repairedDeckWithoutChapters, setRepairedDeckWithoutChapters] = useState<boolean>(false);
   
   const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
@@ -70,14 +71,6 @@ function PracticeHomePage() {
       setLoadError("לא הצלחתי לטעון את דק Kurose.");
     });
   }, [hydrated, loadDefaultDeck]);
-
-  useEffect(() => {
-    if (!deck || availableChapters.length > 0) return;
-    loadDefaultDeck(language, true).catch((error) => {
-      console.error(error);
-      setLoadError("לא הצלחתי לטעון מחדש את פרקי Kurose.");
-    });
-  }, [availableChapters.length, deck, language, loadDefaultDeck]);
 
   // Default-select all available chapters once the deck is loaded.
   useEffect(() => {
@@ -107,6 +100,15 @@ function PracticeHomePage() {
     }
     return Array.from(chapters).sort((a, b) => a - b);
   }, [deck]);
+
+  useEffect(() => {
+    if (!deck || availableChapters.length > 0 || repairedDeckWithoutChapters) return;
+    setRepairedDeckWithoutChapters(true);
+    loadDefaultDeck(language, true).catch((error) => {
+      console.error(error);
+      setLoadError("לא הצלחתי לטעון מחדש את פרקי Kurose.");
+    });
+  }, [availableChapters.length, deck, language, loadDefaultDeck, repairedDeckWithoutChapters]);
 
   const availableSections = useMemo(() => {
     if (!deck || selectedChapters.length !== 1) return [];
