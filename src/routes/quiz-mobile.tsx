@@ -355,34 +355,14 @@ function MobileQuizPage() {
             </Button>
           </div>
         ) : (
-          <div className="space-y-2" dir="rtl">
-            <div className="px-1 text-right text-sm font-semibold">דרג את התשובה שלך</div>
-            <div className="grid grid-cols-2 gap-2">
-              <MobileRateBtn
-                label="לא ידעתי"
-                hint="יחזור עוד רגע"
-                color="rate-again"
-                onClick={() => handleRate("again")}
-              />
-              <MobileRateBtn
-                label="ידעתי בקושי"
-                hint="צריך חזרה"
-                color="rate-hard"
-                onClick={() => handleRate("hard")}
-              />
-              <MobileRateBtn
-                label="ידעתי טוב"
-                hint="ממשיכים הלאה"
-                color="rate-good"
-                onClick={() => handleRate("good")}
-              />
-              <MobileRateBtn
-                label="ידעתי בקלות"
-                hint="סיים להיום"
-                color="rate-easy"
-                onClick={() => handleRate("easy")}
-              />
-            </div>
+          <div className="flex" dir="rtl">
+            <Button
+              size="lg"
+              className="h-14 flex-1 text-lg font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm transition-all"
+              onClick={() => handleRate("good")}
+            >
+              המשך לשאלה הבאה
+            </Button>
           </div>
         )}
       </div>
