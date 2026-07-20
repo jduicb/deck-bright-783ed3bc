@@ -26,6 +26,7 @@ function QuizPage() {
   const session = useFlash((s) => s.session);
   const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
   const hydrated = useFlash((s) => s.hydrated);
+  const loadError = useFlash((s) => s.loadError);
   const rate = useFlash((s) => s.rate);
   const skip = useFlash((s) => s.skip);
   const endSession = useFlash((s) => s.endSession);
@@ -36,12 +37,13 @@ function QuizPage() {
   const [fullscreen, setFullscreen] = useState<"question" | "media" | null>(null);
 
   useEffect(() => {
-    if (!hydrated) loadDefaultDeck().catch(console.error);
-  }, [hydrated, loadDefaultDeck]);
+    if (!hydrated && !loadError) loadDefaultDeck().catch(console.error);
+  }, [hydrated, loadDefaultDeck, loadError]);
 
   useEffect(() => {
-    if (hydrated && !session) navigate({ to: "/" });
-  }, [hydrated, session, navigate]);
+    // Only redirect once hydration succeeded and there really is no session.
+    if (hydrated && !loadError && !session) navigate({ to: "/" });
+  }, [hydrated, loadError, session, navigate]);
 
   const card = useMemo(() => {
     if (!session || !deck || !session.currentId) return null;
@@ -72,7 +74,10 @@ function QuizPage() {
     return derived;
   }, [session, card]);
 
-  if (!session || !card) return null;
+  if (loadError) return <QuizStatus title="הטעינה נכשלה" message={loadError} action={{ label: "נסה שוב", onClick: () => loadDefaultDeck(undefined, true).catch(console.error) }} />;
+  if (!hydrated) return <QuizStatus title="טוען שאלות…" message="רגע, מכינים את החפיסה." />;
+  if (!session || !card) return <QuizStatus title="אין תרגול פעיל" message="חוזרים לעמוד הבית להתחלת סשן." action={{ label: "חזרה לעמוד הבית", onClick: () => navigate({ to: "/" }) }} />;
+
 
   const position = session.studiedIds.size + 1;
   const progress = totalUnique > 0 ? (session.studiedIds.size / totalUnique) * 100 : 0;
