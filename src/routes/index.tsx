@@ -86,7 +86,7 @@ function interleaveCards(pool: FlashCard[]): string[] {
 }
 
 const BASE_URL = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
-const DEFAULT_DECK_HREF = `${BASE_URL}/decks/study_mate_kurose_merged_he_clean_with_exams.tsv`;
+const DEFAULT_DECK_HREF = `${BASE_URL}/decks/study_mate_kurose_merged_he_clean_with_exams_v8.tsv`;
 
 export const Route = createFileRoute("/")({
   head: () => ({

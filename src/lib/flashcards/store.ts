@@ -73,8 +73,8 @@ function insertAt<T>(arr: T[], idx: number, item: T): T[] {
 
 const DEFAULT_DECK_NAME_EN = "Kurose Merged Ultimate Deck";
 const DEFAULT_DECK_NAME_HE = "Kurose Merged Ultimate Deck (Hebrew)";
-const DEFAULT_DECK_URL_EN = "/decks/study_mate_kurose_merged.tsv";
-const DEFAULT_DECK_URL_HE = "/decks/study_mate_kurose_merged_he_clean_with_exams.tsv";
+const DEFAULT_DECK_URL_EN = "/decks/study_mate_kurose_merged_v8.tsv";
+const DEFAULT_DECK_URL_HE = "/decks/study_mate_kurose_merged_he_clean_with_exams_v8.tsv";
 const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Generated Deck";
 
 const DEFAULT_DECK_VERSION = "kurose-merged-v8-missing-added";
@@ -213,7 +213,7 @@ export const useFlash = create<FlashState>((set, get) => ({
         if (url.startsWith("/")) {
           url = base.replace(/\/$/, "") + url;
         }
-        const res = await fetch(url, { signal: controller.signal, cache: "no-cache" });
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
 
         const contentType = res.headers.get("content-type");
