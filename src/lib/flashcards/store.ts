@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { nanoid } from "nanoid";
 import type { Card, ColumnMapping, Deck, Rating, SessionResult, StudyMode } from "./types";
-import { loadDeck, saveDeck, saveLastSession, clearDeck } from "./storage";
+import { loadDeck, saveDeck, saveLastSession, clearDeck, flushSaveDeck } from "./storage";
 import { parseText } from "./parse";
 import { buildCardsFromParsed } from "./buildCards";
-import { deriveQuestionInteraction } from "./practiceMode";
+import { deriveQuestionInteraction, clearInteractionCache } from "./practiceMode";
 import type { QuestionInteractionKind } from "./types";
+
 
 type SessionState = {
   queue: string[]; // remaining card ids in order
