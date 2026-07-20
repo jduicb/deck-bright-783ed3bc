@@ -199,6 +199,11 @@ export const useFlash = create<FlashState>((set, get) => ({
         }
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
+        
+        const contentType = res.headers.get("content-type");
+        if (contentType && contentType.toLowerCase().includes("text/html")) {
+          throw new Error("Received HTML instead of TSV. The deck file might be missing or the path is incorrect.");
+        }
 
         const parsed = parseText(await res.text(), { delimiter: "\t" });
         const cards = buildCardsFromParsed(parsed, DEFAULT_MAPPING);

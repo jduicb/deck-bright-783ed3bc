@@ -22,6 +22,16 @@ function writePendingDeck() {
     localStorage.setItem(DECK_KEY, JSON.stringify(pendingDeck));
   } catch (err) {
     console.error("saveDeck failed", err);
+    if (err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)) {
+      console.warn("LocalStorage quota exceeded! Attempting to free space by clearing session data...");
+      localStorage.removeItem(SESSION_KEY);
+      try {
+        localStorage.setItem(DECK_KEY, JSON.stringify(pendingDeck));
+      } catch (err2) {
+        console.error("saveDeck completely failed, device storage is full", err2);
+        alert("אחסון הדפדפן מלא! לא ניתן לשמור את ההתקדמות. כדאי לנקות נתוני גלישה או למחוק חפיסות ישנות.");
+      }
+    }
   }
   pendingDeck = null;
   saveTimeout = undefined;
@@ -72,5 +82,9 @@ export function loadLastSession(): SessionResult | null {
 
 export function saveLastSession(s: SessionResult) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  } catch (err) {
+    console.error("saveLastSession failed", err);
+  }
 }

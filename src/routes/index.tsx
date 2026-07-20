@@ -13,14 +13,7 @@ import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { Card as FlashCard, StudyMode } from "@/lib/flashcards/types";
 
-// Kick off deck fetch as soon as this module loads — long before the
-// component mounts and its useEffect would fire. Uses the in-flight guard
-// in store.ts so StrictMode / route effects don't trigger parallel fetches.
-if (typeof window !== "undefined") {
-  const s = useFlash.getState();
-  if (!s.deck) s.loadDefaultDeck().catch(() => {});
-}
-
+// No module-level fetch. The PracticeHomePage useEffect will handle loading.
 
 function getCardChapter(card: FlashCard): number | undefined {
   if (card.chapter) return card.chapter;
@@ -66,7 +59,6 @@ function PracticeHomePage() {
   const [localError, setLocalError] = useState<string | null>(null);
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   const [mobileMode, setMobileMode] = useState<boolean>(false);
-  const [repairedDeckWithoutChapters, setRepairedDeckWithoutChapters] = useState<boolean>(false);
 
   const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
@@ -92,7 +84,6 @@ function PracticeHomePage() {
     }
     setSelectedChapters(Array.from(chapters).sort((a, b) => a - b));
     setSelectedSection(null);
-    setRepairedDeckWithoutChapters(false);
   }, [deck?.id]);
 
 
@@ -111,20 +102,6 @@ function PracticeHomePage() {
     return Array.from(chapters).sort((a, b) => a - b);
   }, [deck]);
 
-  useEffect(() => {
-    if (!deck || availableChapters.length > 0) return;
-    if (repairedDeckWithoutChapters) {
-      // Already tried a fresh fetch; still no chapters. Surface the error
-      // instead of leaving the trigger disabled forever.
-      setLocalError("לא זוהו פרקים בחפיסה. נסה 'רענן נתונים'.");
-      return;
-    }
-    setRepairedDeckWithoutChapters(true);
-    loadDefaultDeck(language, true).catch((error) => {
-      console.error(error);
-      setLocalError("לא הצלחתי לטעון מחדש את פרקי Kurose.");
-    });
-  }, [availableChapters.length, deck, language, loadDefaultDeck, repairedDeckWithoutChapters]);
 
 
   const availableSections = useMemo(() => {
