@@ -2,11 +2,11 @@ import fs from "fs";
 import path from "path";
 import Papa from "papaparse";
 
-const MASTER_TSV = path.join(process.cwd(), "public/decks/study_mate_kurose_merged.tsv");
+const MASTER_TSV = path.join(process.cwd(), "public/decks/study_mate_kurose_merged_v8.tsv");
 const OVERLAY_TSV = path.join(process.cwd(), "public/decks/translations/kurose_he_overlay.tsv");
 const OUTPUT_TSV = path.join(
   process.cwd(),
-  "public/decks/study_mate_kurose_merged_he_clean_with_exams.tsv",
+  "public/decks/study_mate_kurose_merged_he_clean_with_exams_v8.tsv",
 );
 
 function readTsv(filePath) {
