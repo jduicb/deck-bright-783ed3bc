@@ -133,9 +133,9 @@ function QuizPage() {
 
   return (
     <main className="h-[calc(100vh-3.5rem)] overflow-hidden bg-background">
-      <div className="mx-auto flex h-full max-w-6xl flex-col gap-3 px-3 py-3 md:px-4">
+      <div className="mx-auto flex h-full max-w-7xl flex-col gap-2 px-2 py-2 md:px-3">
         <header className="shrink-0">
-          <div className="mb-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <div className="mb-1.5 flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
               <span dir="ltr" className="tabular-nums">
                 {Math.min(position, totalUnique)} / {totalUnique}
@@ -349,7 +349,7 @@ function QuestionPanel({
   return (
     <article className="h-full min-h-0 overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-3 py-2 md:px-4">
           <div className="flex items-center gap-2 text-sm font-medium">
             {interaction.kind === "mcq"
               ? "שאלה אמריקאית"
@@ -380,18 +380,18 @@ function QuestionPanel({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
           <BidiText
             text={card.front}
             className={`bidi-text ${
               card.front.length > 150
-                ? "text-base font-normal leading-7 md:text-lg md:leading-8"
-                : "text-lg font-medium leading-8 md:text-xl md:leading-9"
+                ? "text-sm font-normal leading-6 md:text-base md:leading-7"
+                : "text-base font-medium leading-7 md:text-lg md:leading-8"
             }`}
           />
 
           {interaction.kind === "mcq" ? (
-            <div className="mt-5 grid gap-2">
+            <div className="mt-4 grid gap-1.5">
               {interaction.options.map((option) => {
                 const selected = selectedOptionIds.includes(option.id);
                 const showResult = revealed;
@@ -409,28 +409,28 @@ function QuestionPanel({
                     key={option.id}
                     type="button"
                     dir={bidiDirection(option.text)}
-                    className={`bidi-control flex items-start gap-3 rounded-lg border p-3 transition ${resultClass} ${
+                    className={`bidi-control flex items-start gap-2.5 rounded-lg border p-2.5 transition ${resultClass} ${
                       selected && !showResult ? "shadow-sm" : ""
                     }`}
                     disabled={showResult}
                     onClick={() => onSelectOption(option.id)}
                   >
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center">
                       {showResult && option.correct ? (
-                        <CheckCircle2 className="h-5 w-5" />
+                        <CheckCircle2 className="h-4 w-4" />
                       ) : showResult && selected ? (
-                        <XCircle className="h-5 w-5" />
+                        <XCircle className="h-4 w-4" />
                       ) : (
-                        <span className="h-2.5 w-2.5 rounded-full bg-current opacity-30" />
+                        <span className="h-2 w-2 rounded-full bg-current opacity-30" />
                       )}
                     </span>
-                    <BidiText as="span" text={option.text} className="bidi-control leading-6" />
+                    <BidiText as="span" text={option.text} className="bidi-control text-sm leading-5 md:text-base md:leading-6" />
                   </button>
                 );
               })}
             </div>
           ) : interaction.kind === "matching" ? (
-            <div className="flex flex-col gap-4 mt-5">
+            <div className="flex flex-col gap-3 mt-4">
               <MatchingPromptList
                 interaction={interaction}
                 matchedAnswers={matchedAnswers}
