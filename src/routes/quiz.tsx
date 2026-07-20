@@ -34,6 +34,8 @@ function QuizPage() {
   const [revealed, setRevealed] = useState(false);
   const [written, setWritten] = useState("");
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
+  const [selectedMatchIndex, setSelectedMatchIndex] = useState<number | null>(null);
+  const [matchedAnswers, setMatchedAnswers] = useState<Record<number, string>>({});
   const [fullscreen, setFullscreen] = useState<"question" | "media" | null>(null);
 
   useEffect(() => {
@@ -54,6 +56,8 @@ function QuizPage() {
     setRevealed(false);
     setWritten("");
     setSelectedOptionIds([]);
+    setSelectedMatchIndex(null);
+    setMatchedAnswers({});
   }, [session?.currentId]);
 
   const totalUnique = useMemo(() => {
@@ -142,6 +146,10 @@ function QuizPage() {
                   revealed={revealed}
                   written={written}
                   setWritten={setWritten}
+                  selectedMatchIndex={selectedMatchIndex}
+                  setSelectedMatchIndex={setSelectedMatchIndex}
+                  matchedAnswers={matchedAnswers}
+                  setMatchedAnswers={setMatchedAnswers}
                   isFullscreen={fullscreen === "question"}
                   onToggleFullscreen={() =>
                     setFullscreen((f) => (f === "question" ? null : "question"))
@@ -193,6 +201,10 @@ function QuizPage() {
                   revealed={revealed}
                   written={written}
                   setWritten={setWritten}
+                  selectedMatchIndex={selectedMatchIndex}
+                  setSelectedMatchIndex={setSelectedMatchIndex}
+                  matchedAnswers={matchedAnswers}
+                  setMatchedAnswers={setMatchedAnswers}
                   isFullscreen={fullscreen === "question"}
                   onToggleFullscreen={() =>
                     setFullscreen((f) => (f === "question" ? null : "question"))
@@ -273,6 +285,10 @@ function QuestionPanel({
   revealed,
   written,
   setWritten,
+  selectedMatchIndex,
+  setSelectedMatchIndex,
+  matchedAnswers,
+  setMatchedAnswers,
   isFullscreen,
   onToggleFullscreen,
 }: {
@@ -284,17 +300,13 @@ function QuestionPanel({
   revealed: boolean;
   written: string;
   setWritten: (value: string) => void;
+  selectedMatchIndex: number | null;
+  setSelectedMatchIndex: (val: number | null) => void;
+  matchedAnswers: Record<number, string>;
+  setMatchedAnswers: (val: Record<number, string>) => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
 }) {
-  const [selectedMatchIndex, setSelectedMatchIndex] = useState<number | null>(null);
-  const [matchedAnswers, setMatchedAnswers] = useState<Record<number, string>>({});
-
-  useEffect(() => {
-    setSelectedMatchIndex(null);
-    setMatchedAnswers({});
-  }, [card.id, interaction.kind]);
-
   const isCorrect = 
     interaction.kind === "mcq" &&
     interaction.options.filter((o) => o.correct && !selectedOptionIds.includes(o.id)).length === 0 &&
