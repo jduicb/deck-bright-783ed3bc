@@ -15,7 +15,6 @@ import { BidiText, bidiDirection } from "@/components/flashcards/BidiText";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { Card, Rating } from "@/lib/flashcards/types";
-import { QuestionComments } from "@/components/QuestionComments";
 
 export const Route = createFileRoute("/quiz-mobile")({
   head: () => ({
@@ -287,7 +286,6 @@ function MobileQuizPage() {
                 card.back.length > 150 ? "text-sm leading-6" : "text-base leading-7"
               }`}
             />
-            <QuestionComments cardId={card.id} />
           </div>
         )}
 
