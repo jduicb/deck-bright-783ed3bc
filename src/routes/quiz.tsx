@@ -716,3 +716,26 @@ function RateBtn({
     </button>
   );
 }
+
+function QuizStatus({
+  title,
+  message,
+  action,
+}: {
+  title: string;
+  message: string;
+  action?: { label: string; onClick: () => void };
+}) {
+  return (
+    <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-lg flex-col items-center justify-center px-4 text-center">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{message}</p>
+      {action && (
+        <Button className="mt-5" onClick={action.onClick}>
+          {action.label}
+        </Button>
+      )}
+    </main>
+  );
+}
+
