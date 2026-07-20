@@ -32,6 +32,7 @@ function MobileQuizPage() {
   const session = useFlash((s) => s.session);
   const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
   const hydrated = useFlash((s) => s.hydrated);
+  const loadError = useFlash((s) => s.loadError);
   const rate = useFlash((s) => s.rate);
   const skip = useFlash((s) => s.skip);
   const endSession = useFlash((s) => s.endSession);
@@ -42,12 +43,12 @@ function MobileQuizPage() {
   const [imageExpanded, setImageExpanded] = useState(false);
 
   useEffect(() => {
-    if (!hydrated) loadDefaultDeck().catch(console.error);
-  }, [hydrated, loadDefaultDeck]);
+    if (!hydrated && !loadError) loadDefaultDeck().catch(console.error);
+  }, [hydrated, loadDefaultDeck, loadError]);
 
   useEffect(() => {
-    if (hydrated && !session) navigate({ to: "/" });
-  }, [hydrated, session, navigate]);
+    if (hydrated && !loadError && !session) navigate({ to: "/" });
+  }, [hydrated, loadError, session, navigate]);
 
   const card = useMemo(() => {
     if (!session || !deck || !session.currentId) return null;
@@ -79,7 +80,33 @@ function MobileQuizPage() {
     return derived;
   }, [session, card]);
 
-  if (!session || !card) return null;
+  if (loadError) {
+    return (
+      <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-lg flex-col items-center justify-center px-4 text-center">
+        <h2 className="text-lg font-semibold">הטעינה נכשלה</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{loadError}</p>
+        <Button className="mt-5" onClick={() => loadDefaultDeck(undefined, true).catch(console.error)}>נסה שוב</Button>
+      </main>
+    );
+  }
+  if (!hydrated) {
+    return (
+      <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-lg flex-col items-center justify-center px-4 text-center">
+        <h2 className="text-lg font-semibold">טוען שאלות…</h2>
+        <p className="mt-2 text-sm text-muted-foreground">רגע, מכינים את החפיסה.</p>
+      </main>
+    );
+  }
+  if (!session || !card) {
+    return (
+      <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-lg flex-col items-center justify-center px-4 text-center">
+        <h2 className="text-lg font-semibold">אין תרגול פעיל</h2>
+        <p className="mt-2 text-sm text-muted-foreground">חוזרים לעמוד הבית להתחלת סשן.</p>
+        <Button className="mt-5" onClick={() => navigate({ to: "/" })}>חזרה לעמוד הבית</Button>
+      </main>
+    );
+  }
+
 
   const position = session.studiedIds.size + 1;
   const progress = totalUnique > 0 ? (session.studiedIds.size / totalUnique) * 100 : 0;
