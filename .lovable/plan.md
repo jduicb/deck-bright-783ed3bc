@@ -1,125 +1,150 @@
-# דוח בדיקת קוד — באגי טעינה בפרויקט (Read-only)
+# דוח ביקורת קוד — אין שינויי קוד
 
-בדיקה מקצה־לקצה של נתיבי הטעינה: store, routes, SSR, נכסים סטטיים, localStorage, race conditions. הממצאים מסומנים לפי חומרה. **לא בוצע שינוי קוד.**
+בדיקה מקצה-לקצה של הפרויקט לאחר התיקונים האחרונים. הבעיות מדורגות Critical / High / Medium / Low. כל פריט כולל קובץ:שורה, תרחיש שחזור, שורש הבעיה ותיקון מומלץ.
 
----
+## Critical
 
-## Critical (יגרמו לקריסה / איבוד נתונים)
+### C1 — לולאת רינדור אינסופית ב-`/` כשה־deck לא כולל פרקים
+- **קובץ:** `src/routes/index.tsx:84-118`
+- **תרחיש:** משתמש עם `localStorage` שכולל deck מסונכרן־שם־נכון (`isCurrentDefaultDeck === true`) אבל שהקלפים שלו לא מייצרים אף `chapter` (למשל אחרי שינוי רגקס). אז `availableChapters` ריק, ה־useEffect ב־84 מריץ `setSelectedChapters([])`, ה־useEffect ב־111 מריץ `loadDefaultDeck(language, true)` פעם אחת בזכות `repairedDeckWithoutChapters`, אבל ה־deck החדש מקבל `deck.id` חדש → useEffect 84 מריץ שוב `setSelectedChapters([])` → העמוד עדיין ריק → החזרה מהחיפוש: אם fetch נכשל או TSV הפעם עדיין לא מייצר chapters, ה־deck קיים אבל `availableChapters.length===0` והכפתור נשאר `disabled="טוען פרקים..."` לצמיתות בלי כל שגיאה למשתמש (`repairedDeckWithoutChapters` כבר `true`).
+- **שורש:** ה־useEffect ב־84 תלוי ב־`deck?.id`, נדרסת בכל טעינה מחדש, מוחקת בחירת פרקים גם אם המשתמש בחר ידנית — ובמסלול "אין פרקים" הוא לא מציג שגיאה, רק תווית טעינה נצחית.
+- **תיקון:** להוסיף fallback ברור: אם אחרי `loadDefaultDeck(..., true)` עדיין `availableChapters.length===0` — להציג הודעת שגיאה ("לא זוהו פרקים בקובץ. נסה 'רענן נתונים'"), ולא להשאיר כפתור disabled. בנוסף, ה־useEffect ב־84 צריך לרוץ רק פעם אחת פר `deck.id` שהוא באמת חדש (הוא כן כזה היום), אבל לא לדרוס בחירה של המשתמש: אם ההבדל היחיד הוא רענון של אותו deck, לשמור את `selectedChapters` הקודמים שהם עדיין תקפים.
 
-### C1. `require()` בתוך קוד לקוח — קריסה מיידית בלחיצה על "איפוס זיכרון"
-`src/lib/flashcards/store.ts:189`
-```ts
-resetProgress: () => {
-  ...
-  require('./storage').saveDeck(updatedDeck);   // ❌ ReferenceError בדפדפן
-}
-```
-`require` לא קיים ב-ESM של Vite. הלחיצה תזרוק `ReferenceError: require is not defined`, ההתקדמות תתאפס ב-state בזיכרון בלבד, אבל localStorage לא ייכתב, וההתקדמות "המאופסת" תחזור בטעינה הבאה. `saveDeck` כבר מיובא ב-import הראשי — פשוט קריאה ישירה.
+### C2 — ב־`/quiz` ו־`/quiz-mobile` המסך "תקוע ריק" ל-EN
+- **קובץ:** `src/routes/quiz.tsx:38-44` (ואותו קוד ב־`quiz-mobile.tsx:44-50`)
+- **תרחיש:** משתמש עם `localStorage` ריק פותח deep-link ישיר ל־`/quiz`. `hydrated===false`, useEffect קורא `loadDefaultDeck()`. אחרי הצלחה `hydrated===true` אבל `session===null` → useEffect שני עושה `navigate({ to: "/" })`. עד כאן טוב, **אבל** אם `loadDefaultDeck` נכשל (fetch timeout, offline, קובץ חסר), הוא כן מגדיר `hydrated=true` (store.ts:201), ה־redirect ל־`/` יתבצע ושם ה־`loadDefaultDeck` יורץ שוב ויכשל שוב ללא הודעה כי `loadError` מוצג רק בהצלחת הידרציה עם אפס פרקים.
+- **שורש:** `return null` שורה 75 של `quiz.tsx` בלי מצב טעינה — ואם `hydrated=false` לנצח (fetch תקוע מבלי לפוג — אין AbortController או timeout ב־store), המסך נשאר לבן לגמרי בלי אף אינדיקציה.
+- **תיקון:** להוסיף fallback UI (`return <LoadingSpinner />` או שלד) כשה־`hydrated=false || (!session && !error)`; להוסיף `AbortController + timeout` ב־`loadDefaultDeck` (למשל 20s), ולזרוק שגיאה ברורה. ב־`quiz.tsx` להציג את השגיאה במקום מסך ריק.
 
-### C2. Cache של `deriveQuestionInteraction` מזוהם בין שפות
-`src/lib/flashcards/practiceMode.ts:181` — `interactionCache` הוא Map ברמת מודול לפי `card.id`. `card.id` נגזר מ-`cardId` שבקובץ ה-TSV → **זהה בין דק HE ל-EN**. כשמחליפים שפה עם `loadDefaultDeck("en"/"he", true)`, `back` והאפשרויות משתנים, אבל האינטראקציה (mcq/options/matching) נשלפת מהמטמון של השפה הקודמת → תשובות נכונות שגויות/עיצוב שגוי. אין ניקוי cache ב-`loadDefaultDeck`, ולא ב-`resetDeck`.
+### C3 — טעינה כפולה של deck גדול (~500KB) בבניית preview / SSR
+- **קובץ:** `src/routes/index.tsx:16-22` יחד עם `useEffect` ב־73-79
+- **תרחיש:** בטעינה ראשונה מודול־scope מפעיל `loadDefaultDeck()` מיד. ה־`inFlightLoad` guard ב־`store.ts:169` מונע כפילות. אבל ה־useEffect ב־73 בודק `if (hydrated) return` — כשה־promise עדיין ב־flight `hydrated=false`, אז ה־useEffect כן קורא ל־`loadDefaultDeck()` שוב, כן נופל ל־guard וממתין לאותו promise. **תיקון החלקי עובד** — אבל ב־StrictMode ה־useEffect רץ פעמיים במהירות; שני הקריאות מקבלות את אותו promise ⇒ אין fetch כפול, טוב.  
+  אולם: אם המשתמש לוחץ "רענן נתונים" (`loadDefaultDeck(language, true)`) בזמן שכבר יש in-flight רגיל (`false`), ה־key שונה (`he:1` vs `he:0`) — שני fetches מקבילים ל-500KB רצים ומדרסים אחד את השני; מי שיסיים אחרון קובע.
+- **שורש:** ה־`inFlightLoad` מפתח כולל `forceRefresh` — כפילות רק כשה־force זהה. Race בין load רגיל ל־force מתאפשרת.
+- **תיקון:** להתחשב ב־in-flight *לכל* השפה בלי קשר ל־force: אם יש in-flight עם key שונה, לבטל אותו (עם AbortController) לפני שמתחילים את החדש; לחלופין, לחכות ל־in-flight הקיים ואז להתעלם אם התוצאה שכבר הגיעה מספקת.
 
-### C3. Race condition בטעינת הדק הראשונית
-`src/routes/index.tsx:19-22` יורה `loadDefaultDeck()` ברמת המודול, ובמקביל `useEffect` (שורה 67) יורה שוב אם `!hydrated`. תחת React StrictMode ה-effect רץ פעמיים. `loadDefaultDeck` אינו idempotent:
-* אין דגל "fetch in-flight" 
-* אין AbortController
-* שניים-שלושה `fetch` מקבילים על 500KB, שני `parseText` מקבילים, כל אחד קורא ל-`set({deck})` — הזוכה האחרון קובע, ההתקדמות שהצליחה להיטען מ-localStorage באמצע יכולה להידרס.
+## High
 
-יש גם `results.tsx:31` ו-`quiz.tsx:39` ו-`quiz-mobile.tsx:45` שכולם קוראים ל-`loadDefaultDeck()` — deep-link ל-`/quiz` יכניס טעינה כפולה נוספת.
+### H1 — `endSession` לא שומר תוצאה כשלא נשארו קלפים
+- **קובץ:** `src/lib/flashcards/store.ts:323-330`
+- **תרחיש:** משתמש דירג את הקלף האחרון בסבב ואז לחץ "סיים תרגול" (במקום להיות מנווט אוטומטית ל־`/results`). `rate()` כבר החזיר null במקרה קצה נדיר; `endSession` בונה `result` לפי `session` שקיים — טוב. אבל אם ה־UI קורא ל־`handleEnd` אחרי ש־`rate` כבר עשה `set({ session: newSession })` עם `queue=[]` ו־`nextId=null` והחזיר `result` — לא ניווט: ראה `quiz.tsx:85-88` — אם `rate` החזיר result, מנווט. תקין. **אבל** ב־`quiz.tsx:90-94` `handleEnd` אחרי `session===null` (ראה שורה 75 `return null`) — לא רלוונטי. הבעיה: קריאה ל־`endSession` כשה־session כבר ריק (`session===null`) מחזירה `null`, `quiz.tsx:92-93` מנווט ל־`/` — טוב. סוגיה קטנה: `endSession` לא קורא ל־`flushSaveDeck()`, כך שקלף שדורג בדיוק לפני הסיום עלול לא להיכתב אם המשתמש סוגר טאב תוך 500ms (יש event listener ב־storage אז מכוסה — טוב).
+- **שורש:** לא באג ממשי; **הערה בלבד**. שים לב שאם `saveLastSession` נכשל (localStorage מלא), אין דיווח למשתמש.
+- **תיקון:** לעטוף `saveLastSession` ב־try/catch עם התראה למשתמש שההיסטוריה לא נשמרה.
 
----
+### H2 — פוטנציאל SSR mismatch ב־`<html dir="rtl">`
+- **קובץ:** `src/routes/__root.tsx:107-118`
+- **תרחיש:** משתמש EN טוען את האתר. `RootShell` מרנדר `dir="rtl" lang="he"` ב־SSR. אין `useLangBootstrap` שיעדכן; `i18n.ts:88-93` הפונקציה קיימת אבל אף אחד לא קורא לה (בדיקה: `rg useLangBootstrap` יראה שאין consumer). למשתמש EN — כל הכיוונים מתהפכים לצמיתות.
+- **שורש:** ה־HTML shell hard-coded לעברית; `language` ב־store כן מזוהה, אבל לא מוזרם לאלמנט ה־`<html>`.
+- **תיקון:** לקרוא ל־`useLangBootstrap` שקורא את `useFlash(s => s.language)` ומעדכן `document.documentElement.lang/dir` ב־useEffect, וב־`RootShell` להשאיר עברית כברירת מחדל (SSR) — יסונכרן אחרי הידרציה.
 
-## High (טעינה איטית / התנהגות שגויה נראית למשתמש)
+### H3 — `resetProgress` לא סוגר את הסשן הפעיל
+- **קובץ:** `src/lib/flashcards/store.ts:217-224`
+- **תרחיש:** משתמש באמצע `/quiz` פותח את דף הבית בטאב אחר ולוחץ "איפוס זיכרון". ה־`deck` מתאפס, אבל ה־`session` בטאב הפעיל עדיין מצביע על `currentId` שקיים בקלפים החדשים (אותם ids — אז זה יעבוד), אבל `timesSeen` וכו' של קלף אחר קפצו לאפס בעוד הסטטיסטיקה של הסשן ממשיכה — הדירוג הבא של אותו קלף יתחיל לצבור מ־0 כאילו זה קלף חדש. אמנם `set({ deck: updatedDeck, session: null })` שם — כן, מאפס סשן. אז זה בסדר בטאב הנוכחי, אבל **טאבים אחרים** לא רואים את השינוי (אין `storage` event listener). זה יגרום ל־deck חלקית לא-סינק בין טאבים.
+- **שורש:** אין סנכרון בין טאבים דרך `storage` event.
+- **תיקון:** להוסיף `window.addEventListener("storage", ...)` ב־`storage.ts` שקורא ל־`useFlash.getState().hydrate()` כשה־`DECK_KEY` השתנה.
 
-### H1. `<link rel="preload">` מצביע על קובץ שלא קיים בפועל
-`src/routes/index.tsx:45`
-```
-href: "/decks/study_mate_kurose_merged_he_clean.tsv"
-```
-אבל `store.ts:55` טוען `study_mate_kurose_merged_he_clean_with_exams.tsv`. הדפדפן מוריד 437KB לחינם ומתריע ב-console:
-> `The resource ... was preloaded using link preload but not used within a few seconds.`
+### H4 — פוטנציאל stale-closure ב־useEffect של index.tsx repair
+- **קובץ:** `src/routes/index.tsx:111-118`
+- **תרחיש:** המשתמש עובר שפה, אחר-כך שוב עובר לפני שהראשון הסתיים. `repairedDeckWithoutChapters` הופך `true` פעם אחת בלבד; אם החזרה מ־language switch מייצרת deck חדש בלי chapters (רגרסיה עתידית) — ה־repair לא ירוץ שוב.
+- **שורש:** ה־flag `repairedDeckWithoutChapters` הוא state בקומפוננטה, לא מתאפס ב־language change.
+- **תיקון:** להפוך אותו ל־ref לפי `deck.id` (Map), או לאפס אותו ב־useEffect שתלוי ב־`deck.id`.
 
-הקובץ שבאמת נטען לא מקבל preload → הטעינה איטית כמו לפני האופטימיזציה.
+### H5 — Popover עם `disabled` ב־trigger גורם להצגת "טוען פרקים..." בפעם ראשונה אבל אין fallback אם fetch נכשל
+- **קובץ:** `src/routes/index.tsx:279-291`
+- **תרחיש:** רשת איטית / offline; `loadDefaultDeck()` נזרק. Popover trigger נשאר `disabled`. `loadError` מוצג כן ב־380, אז OK; אבל ה־button "התחל תרגול" נשאר disabled בגלל `!deck` וזה לא ברור למשתמש שהמצב הוא שגיאה ולא טעינה.
+- **שורש:** אין state ברור של "שגיאה" — רק "מטען לצמיתות".
+- **תיקון:** כשיש `loadError`, להחליף את ה־trigger בכפתור "נסה שוב" שקורא ל־`loadDefaultDeck(language, true)`.
 
-### H2. `crossOrigin="anonymous"` שובר את שיתוף ה-preload גם אחרי תיקון הנתיב
-`fetch(url)` ב-`store.ts:164` לא מציין `mode`/`credentials`. הדפדפן דורש **זהות מלאה** בין תכונות ה-preload לתכונות ה-fetch — preload עם crossOrigin לא ישותף עם fetch רגיל. Same-origin לא צריך crossOrigin.
+### H6 — `deriveQuestionInteraction` cache לא נוקה כשמייבאים deck ידני
+- **קובץ:** `src/lib/flashcards/store.ts:211-215` — קורא ל־`clearInteractionCache()`. **תוקן**, לא באג. מוסר.
 
-### H3. Preload לא מותאם לשפה
-תמיד preload את הקובץ העברי, גם למשתמשי EN. משתמש EN מוריד ~437KB מיותרים לפני שהוא רואה משהו.
+### H7 — `quiz.tsx:38-40` — `loadDefaultDeck` ללא בדיקת `deck` קיים יגרום ל־refetch אחרי איפוס
+- **קובץ:** `src/routes/quiz.tsx:38-44`, `quiz-mobile.tsx:44-50`, `results.tsx:30-33`
+- **תרחיש:** משתמש איפס deck ב־`/` (`resetDeck` → `deck=null, session=null`). מיד מנווט ידנית ל־`/quiz` — `hydrated=true` אבל `deck=null`. ה־useEffect לא רץ (`if (!hydrated)`), אז לא נטען שום דבר; `session=null` → redirect ל־`/`. OK. אבל בטעינה טרייה של `/results` כדי לצפות בהיסטוריה — `hydrated=false`, `loadDefaultDeck()` יטען את דיפולט־deck; אם המשתמש שמר בעבר deck מותאם אישית שהיה שמור ב־`localStorage` — הוא יימחק על ידי fetch (בסדר עם המערכת הנוכחית של הפרויקט שהיא deck קבוע, אבל מונע העלאה עתידית של deck מותאם).
+- **שורש:** אין הפרדה בין "deck קבוע" ל־"deck שהמשתמש העלה".
+- **תיקון:** רק אם/כאשר יתווסף upload — לזהות בעלות של ה־deck ולא לדרוס.
 
-### H4. `BASE_URL` prepend חסר ב-preload
-`store.ts` עושה `base + url`, ה-preload לא. פריסה תחת subpath (למשל `deck-bright.lovable.app/app`) → ה-preload נשבר לחלוטין ו-cache mismatch עם ה-fetch.
+## Medium
 
-### H5. `hydrate()` הוגדר, אף אחד לא קורא לו
-`store.ts:141` — הפונקציה שמזהה שפה מהדק השמור לא מופעלת. `language` תמיד נשאר "he" בטעינה הראשונה גם אם השמור הוא EN, ואז ה-`useEffect` יריץ `loadDefaultDeck("he", ...)` שיזהה שהדק ה-EN השמור אינו "current" ויעשה fetch מחדש → refetch מיותר של 447KB בכל refresh של משתמש EN.
+### M1 — `parseText` מקבל TSV גדול sync על main thread
+- **קובץ:** `src/lib/flashcards/parse.ts:54-62` נקרא ב־`store.ts:190`
+- **תרחיש:** deck 560KB עם ~2000 שורות. `Papa.parse` sync על main thread מקפיא UI ~100-300ms במובייל בסיסי.
+- **שורש:** אין Web Worker.
+- **תיקון:** להשתמש ב־`Papa.parse(text, { worker: true, ... })` עם callback, או להעביר את כל השלב `parse+buildCards` ל־Web Worker.
 
-### H6. `saveDeck` עם debounce 500ms → אובדן התקדמות
-`storage.ts:19-25` — כל `rate()` דוחה כתיבה ב-500ms. אם המשתמש מדרג ואז מרענן/סוגר טאב תוך פחות מ-500ms, הדירוג לא נשמר. אין `flush()` על `beforeunload`.
+### M2 — אין timeout ב־fetch של ה־deck
+- **קובץ:** `src/lib/flashcards/store.ts:187`
+- **תרחיש:** רשת נופלת אחרי חיבור TCP — fetch נתקע לנצח, `hydrated=false`, מסך `/quiz` לבן.
+- **שורש:** אין `AbortController` עם `setTimeout`.
+- **תיקון:** `const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 20_000); fetch(url, { signal: ctrl.signal })`.
 
----
+### M3 — `saveDeck` בכל `rate` — 500ms debounce אך כתיבה סינכרונית של deck 560KB
+- **קובץ:** `src/lib/flashcards/storage.ts:19-27`
+- **תרחיש:** `JSON.stringify(deck)` ל־deck של 220+ שאלות × מטה־דאטה = ~600KB. כתיבה ל־localStorage sync חוסמת main thread ~30-80ms כל 500ms של תרגול פעיל.
+- **שורש:** שומרים את כל ה־deck בכל דירוג, כולל שדות שלא השתנו.
+- **תיקון:** לפצל את ההתקדמות (`timesSeen/timesAgain/...`) ל־key נפרד קטן פר־card, לעדכן רק את הרשומות שהשתנו. או להשתמש ב־IndexedDB.
 
-## Medium (רגרסיה אפשרית, מתחבא)
+### M4 — `notFoundComponent` וכל דפי טעינה סטטיים חסרי `<html>` shell עדכני
+- **קובץ:** `src/routes/__root.tsx:16-36`
+- **תרחיש:** משתמש מגיע ל־URL שאינו קיים. Component מרנדר טקסט עברית, ה־`<html lang="he" dir="rtl">` תקין. אין בעיה חמורה, רק שאין metadata דינמי (title לא משתנה).
+- **תיקון:** להוסיף `notFoundComponent` head מיוחד; היום זה נופל על ה־root head שזה בסדר לעניין SEO.
 
-### M1. שכבת "auto-repair" אילמת
-`index.tsx:106-113` — אם `availableChapters.length === 0` (למשל TSV פגום), הקוד יורה `loadDefaultDeck(..., true)` פעם אחת, ואז שקט מוחלט. המשתמש רואה "טוען פרקים…" לנצח, בלי הודעת שגיאה, בלי retry. `repairedDeckWithoutChapters` מונע לולאה אבל גם מונע התאוששות אם ה-refetch השני נכשל בעצמו.
+### M5 — `useLangBootstrap` הוגדר אבל לא נצרך — קוד מת
+- **קובץ:** `src/lib/i18n.ts:88-94`
+- **שורש:** יבוא ללא consumer.
+- **תיקון:** לקרוא לו ב־`RootComponent` בכדי שתסונכרן שפה dynamically (ראה H2), או למחוק.
 
-### M2. `fetch` בלי timeout, בלי retry, בלי `AbortController`
-`store.ts:164` — רשת איטית/כשל → הבטחת ההבטחה תלויה עד ש-TCP נכנע. שום מסך שגיאה. Component unmount → set() עדיין מופעל (harmless בגלל zustand גלובלי, אבל rethrow אחרי unmount → unhandled rejection).
+### M6 — סינכרון ה־`deck.id` effect וה־Popover trigger disabled יוצר race על ההתחלה
+- **קובץ:** `src/routes/index.tsx:84-93`
+- **תרחיש:** בין `deck` להיות זמין ל־`selectedChapters` להתעדכן יש רינדור אחד שבו `selectedChapters=[]`. אם המשתמש מהיר במיוחד ולוחץ מיד "התחל תרגול" ⇒ `alert("בחר לפחות פרק אחד")`. פחות מסוכן היום כי הכפתור disabled עד `deck` קיים, אבל disabled רק על `!deck`, לא על `selectedChapters.length===0`.
+- **תיקון:** לחשב את הפרקים ה־default ב־initializer של `useState` (בשימוש בגישה של `useFlash.getState().deck` בפעם הראשונה) במקום ב־useEffect, וב־`disabled` להוסיף `|| selectedChapters.length === 0`.
 
-### M3. `useEffect` deps באחזקת state שגויות ב-quiz.tsx / quiz-mobile.tsx
-`quiz.tsx:38-40` ו-`quiz-mobile.tsx:44-46`:
-```ts
-useEffect(() => { if (!hydrated) loadDefaultDeck().catch(console.error); }, [hydrated, loadDefaultDeck]);
-```
-`loadDefaultDeck` בזוסטנד יציב (reference cache), אבל ה-effect נכנס גם ב-StrictMode → race נוסף בכניסה ישירה ל-URL של `/quiz`. אין `if (session)` guard שיוצא מוקדם.
+### M7 — סטרסלים RTL/LTR ב־`Header` וב־`__root` — לא נבדק אינטראקציה מלאה
+- **קובץ:** `src/routes/__root.tsx:109` (`dir="rtl"` hard-coded)
+- **תרחיש:** אם יומרה שפת ממשק תבחר en, ה־`DirectionProvider dir="rtl"` שורה 126 עדיין קבוע — Radix components יתרנדרו RTL תמיד.
+- **תיקון:** להזרים את `dir` מ־`useFlash(s => s.language)`.
 
-### M4. Deep link ל-`/quiz` בלי session — flash של null
-`quiz.tsx:75` (`if (!session || !card) return null;`) → אחרי הידרציה הראשונית `session` תמיד null → מסך לבן לפחות פריים אחד לפני `navigate({to:"/"})`. הפתרון הנכון: `beforeLoad` ברמת ה-route שעושה `redirect`.
+## Low
 
-### M5. `/deck` route משתמש ב-`useEffect` לניווט
-`src/routes/deck.tsx` — עדיף `beforeLoad: () => { throw redirect({to:'/'}) }` שנמנע מרנדור בכלל. כרגע יש mount+effect+navigate, גורם ל-flash של דף ריק אם מגיעים מ-deep link.
+### L1 — `catch (error) { set({ hydrated: true }); throw error; }` שומר `hydrated=true` בזמן ש־deck עדיין null
+- **קובץ:** `src/lib/flashcards/store.ts:200-202`
+- **הערה:** מותאם — הכרחי כדי לחשוף שגיאה למשתמש. הצריכה ב־`index.tsx:73-79` תופסת יפה; ב־`quiz.tsx` לא — ראה C2.
 
-### M6. `useEffect(() => setSelectedChapters(...))` בשורה 76 לא מגיב לשינוי שפה
-אחרי `loadDefaultDeck("en"/"he", true)` הדק מתחלף אבל `selectedChapters` נשאר עם המספרים מהדק הקודם. אם הפרקים בדק החדש שונים — הבחירה שגויה בשקט. הבדיקה `if (prev.length > 0) return prev;` מונעת reset.
+### L2 — `interactionCache` הוא מפה גלובלית לא־מוגבלת
+- **קובץ:** `src/lib/flashcards/practiceMode.ts:181`
+- **הערה:** נקייה בשינוי deck/שפה (`clearInteractionCache`), אבל לא ב־HMR של Vite. לא בעייתי בפרודקשן.
 
-### M7. `clearDeck()` מוחק מפתח `defaultDeckLoaded.v2` שלא בשימוש
-`storage.ts:29` — dead code, לא באג פעיל אבל מבלבל.
+### L3 — `NotFoundComponent` — לינק `<Link to="/">` פנימי לתפריט → OK. Error boundary משתמש ב־`<a href="/">` שמאלץ full reload
+- **קובץ:** `src/routes/__root.tsx:59-64`
+- **הערה:** מכוון אחרי error; כן, אבל אולי יעדיף `router.navigate({ to: "/" })` אחרי `reset()`.
 
-### M8. `renderErrorPage` נקרא במקום אחד בלבד ב-SSR wrapper
-`server.ts:22` — Fine, אבל `error-page.ts` לא מוצג ברשימת הקבצים המצוטטת; אם הוא באמת קיים ומכיל imports של קוד אפליקציה — מפר את החוקים של `tanstack-ssr-error-handling`. יש לוודא שהוא dependency-free.
+### L4 — Preload של TSV מוצהר רק ב־`head` של `/` — משתמש שנוחת ישירות על `/quiz` לא מקבל preload
+- **קובץ:** `src/routes/index.tsx:48-52`
+- **תיקון:** להעביר את ה־preload ל־`__root.tsx` כי ה־deck נטען בכל דף בפועל.
 
----
+### L5 — קבצי `.tsv.bak` ב־`public/decks/` נשלחים ל־bundle
+- **קובץ:** `public/decks/*.bak`
+- **תיקון:** להוסיף ל־`.gitignore` / למחוק — אין מי שקורא אותם ב־build.
 
-## Low (ניקיון / SEO / קוסמטי)
+### L6 — כפתור "רענן נתונים" קורא `loadDefaultDeck(language, true)` בלי feedback ויזואלי
+- **קובץ:** `src/routes/index.tsx:225-232`
+- **תיקון:** להוסיף state `refreshing` והנפשה על האייקון בזמן ה־fetch.
 
-* **L1.** `__root.tsx:94` — og:image מצביע ל-URL תצוגה מקדימה של Lovable (`id-preview-...`). דומיין תצוגה־מקדימה אינו יציב, יש להחליף לתמונה יציבה או להסיר.
-* **L2.** `__root.tsx:91-93` — כפילות של `description` / `og:description` / `twitter:description` (עברית ואז אנגלית). האנגלית תגבר → ה-SEO בעברית שנכתב למעלה נמחק בפועל.
-* **L3.** `i18n.ts` — יש רק מילון עברית, אבל UI מציג כפתור החלפת שפה (בעבר) והחנות עדיין תומכת ב-`language: "en"`. תוצאות/כותרות באנגלית לא מתורגמות.
-* **L4.** `Header.tsx:19` — הטקסט "220 שאלות" הוסר, אבל כשאין deck מוצג "תרגול Kurose" (hardcoded HE) — לא בעיה, ראוי לציון.
-* **L5.** `store.ts:47-50` `insertAt` מייצר מערך חדש בכל דירוג — O(n) פר rate. לא באג, אבל 220 כרטיסים * מספר סבבים = OK.
+### L7 — `MobileMatchingInput` — useEffect עם dependency על ה־object `interaction` (לא `interaction.prompts.join()`) גורם לאיפוס מיותר
+- **קובץ:** `src/routes/quiz-mobile.tsx:374-377`
+- **תיקון:** לתלות ב־ID של הקלף במקום ב־object.
 
----
+## סיכום
 
-## מה **אין** באג (בדקתי)
+**5 קריטיים** — C1 (לולאה/מסך תקוע ללא פרקים), C2 (מסך שחור ב־`/quiz` כשה־fetch תקוע/נכשל), C3 (race של רענון כפול).
 
-* SSR שלד `__root.tsx` תקין, `<Outlet/>` קיים, `HeadContent`+`Scripts` מסודרים.
-* `useLangBootstrap` בתוך `useEffect` — לא מפעיל side effect בזמן רנדר.
-* אין imports למודולים לא קיימים.
-* `parseText` מטפל ב-BOM ומזהה header כמצופה.
-* `queue` insertion ב-`rate` תקין לוגית.
+**כל חמישה מסכי הטעינה** (בבית, ב־`/quiz`, ב־`/quiz-mobile`, ב־`/results`) חסרים fallback UI אמיתי (spinner / skeleton / error card) — כל אחד עלול להראות `null` (מסך לבן) בזמן טעינה או שגיאה.
 
----
+**המלצות פעולה מיידיות (לפי סדר):**
+1. C2 — להוסיף fallback UI לכל route וטיפול שגיאה גלוי; להוסיף AbortController+timeout ב־`loadDefaultDeck`.
+2. C1 — לתקן את מסלול "אין פרקים" עם שגיאה במקום disabled נצחי.
+3. H2/M7 — לחבר את שפת ה־store ל־`<html>` וה־`DirectionProvider`, אחרת EN לא באמת עובד.
+4. M1/M3 — לשפר את הביצוע של parse+persist (Worker, כתיבה חלקית).
+5. שאר ה־Medium/Low — בגל שני.
 
-## סדר עדיפויות מומלץ לתיקון (אם תאשר)
-
-1. **C1** — החלפת `require` בקריאה ישירה (5 שניות; מונע קריסה).
-2. **C2** — ניקוי `interactionCache` ב-`loadDefaultDeck` (מונע תשובות שגויות אחרי החלפת שפה).
-3. **C3 + M3** — הוספת guard "in-flight promise" ב-`loadDefaultDeck` (מבטל race + חצי מהטעינות הכפולות).
-4. **H1 + H4** — יישור נתיב ה-preload לקובץ שבאמת נטען, כולל BASE_URL, בלי crossOrigin.
-5. **H5** — קריאה ל-`hydrate()` פעם אחת ברמת ה-store לפני `loadDefaultDeck`, לזיהוי שפה.
-6. **H6** — flush של `saveDeck` על `visibilitychange`/`pagehide`.
-7. **M1** — הצגת שגיאה + כפתור ניסיון-חוזר אם ה-repair נכשל.
-8. **M4 + M5** — העברת redirects ל-`beforeLoad`.
-9. **L1 / L2** — ניקוי metadata.
-
-אשר איזה חלקים לתקן ואטפל בהם. אם רוצה שאתקן את הכל בבת אחת — כתוב "תקן הכל לפי הסדר".
+ללא שינויי קוד. מוכן לקבל אישור לפני יישום — או להתמקד קודם בקריטיים בלבד?
