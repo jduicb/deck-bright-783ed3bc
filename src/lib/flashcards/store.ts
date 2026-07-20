@@ -27,6 +27,7 @@ type FlashState = {
   language: "en" | "he";
   hydrate: () => void;
   loadDefaultDeck: (lang?: "en" | "he", forceRefresh?: boolean) => Promise<void>;
+
   setDeck: (cards: Omit<Card, "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake">[], name: string) => void;
   resetDeck: () => void;
   resetProgress: () => void;
