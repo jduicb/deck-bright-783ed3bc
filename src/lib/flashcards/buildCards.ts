@@ -94,10 +94,10 @@ export function buildCardsFromParsed(
       }
 
       const cMatch =
+        chapterSource.match(/^c(\d+)_q\d+/i) ||
+        chapterSource.match(/practice_ch(\d+)_/i) ||
         chapterSource.match(/c(\d+)s\d+/i) ||
-        chapterSource.match(/[?&]c=(\d+)/i) ||
-        chapterSource.match(/chapter-(\d+)/i) ||
-        chapterSource.match(/chapter_(\d+)/i);
+        chapterSource.match(/chapter[_\s-]?(\d+)/i);
       if (cMatch) chapter = parseInt(cMatch[1], 10);
 
       const sMatch = chapterSource.match(/c\d+s(\d+)/i) || chapterSource.match(/[?&]s=(\d+)/i);
