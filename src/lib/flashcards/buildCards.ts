@@ -122,8 +122,7 @@ export function buildCardsFromParsed(
       }
       if (c.cardId) {
         if (seenIds.has(c.cardId)) {
-          console.error(`Validation Error: Duplicate CardID found: ${c.cardId}. Skipping duplicate.`);
-          return false;
+          throw new Error(`Duplicate CardID found: ${c.cardId}`);
         }
         seenIds.add(c.cardId);
       }

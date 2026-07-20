@@ -76,7 +76,8 @@ function writePendingDeck() {
     // Also save global progress
     const currentProgress = loadProgress();
     const newProgress = extractProgress(pendingDeck);
-    const mergedProgress = { ...currentProgress, ...newProgress };
+    const mergedProgress: Record<string, CardProgress> = { ...currentProgress, ...newProgress };
+    for (const c of pendingDeck.cards) if (!newProgress[c.id]) delete mergedProgress[c.id];
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(mergedProgress));
   } catch (err) {
     console.error("saveDeck failed", err);

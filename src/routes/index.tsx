@@ -131,7 +131,7 @@ function PracticeHomePage() {
     const sorted = Array.from(chapters).sort((a, b) => {
       const aIsChap = a.startsWith("פרק");
       const bIsChap = b.startsWith("פרק");
-      if (aIsChap && bIsChap) return a.localeCompare(b);
+      if (aIsChap && bIsChap) return parseInt(a.replace(/[^\d]/g, ""), 10) - parseInt(b.replace(/[^\d]/g, ""), 10);
       if (aIsChap) return -1;
       if (bIsChap) return 1;
       return a.localeCompare(b);
@@ -156,7 +156,7 @@ function PracticeHomePage() {
     return Array.from(chapters).sort((a, b) => {
       const aIsChap = a.startsWith("פרק");
       const bIsChap = b.startsWith("פרק");
-      if (aIsChap && bIsChap) return a.localeCompare(b);
+      if (aIsChap && bIsChap) return parseInt(a.replace(/[^\d]/g, ""), 10) - parseInt(b.replace(/[^\d]/g, ""), 10);
       if (aIsChap) return -1;
       if (bIsChap) return 1;
       return a.localeCompare(b);
@@ -167,8 +167,6 @@ function PracticeHomePage() {
 
   const availableSections = useMemo(() => {
     if (!deck || selectedChapters.length !== 1 || !selectedChapters[0].startsWith("פרק")) return [];
-    const onlyStr = selectedChapters[0].replace("פרק ", "");
-    const only = Number(onlyStr);
     const sections = new Set<number>();
     for (const card of deck.cards) {
       const section = getCardSection(card);
