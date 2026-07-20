@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useFlash } from "@/lib/flashcards/store";
 
 type Dict = Record<string, string | ((...args: string[]) => string)>;
 
@@ -86,12 +87,16 @@ const he = {
 } satisfies Dict;
 
 export function useLangBootstrap() {
+  const language = useFlash((s) => s.language);
   useEffect(() => {
     if (typeof document === "undefined") return;
-    document.documentElement.lang = "he";
-    document.documentElement.dir = "rtl";
-  }, []);
+    const dir = language === "he" ? "rtl" : "ltr";
+    const root = document.documentElement;
+    if (root.lang !== language) root.lang = language;
+    if (root.dir !== dir) root.dir = dir;
+  }, [language]);
 }
+
 
 export function useT() {
   function t(key: keyof typeof he, ...args: string[]): string {
