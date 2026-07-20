@@ -25,6 +25,7 @@ type FlashState = {
   session: SessionState | null;
   hydrated: boolean;
   language: "en" | "he";
+  loadError: string | null;
   hydrate: () => void;
   loadDefaultDeck: (lang?: "en" | "he", forceRefresh?: boolean) => Promise<void>;
 
@@ -36,6 +37,7 @@ type FlashState = {
   skip: () => void;
   endSession: () => SessionResult | null;
 };
+
 
 function shuffleArr<T>(arr: T[]): T[] {
   const a = [...arr];
