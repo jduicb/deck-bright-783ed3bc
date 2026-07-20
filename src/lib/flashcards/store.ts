@@ -77,7 +77,7 @@ const DEFAULT_DECK_URL_EN = "/decks/study_mate_kurose_merged.tsv";
 const DEFAULT_DECK_URL_HE = "/decks/study_mate_kurose_merged_he_clean_with_exams.tsv";
 const LEGACY_DEFAULT_DECK_NAME = "Kurose Full Generated Deck";
 
-const DEFAULT_DECK_VERSION = "kurose-merged-v7-dijkstra-fixes";
+const DEFAULT_DECK_VERSION = "kurose-merged-v8-missing-added";
 
 const DEFAULT_MAPPING: Partial<ColumnMapping> = {
   cardId: "CardID",
