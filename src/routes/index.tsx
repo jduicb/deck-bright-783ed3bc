@@ -61,8 +61,9 @@ function PracticeHomePage() {
   const loadDefaultDeck = useFlash((s) => s.loadDefaultDeck);
   const startSession = useFlash((s) => s.startSession);
   const language = useFlash((s) => s.language);
+  const storeLoadError = useFlash((s) => s.loadError);
   const [mode, setMode] = useState<StudyMode>("mcq_or_typed");
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   const [mobileMode, setMobileMode] = useState<boolean>(false);
   const [repairedDeckWithoutChapters, setRepairedDeckWithoutChapters] = useState<boolean>(false);
@@ -70,17 +71,18 @@ function PracticeHomePage() {
   const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
 
+  const loadError = storeLoadError ?? localError;
+
   useEffect(() => {
     if (hydrated) return;
     loadDefaultDeck().catch((error) => {
       console.error(error);
-      setLoadError("לא הצלחתי לטעון את דק Kurose.");
+      setLocalError("לא הצלחתי לטעון את דק Kurose.");
     });
   }, [hydrated, loadDefaultDeck]);
 
-  // Reset chapter selection when the deck identity changes (e.g. after
-  // language switch), so stale chapter numbers from the previous deck
-  // don't silently filter out everything (M6).
+  // On a fresh deck, seed all chapters. Preserve user selection when the
+  // same deck reloads (same id).
   useEffect(() => {
     if (!deck) return;
     const chapters = new Set<number>();
@@ -90,6 +92,7 @@ function PracticeHomePage() {
     }
     setSelectedChapters(Array.from(chapters).sort((a, b) => a - b));
     setSelectedSection(null);
+    setRepairedDeckWithoutChapters(false);
   }, [deck?.id]);
 
 
@@ -109,13 +112,20 @@ function PracticeHomePage() {
   }, [deck]);
 
   useEffect(() => {
-    if (!deck || availableChapters.length > 0 || repairedDeckWithoutChapters) return;
+    if (!deck || availableChapters.length > 0) return;
+    if (repairedDeckWithoutChapters) {
+      // Already tried a fresh fetch; still no chapters. Surface the error
+      // instead of leaving the trigger disabled forever.
+      setLocalError("לא זוהו פרקים בחפיסה. נסה 'רענן נתונים'.");
+      return;
+    }
     setRepairedDeckWithoutChapters(true);
     loadDefaultDeck(language, true).catch((error) => {
       console.error(error);
-      setLoadError("לא הצלחתי לטעון מחדש את פרקי Kurose.");
+      setLocalError("לא הצלחתי לטעון מחדש את פרקי Kurose.");
     });
   }, [availableChapters.length, deck, language, loadDefaultDeck, repairedDeckWithoutChapters]);
+
 
   const availableSections = useMemo(() => {
     if (!deck || selectedChapters.length !== 1) return [];
