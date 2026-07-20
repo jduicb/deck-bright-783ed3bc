@@ -14,12 +14,13 @@ import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { Card as FlashCard, StudyMode } from "@/lib/flashcards/types";
 
 // Kick off deck fetch as soon as this module loads — long before the
-// component mounts and its useEffect would fire. This removes the
-// "empty chapters" wait on first visit.
+// component mounts and its useEffect would fire. Uses the in-flight guard
+// in store.ts so StrictMode / route effects don't trigger parallel fetches.
 if (typeof window !== "undefined") {
   const s = useFlash.getState();
   if (!s.deck) s.loadDefaultDeck().catch(() => {});
 }
+
 
 function getCardChapter(card: FlashCard): number | undefined {
   if (card.chapter) return card.chapter;
