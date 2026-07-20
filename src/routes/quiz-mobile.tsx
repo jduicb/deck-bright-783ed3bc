@@ -72,7 +72,7 @@ function MobileQuizPage() {
   const interaction = useMemo(() => {
     if (!session || !card) return { kind: "typed" as const };
     if (session.mode === "typed") return { kind: "typed" as const };
-    
+
     const derived = deriveQuestionInteraction(card);
     if (session.mode === "mcq_only" && derived.kind !== "mcq") {
       return { kind: "typed" as const };
@@ -85,7 +85,12 @@ function MobileQuizPage() {
       <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-lg flex-col items-center justify-center px-4 text-center">
         <h2 className="text-lg font-semibold">הטעינה נכשלה</h2>
         <p className="mt-2 text-sm text-muted-foreground">{loadError}</p>
-        <Button className="mt-5" onClick={() => loadDefaultDeck(undefined, true).catch(console.error)}>נסה שוב</Button>
+        <Button
+          className="mt-5"
+          onClick={() => loadDefaultDeck(undefined, true).catch(console.error)}
+        >
+          נסה שוב
+        </Button>
       </main>
     );
   }
@@ -102,11 +107,12 @@ function MobileQuizPage() {
       <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-lg flex-col items-center justify-center px-4 text-center">
         <h2 className="text-lg font-semibold">אין תרגול פעיל</h2>
         <p className="mt-2 text-sm text-muted-foreground">חוזרים לעמוד הבית להתחלת סשן.</p>
-        <Button className="mt-5" onClick={() => navigate({ to: "/" })}>חזרה לעמוד הבית</Button>
+        <Button className="mt-5" onClick={() => navigate({ to: "/" })}>
+          חזרה לעמוד הבית
+        </Button>
       </main>
     );
   }
-
 
   const position = session.studiedIds.size + 1;
   const progress = totalUnique > 0 ? (session.studiedIds.size / totalUnique) * 100 : 0;

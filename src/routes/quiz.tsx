@@ -1,7 +1,20 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ImageIcon, Maximize2, Minimize2, SkipForward, XCircle, GripVertical, GripHorizontal } from "lucide-react";
-import { Group as ResizableGroup, Panel as ResizablePanel, Separator as ResizableSeparator } from "react-resizable-panels";
+import {
+  CheckCircle2,
+  ImageIcon,
+  Maximize2,
+  Minimize2,
+  SkipForward,
+  XCircle,
+  GripVertical,
+  GripHorizontal,
+} from "lucide-react";
+import {
+  Group as ResizableGroup,
+  Panel as ResizablePanel,
+  Separator as ResizableSeparator,
+} from "react-resizable-panels";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,7 +83,7 @@ function QuizPage() {
   const interaction = useMemo(() => {
     if (!session || !card) return { kind: "typed" as const };
     if (session.mode === "typed") return { kind: "typed" as const };
-    
+
     const derived = deriveQuestionInteraction(card);
     if (session.mode === "mcq_only" && derived.kind !== "mcq") {
       return { kind: "typed" as const };
@@ -78,14 +91,30 @@ function QuizPage() {
     return derived;
   }, [session, card]);
 
-  if (loadError) return <QuizStatus title="הטעינה נכשלה" message={loadError} action={{ label: "נסה שוב", onClick: () => loadDefaultDeck(undefined, true).catch(console.error) }} />;
+  if (loadError)
+    return (
+      <QuizStatus
+        title="הטעינה נכשלה"
+        message={loadError}
+        action={{
+          label: "נסה שוב",
+          onClick: () => loadDefaultDeck(undefined, true).catch(console.error),
+        }}
+      />
+    );
   if (!hydrated) return <QuizStatus title="טוען שאלות…" message="רגע, מכינים את החפיסה." />;
-  if (!session || !card) return <QuizStatus title="אין תרגול פעיל" message="חוזרים לעמוד הבית להתחלת סשן." action={{ label: "חזרה לעמוד הבית", onClick: () => navigate({ to: "/" }) }} />;
-
+  if (!session || !card)
+    return (
+      <QuizStatus
+        title="אין תרגול פעיל"
+        message="חוזרים לעמוד הבית להתחלת סשן."
+        action={{ label: "חזרה לעמוד הבית", onClick: () => navigate({ to: "/" }) }}
+      />
+    );
 
   const position = session.studiedIds.size + 1;
   const progress = totalUnique > 0 ? (session.studiedIds.size / totalUnique) * 100 : 0;
-  
+
   const isMultiSelect =
     interaction.kind === "mcq" && interaction.options.filter((o) => o.correct).length > 1;
 
@@ -122,112 +151,122 @@ function QuizPage() {
 
         <section className="min-h-0 flex-1 overflow-hidden">
           <div className="hidden h-full min-h-0 lg:block">
-            <ResizableGroup
-              orientation="horizontal"
-              className="h-full w-full"
-            >
-            {fullscreen !== "media" && (
-              <ResizablePanel id="question-desktop" defaultSize={fullscreen === "question" ? 100 : 65} minSize={25}>
-                <QuestionPanel
-                  card={card}
-                  interaction={interaction}
-                  selectedOptionIds={selectedOptionIds}
-                  isMultiSelect={isMultiSelect}
-                  onSelectOption={(id) => {
-                    if (isMultiSelect) {
-                      setSelectedOptionIds((prev) =>
-                        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-                      );
-                    } else {
-                      setSelectedOptionIds([id]);
-                      setRevealed(true);
+            <ResizableGroup orientation="horizontal" className="h-full w-full">
+              {fullscreen !== "media" && (
+                <ResizablePanel
+                  id="question-desktop"
+                  defaultSize={fullscreen === "question" ? 100 : 65}
+                  minSize={25}
+                >
+                  <QuestionPanel
+                    card={card}
+                    interaction={interaction}
+                    selectedOptionIds={selectedOptionIds}
+                    isMultiSelect={isMultiSelect}
+                    onSelectOption={(id) => {
+                      if (isMultiSelect) {
+                        setSelectedOptionIds((prev) =>
+                          prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                        );
+                      } else {
+                        setSelectedOptionIds([id]);
+                        setRevealed(true);
+                      }
+                    }}
+                    revealed={revealed}
+                    written={written}
+                    setWritten={setWritten}
+                    selectedMatchIndex={selectedMatchIndex}
+                    setSelectedMatchIndex={setSelectedMatchIndex}
+                    matchedAnswers={matchedAnswers}
+                    setMatchedAnswers={setMatchedAnswers}
+                    isFullscreen={fullscreen === "question"}
+                    onToggleFullscreen={() =>
+                      setFullscreen((f) => (f === "question" ? null : "question"))
                     }
-                  }}
-                  revealed={revealed}
-                  written={written}
-                  setWritten={setWritten}
-                  selectedMatchIndex={selectedMatchIndex}
-                  setSelectedMatchIndex={setSelectedMatchIndex}
-                  matchedAnswers={matchedAnswers}
-                  setMatchedAnswers={setMatchedAnswers}
-                  isFullscreen={fullscreen === "question"}
-                  onToggleFullscreen={() =>
-                    setFullscreen((f) => (f === "question" ? null : "question"))
-                  }
-                />
-              </ResizablePanel>
-            )}
-            {fullscreen === null && (
-              <ResizableSeparator className="group relative mx-2 flex w-3 items-center justify-center rounded-full bg-border/40 hover:bg-primary/50 transition-colors cursor-col-resize">
-                <GripVertical className="h-5 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-              </ResizableSeparator>
-            )}
-            {fullscreen !== "question" && (
-              <ResizablePanel id="media-desktop" defaultSize={fullscreen === "media" ? 100 : 35} minSize={20}>
-                <MediaPanel
-                  card={card}
-                  isFullscreen={fullscreen === "media"}
-                  onToggleFullscreen={() =>
-                    setFullscreen((f) => (f === "media" ? null : "media"))
-                  }
-                />
-              </ResizablePanel>
-            )}
+                  />
+                </ResizablePanel>
+              )}
+              {fullscreen === null && (
+                <ResizableSeparator className="group relative mx-2 flex w-3 items-center justify-center rounded-full bg-border/40 hover:bg-primary/50 transition-colors cursor-col-resize">
+                  <GripVertical className="h-5 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                </ResizableSeparator>
+              )}
+              {fullscreen !== "question" && (
+                <ResizablePanel
+                  id="media-desktop"
+                  defaultSize={fullscreen === "media" ? 100 : 35}
+                  minSize={20}
+                >
+                  <MediaPanel
+                    card={card}
+                    isFullscreen={fullscreen === "media"}
+                    onToggleFullscreen={() =>
+                      setFullscreen((f) => (f === "media" ? null : "media"))
+                    }
+                  />
+                </ResizablePanel>
+              )}
             </ResizableGroup>
           </div>
 
           <div className="block h-full min-h-0 lg:hidden">
-            <ResizableGroup
-              orientation="vertical"
-              className="flex h-full w-full flex-col"
-            >
-            {fullscreen !== "media" && (
-              <ResizablePanel id="question-mobile" defaultSize={fullscreen === "question" ? 100 : 65} minSize={25}>
-                <QuestionPanel
-                  card={card}
-                  interaction={interaction}
-                  selectedOptionIds={selectedOptionIds}
-                  isMultiSelect={isMultiSelect}
-                  onSelectOption={(id) => {
-                    if (isMultiSelect) {
-                      setSelectedOptionIds((prev) =>
-                        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-                      );
-                    } else {
-                      setSelectedOptionIds([id]);
-                      setRevealed(true);
+            <ResizableGroup orientation="vertical" className="flex h-full w-full flex-col">
+              {fullscreen !== "media" && (
+                <ResizablePanel
+                  id="question-mobile"
+                  defaultSize={fullscreen === "question" ? 100 : 65}
+                  minSize={25}
+                >
+                  <QuestionPanel
+                    card={card}
+                    interaction={interaction}
+                    selectedOptionIds={selectedOptionIds}
+                    isMultiSelect={isMultiSelect}
+                    onSelectOption={(id) => {
+                      if (isMultiSelect) {
+                        setSelectedOptionIds((prev) =>
+                          prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                        );
+                      } else {
+                        setSelectedOptionIds([id]);
+                        setRevealed(true);
+                      }
+                    }}
+                    revealed={revealed}
+                    written={written}
+                    setWritten={setWritten}
+                    selectedMatchIndex={selectedMatchIndex}
+                    setSelectedMatchIndex={setSelectedMatchIndex}
+                    matchedAnswers={matchedAnswers}
+                    setMatchedAnswers={setMatchedAnswers}
+                    isFullscreen={fullscreen === "question"}
+                    onToggleFullscreen={() =>
+                      setFullscreen((f) => (f === "question" ? null : "question"))
                     }
-                  }}
-                  revealed={revealed}
-                  written={written}
-                  setWritten={setWritten}
-                  selectedMatchIndex={selectedMatchIndex}
-                  setSelectedMatchIndex={setSelectedMatchIndex}
-                  matchedAnswers={matchedAnswers}
-                  setMatchedAnswers={setMatchedAnswers}
-                  isFullscreen={fullscreen === "question"}
-                  onToggleFullscreen={() =>
-                    setFullscreen((f) => (f === "question" ? null : "question"))
-                  }
-                />
-              </ResizablePanel>
-            )}
-            {fullscreen === null && (
-              <ResizableSeparator className="group relative my-2 flex h-3 w-full items-center justify-center rounded-full bg-border/40 hover:bg-primary/50 transition-colors cursor-row-resize">
-                <GripHorizontal className="h-4 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
-              </ResizableSeparator>
-            )}
-            {fullscreen !== "question" && (
-              <ResizablePanel id="media-mobile" defaultSize={fullscreen === "media" ? 100 : 35} minSize={20}>
-                <MediaPanel
-                  card={card}
-                  isFullscreen={fullscreen === "media"}
-                  onToggleFullscreen={() =>
-                    setFullscreen((f) => (f === "media" ? null : "media"))
-                  }
-                />
-              </ResizablePanel>
-            )}
+                  />
+                </ResizablePanel>
+              )}
+              {fullscreen === null && (
+                <ResizableSeparator className="group relative my-2 flex h-3 w-full items-center justify-center rounded-full bg-border/40 hover:bg-primary/50 transition-colors cursor-row-resize">
+                  <GripHorizontal className="h-4 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                </ResizableSeparator>
+              )}
+              {fullscreen !== "question" && (
+                <ResizablePanel
+                  id="media-mobile"
+                  defaultSize={fullscreen === "media" ? 100 : 35}
+                  minSize={20}
+                >
+                  <MediaPanel
+                    card={card}
+                    isFullscreen={fullscreen === "media"}
+                    onToggleFullscreen={() =>
+                      setFullscreen((f) => (f === "media" ? null : "media"))
+                    }
+                  />
+                </ResizablePanel>
+              )}
             </ResizableGroup>
           </div>
         </section>
@@ -236,8 +275,8 @@ function QuizPage() {
           {!answered ? (
             <div className="flex items-center gap-2">
               {interaction.kind !== "mcq" || isMultiSelect ? (
-                <Button 
-                  className="h-12 flex-1 text-base" 
+                <Button
+                  className="h-12 flex-1 text-base"
                   onClick={() => setRevealed(true)}
                   disabled={isMultiSelect && selectedOptionIds.length === 0}
                 >
@@ -252,7 +291,6 @@ function QuizPage() {
                 <SkipForward className="h-4 w-4 -scale-x-100" />
                 דלג
               </Button>
-
             </div>
           ) : (
             <div className="space-y-2" dir="rtl">
@@ -263,10 +301,30 @@ function QuizPage() {
                 </div>
               </div>
               <div className="grid grid-cols-4 gap-2">
-                <RateBtn label="לא ידעתי" hint="יחזור עוד רגע" color="rate-again" onClick={() => handleRate("again")} />
-                <RateBtn label="ידעתי בקושי" hint="צריך חזרה" color="rate-hard" onClick={() => handleRate("hard")} />
-                <RateBtn label="ידעתי טוב" hint="ממשיכים הלאה" color="rate-good" onClick={() => handleRate("good")} />
-                <RateBtn label="ידעתי בקלות" hint="סיים להיום" color="rate-easy" onClick={() => handleRate("easy")} />
+                <RateBtn
+                  label="לא ידעתי"
+                  hint="יחזור עוד רגע"
+                  color="rate-again"
+                  onClick={() => handleRate("again")}
+                />
+                <RateBtn
+                  label="ידעתי בקושי"
+                  hint="צריך חזרה"
+                  color="rate-hard"
+                  onClick={() => handleRate("hard")}
+                />
+                <RateBtn
+                  label="ידעתי טוב"
+                  hint="ממשיכים הלאה"
+                  color="rate-good"
+                  onClick={() => handleRate("good")}
+                />
+                <RateBtn
+                  label="ידעתי בקלות"
+                  hint="סיים להיום"
+                  color="rate-easy"
+                  onClick={() => handleRate("easy")}
+                />
               </div>
             </div>
           )}
@@ -307,9 +365,10 @@ function QuestionPanel({
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
 }) {
-  const isCorrect = 
+  const isCorrect =
     interaction.kind === "mcq" &&
-    interaction.options.filter((o) => o.correct && !selectedOptionIds.includes(o.id)).length === 0 &&
+    interaction.options.filter((o) => o.correct && !selectedOptionIds.includes(o.id)).length ===
+      0 &&
     selectedOptionIds.every((id) => interaction.options.find((o) => o.id === id)?.correct);
 
   return (
@@ -336,7 +395,11 @@ function QuestionPanel({
                 aria-label={isFullscreen ? "צמצם" : "הרחב"}
                 className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                {isFullscreen ? (
+                  <Minimize2 className="h-4 w-4" />
+                ) : (
+                  <Maximize2 className="h-4 w-4" />
+                )}
               </button>
             )}
           </div>
@@ -346,8 +409,8 @@ function QuestionPanel({
           <BidiText
             text={card.front}
             className={`bidi-text ${
-              card.front.length > 150 
-                ? "text-base font-normal leading-7 md:text-lg md:leading-8" 
+              card.front.length > 150
+                ? "text-base font-normal leading-7 md:text-lg md:leading-8"
                 : "text-lg font-medium leading-8 md:text-xl md:leading-9"
             }`}
           />
@@ -409,7 +472,9 @@ function QuestionPanel({
                   setMatchedAnswers(nextMatches);
                   setWritten(formatMatchingAnswer(interaction.prompts, nextMatches));
 
-                  const nextEmptyIndex = interaction.prompts.findIndex((_, index) => !nextMatches[index]);
+                  const nextEmptyIndex = interaction.prompts.findIndex(
+                    (_, index) => !nextMatches[index],
+                  );
                   setSelectedMatchIndex(nextEmptyIndex >= 0 ? nextEmptyIndex : null);
                 }}
                 onClearAnswer={(promptIndex) => {
@@ -439,9 +504,7 @@ function QuestionPanel({
               {interaction.kind === "mcq" && selectedOptionIds.length > 0 && (
                 <div
                   className={`mb-4 rounded-lg p-3 text-sm ${
-                    isCorrect
-                      ? "bg-green-50 text-green-900"
-                      : "bg-red-50 text-red-900"
+                    isCorrect ? "bg-green-50 text-green-900" : "bg-red-50 text-red-900"
                   }`}
                 >
                   {isCorrect ? "נכון." : "לא נכון."}
@@ -622,7 +685,13 @@ function MediaPanel({
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
 }) {
-  const images = (card.images?.length ? card.images : card.image ?? card.imageUrl ? [card.image ?? card.imageUrl] : []).filter((src): src is string => Boolean(src));
+  const images = (
+    card.images?.length
+      ? card.images
+      : (card.image ?? card.imageUrl)
+        ? [card.image ?? card.imageUrl]
+        : []
+  ).filter((src): src is string => Boolean(src));
 
   return (
     <aside className="h-full min-h-0 overflow-hidden rounded-lg border border-border bg-card lg:min-h-0">
@@ -750,4 +819,3 @@ function QuizStatus({
     </main>
   );
 }
-

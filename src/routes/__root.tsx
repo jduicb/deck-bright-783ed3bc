@@ -13,7 +13,6 @@ import appCss from "../styles.css?url";
 import { AppHeader } from "@/components/flashcards/Header";
 import { useFlash } from "@/lib/flashcards/store";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -77,8 +76,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "ריקול — כרטיסיות מקובץ CSV" },
       {
         name: "description",
-        content:
-          "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה. מקומי, פרטי וללא הרשמה.",
+        content: "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה. מקומי, פרטי וללא הרשמה.",
       },
       { name: "author", content: "ריקול" },
       { property: "og:title", content: "ריקול — כרטיסיות מקובץ CSV" },
@@ -89,7 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "ריקול — כרטיסיות מקובץ CSV" },
-      { name: "twitter:description", content: "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה." },
+      {
+        name: "twitter:description",
+        content: "העלו קובץ CSV או TSV ולמדו עם כרטיסיות זכירה פעילה.",
+      },
     ],
     links: [
       {
@@ -103,7 +104,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
-
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
@@ -133,5 +133,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
-

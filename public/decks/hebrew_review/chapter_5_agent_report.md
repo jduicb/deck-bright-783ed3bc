@@ -1,6 +1,7 @@
 # Chapter 5 Hebrew QA Report
 
 ## Pre-Edit Inspection
+
 - TSV schema inspected: CardID, Front, Back, Tags, Images, Options, Source.
 - Image folders inspected: public/img and public/decks/images.
 - Chapter 5 row set identified by CardID prefix c5: 28 cards.
@@ -21,7 +22,7 @@ Back: TODO — להשלים ידנית
 Options: [Note: You can find more examples of problems similar to this | here | .]
 New value:
 Back: e
-Options: 
+Options:
 Evidence: Official Chapter 5 section 2 Dijkstra graph: with b and d already in N', the tentative costs from a are e=4 via d, c=5, and f=6. The next node added is e. The existing option fragments were only source-site feedback/link text, not usable options.
 Confidence: High
 
@@ -120,9 +121,11 @@ Evidence: The official advanced Dijkstra interactive exercise includes a graph p
 Confidence: High
 
 ## Needs Human Review
+
 None.
 
 ## Final Summary
+
 - Chapter checked: Chapter 5
 - Cards checked: 28
 - Unchanged verified: 18

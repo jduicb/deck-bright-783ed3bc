@@ -4,7 +4,10 @@ import Papa from "papaparse";
 
 const MASTER_TSV = path.join(process.cwd(), "public/decks/study_mate_kurose_merged.tsv");
 const OVERLAY_TSV = path.join(process.cwd(), "public/decks/translations/kurose_he_overlay.tsv");
-const OUTPUT_TSV = path.join(process.cwd(), "public/decks/study_mate_kurose_merged_he_clean_with_exams.tsv");
+const OUTPUT_TSV = path.join(
+  process.cwd(),
+  "public/decks/study_mate_kurose_merged_he_clean_with_exams.tsv",
+);
 
 function readTsv(filePath) {
   const content = fs.readFileSync(filePath, "utf-8");
@@ -31,9 +34,17 @@ function writeTsv(filePath, data, fields) {
 function main() {
   console.log("Loading master deck...");
   const masterCards = readTsv(MASTER_TSV);
-  
+
   console.log("Loading translation overlay...");
   const overlayCards = readTsv(OVERLAY_TSV);
+
+  console.log("Loading current production deck (to preserve exams)...");
+  let currentProductionCards = [];
+  try {
+    currentProductionCards = readTsv(OUTPUT_TSV);
+  } catch (err) {
+    console.warn("Could not read current production TSV, it might not exist yet.");
+  }
 
   // Validation: Check for duplicates in master and overlay
   const masterIds = new Set();
@@ -80,33 +91,58 @@ function main() {
     const overlay = overlayMap.get(master.CardID);
     const merged = { ...master };
 
-    if (overlay && ["draft", "reviewed", "locked"].includes(overlay.Status) && overlay.Front_he && overlay.Front_he.trim()) {
+    if (
+      overlay &&
+      ["draft", "reviewed", "locked"].includes(overlay.Status) &&
+      overlay.Front_he &&
+      overlay.Front_he.trim()
+    ) {
       merged.Front = overlay.Front_he.trim();
       if (overlay.Back_he && overlay.Back_he.trim()) merged.Back = overlay.Back_he.trim();
-      
+
       if (overlay.Options_he && overlay.Options_he.trim()) {
-        const engOptions = (master.Options || "").split("|").filter(x => x.trim() !== "");
-        const heOptions = overlay.Options_he.split("|").filter(x => x.trim() !== "");
-        
+        const engOptions = (master.Options || "").split("|").filter((x) => x.trim() !== "");
+        const heOptions = overlay.Options_he.split("|").filter((x) => x.trim() !== "");
+
         if (engOptions.length > 0 && heOptions.length !== engOptions.length) {
-          console.warn(`Validation Warning: CardID ${master.CardID} has ${heOptions.length} translated options but master has ${engOptions.length} options. (AI formatting fix)`);
+          console.warn(
+            `Validation Warning: CardID ${master.CardID} has ${heOptions.length} translated options but master has ${engOptions.length} options. (AI formatting fix)`,
+          );
         }
         merged.Options = overlay.Options_he.trim();
       }
-      
+
       mergedCards.push(merged);
       translatedCount++;
     }
   }
 
-  // Output count validation removed so that the Hebrew deck only contains translated cards.
+  // Append preserved cards (exams, practice, misc)
+  let preservedCount = 0;
+  for (const existing of currentProductionCards) {
+    if (existing.CardID && !masterIds.has(existing.CardID)) {
+      mergedCards.push(existing);
+      preservedCount++;
+    }
+  }
+
+  if (mergedCards.length < currentProductionCards.length) {
+    console.error(
+      `Validation Error: Output deck has fewer cards (${mergedCards.length}) than current production deck (${currentProductionCards.length}). Aborting to prevent data loss.`,
+    );
+    process.exit(1);
+  }
 
   console.log(`Successfully merged ${translatedCount} translated cards.`);
-  console.log("Writing output TSV...");
-  
+  console.log(`Preserved ${preservedCount} additional cards (exams, practice, etc).`);
+  console.log("Writing output TSV to a temporary file...");
+
+  const tempOutput = OUTPUT_TSV + ".tmp";
   const fields = ["CardID", "Front", "Back", "Tags", "Images", "Options", "Source"];
-  writeTsv(OUTPUT_TSV, mergedCards, fields);
-  
+  writeTsv(tempOutput, mergedCards, fields);
+
+  // Atomic overwrite
+  fs.renameSync(tempOutput, OUTPUT_TSV);
   console.log("Done! Created:", OUTPUT_TSV);
 }
 

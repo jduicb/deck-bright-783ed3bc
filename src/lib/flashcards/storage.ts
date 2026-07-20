@@ -23,6 +23,11 @@ export function loadProgress(): Record<string, CardProgress> {
   }
 }
 
+export function clearProgress(): void {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(PROGRESS_KEY);
+}
+
 export function extractProgress(deck: Deck): Record<string, CardProgress> {
   const progress: Record<string, CardProgress> = {};
   for (const c of deck.cards) {
@@ -72,7 +77,7 @@ function writePendingDeck() {
   if (!pendingDeck) return;
   try {
     localStorage.setItem(DECK_KEY, JSON.stringify(pendingDeck));
-    
+
     // Also save global progress
     const currentProgress = loadProgress();
     const newProgress = extractProgress(pendingDeck);
@@ -81,14 +86,18 @@ function writePendingDeck() {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(mergedProgress));
   } catch (err) {
     console.error("saveDeck failed", err);
-    if (err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)) {
-      console.warn("LocalStorage quota exceeded! Attempting to free space by clearing session data...");
+    if (err instanceof DOMException && (err.name === "QuotaExceededError" || err.code === 22)) {
+      console.warn(
+        "LocalStorage quota exceeded! Attempting to free space by clearing session data...",
+      );
       localStorage.removeItem(SESSION_KEY);
       try {
         localStorage.setItem(DECK_KEY, JSON.stringify(pendingDeck));
       } catch (err2) {
         console.error("saveDeck completely failed, device storage is full", err2);
-        alert("אחסון הדפדפן מלא! לא ניתן לשמור את ההתקדמות. כדאי לנקות נתוני גלישה או למחוק חפיסות ישנות.");
+        alert(
+          "אחסון הדפדפן מלא! לא ניתן לשמור את ההתקדמות. כדאי לנקות נתוני גלישה או למחוק חפיסות ישנות.",
+        );
       }
     }
   }

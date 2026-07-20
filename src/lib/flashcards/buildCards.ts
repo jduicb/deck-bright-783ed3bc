@@ -4,13 +4,7 @@ import type { Card, ColumnMapping } from "./types";
 
 type ImportedCard = Omit<
   Card,
-  | "id"
-  | "timesSeen"
-  | "timesAgain"
-  | "timesHard"
-  | "timesGood"
-  | "timesEasy"
-  | "isMistake"
+  "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake"
 >;
 
 function normalizeImageUrl(raw: string): string | undefined {
@@ -22,13 +16,13 @@ function normalizeImageUrl(raw: string): string | undefined {
     value = value.replace(/\.png(\?|$)/i, ".webp$1");
   }
 
-  const base = import.meta.env.BASE_URL || '/';
+  const base = import.meta.env.BASE_URL || "/";
 
   if (value.startsWith("/")) {
-    return base.replace(/\/$/, '') + value;
+    return base.replace(/\/$/, "") + value;
   }
   if (value.startsWith("img/") || value.startsWith("decks/")) {
-    return base.replace(/\/$/, '') + '/' + value;
+    return base.replace(/\/$/, "") + "/" + value;
   }
 
   try {
@@ -50,10 +44,7 @@ function splitImageUrls(raw: string): string[] {
 
 function splitOptions(raw: string): string[] | undefined {
   const separator = /\r?\n|[;|]+/.test(raw) ? /\r?\n|[;|]+/ : /,+/;
-  const options = raw
-    .split(separator)
-    .map(cleanText)
-    .filter(Boolean);
+  const options = raw.split(separator).map(cleanText).filter(Boolean);
 
   return options.length ? options : undefined;
 }
@@ -82,18 +73,31 @@ export function buildCardsFromParsed(
       const priority = mapping.priority
         ? cleanText(r[mapping.priority] ?? "") || undefined
         : undefined;
-      const source = mapping.source
-        ? cleanText(r[mapping.source] ?? "") || undefined
-        : undefined;
+      const source = mapping.source ? cleanText(r[mapping.source] ?? "") || undefined : undefined;
 
       let chapter: number | undefined;
       let section: number | undefined;
+      let collection: "chapter" | "exam" | "interactive" | "practice" | "misc" = "misc";
 
-      const chapterSource = `${cardId ?? ""} ${source ?? ""}`;
+      const chapterSource = `${cardId ?? ""} ${source ?? ""}`.toLowerCase();
+
+      if (chapterSource.includes("exam")) collection = "exam";
+      else if (chapterSource.includes("interactive")) collection = "interactive";
+      else if (chapterSource.includes("practice")) collection = "practice";
+      else if (
+        chapterSource.match(/c(\d+)s\d+/i) ||
+        chapterSource.match(/[?&]c=(\d+)/i) ||
+        chapterSource.match(/chapter-(\d+)/i) ||
+        chapterSource.match(/chapter_(\d+)/i)
+      ) {
+        collection = "chapter";
+      }
+
       const cMatch =
         chapterSource.match(/c(\d+)s\d+/i) ||
         chapterSource.match(/[?&]c=(\d+)/i) ||
-        chapterSource.match(/chapter-(\d+)/i);
+        chapterSource.match(/chapter-(\d+)/i) ||
+        chapterSource.match(/chapter_(\d+)/i);
       if (cMatch) chapter = parseInt(cMatch[1], 10);
 
       const sMatch = chapterSource.match(/c\d+s(\d+)/i) || chapterSource.match(/[?&]s=(\d+)/i);
@@ -113,16 +117,23 @@ export function buildCardsFromParsed(
         source,
         chapter,
         section,
+        collection,
       };
     })
     .filter((c) => {
       if (!c.front || !c.back) {
-        console.warn(`Skipping card due to missing front or back text. ID: ${c.cardId || "Unknown"}`);
-        return false;
+        throw new Error(
+          `Validation Error: Missing front or back text. ID: ${c.cardId || "Unknown"}`,
+        );
+      }
+      if (mapping.cardId && !c.cardId) {
+        throw new Error(
+          `Validation Error: Missing CardID in row. Every card must have a CardID in production decks.`,
+        );
       }
       if (c.cardId) {
         if (seenIds.has(c.cardId)) {
-          throw new Error(`Duplicate CardID found: ${c.cardId}`);
+          throw new Error(`Validation Error: Duplicate CardID found: ${c.cardId}`);
         }
         seenIds.add(c.cardId);
       }

@@ -1,6 +1,7 @@
 # Manual Review Merge Report
 
 ## Summary
+
 - Source manual report: C:\Users\yossi\Downloads\manual_review_resolution_report.md
 - Source reviewed TSV: C:\Users\yossi\Downloads\study_mate_kurose_merged_he_clean.tsv
 - Target deck: C:\Users\yossi\Desktop\study-mate\public\decks\study_mate_kurose_merged_he_clean.tsv
@@ -10,6 +11,7 @@
 - Unresolved items: 0
 
 ## Validation
+
 - TSV schemas match exactly: CardID, Front, Back, Tags, Images, Options, Source.
 - Row count and CardID order match exactly between source and target.
 - Changed CardIDs match the 30 CardIDs listed in the manual review report.
@@ -19,6 +21,7 @@
 - RDT 2.2 and RDT 3.0 cards now include the missing generated scenario/transition context.
 
 ## Merged CardIDs
+
 - c1_q19: Front, Back
 - c1_q20: Front, Back
 - c2_q19: Front, Back

@@ -31,7 +31,7 @@ function main() {
 
   const overlayCards = readTsv(OVERLAY_TSV);
   const masterCards = readTsv(MASTER_TSV);
-  
+
   const masterMap = new Map();
   for (const master of masterCards) {
     if (master.CardID) masterMap.set(master.CardID, master);
@@ -39,7 +39,7 @@ function main() {
 
   // Find next 20 'todo' cards
   const BATCH_SIZE = 20;
-  const todoCards = overlayCards.filter(c => c.Status === "todo").slice(0, BATCH_SIZE);
+  const todoCards = overlayCards.filter((c) => c.Status === "todo").slice(0, BATCH_SIZE);
 
   if (todoCards.length === 0) {
     console.log("No more 'todo' cards to translate! You're done!");
@@ -47,7 +47,7 @@ function main() {
   }
 
   // Generate batch rows
-  const batchRows = todoCards.map(overlay => {
+  const batchRows = todoCards.map((overlay) => {
     const master = masterMap.get(overlay.CardID) || {};
     return {
       CardID: overlay.CardID,
@@ -57,22 +57,35 @@ function main() {
       Front_he_draft: "",
       Back_he_draft: "",
       Options_he_draft: "",
-      Notes: overlay.Notes || ""
+      Notes: overlay.Notes || "",
     };
   });
 
   // Determine next batch number
-  const existingBatches = fs.readdirSync(BATCH_DIR).filter(f => f.startsWith("batch_") && f.endsWith(".tsv"));
+  const existingBatches = fs
+    .readdirSync(BATCH_DIR)
+    .filter((f) => f.startsWith("batch_") && f.endsWith(".tsv"));
   const nextNumber = existingBatches.length + 1;
-  const batchFilename = `batch_${String(nextNumber).padStart(3, '0')}.tsv`;
+  const batchFilename = `batch_${String(nextNumber).padStart(3, "0")}.tsv`;
   const batchPath = path.join(BATCH_DIR, batchFilename);
 
-  const fields = ["CardID", "Front_en", "Back_en", "Options_en", "Front_he_draft", "Back_he_draft", "Options_he_draft", "Notes"];
+  const fields = [
+    "CardID",
+    "Front_en",
+    "Back_en",
+    "Options_en",
+    "Front_he_draft",
+    "Back_he_draft",
+    "Options_he_draft",
+    "Notes",
+  ];
   writeTsv(batchPath, batchRows, fields);
 
   console.log(`\n✅ Generated batch file with ${todoCards.length} cards: ${batchPath}`);
-  console.log(`\nTo translate this batch, you can copy-paste the TSV contents to an AI along with this prompt:\n`);
-  
+  console.log(
+    `\nTo translate this batch, you can copy-paste the TSV contents to an AI along with this prompt:\n`,
+  );
+
   console.log(`==========================================`);
   console.log(`Translate the following Kurose & Ross computer networking flashcards from English to Hebrew.
 
@@ -90,21 +103,23 @@ Rules:
 CardID | Front_he_draft | Back_he_draft | Options_he_draft | Notes
 
 Glossary:`);
-  
+
   const glossaryPath = path.join(process.cwd(), "public/decks/translations/glossary_he.tsv");
   if (fs.existsSync(glossaryPath)) {
     console.log(fs.readFileSync(glossaryPath, "utf-8"));
   } else {
     console.log("[Glossary File Not Found]");
   }
-  
+
   console.log(`\nCards:`);
   console.log(fs.readFileSync(batchPath, "utf-8"));
   console.log(`==========================================`);
-  
+
   console.log(`\nWhen finished:`);
   console.log(`1. Review the AI's output.`);
-  console.log(`2. Copy the translated Front, Back, and Options into 'kurose_he_overlay.tsv' for these CardIDs.`);
+  console.log(
+    `2. Copy the translated Front, Back, and Options into 'kurose_he_overlay.tsv' for these CardIDs.`,
+  );
   console.log(`3. Change their Status to 'reviewed'.`);
   console.log(`4. Run 'npm run build:he' to compile the changes!`);
 }

@@ -1,12 +1,20 @@
 import { create } from "zustand";
 import { nanoid } from "nanoid";
 import type { Card, ColumnMapping, Deck, Rating, SessionResult, StudyMode } from "./types";
-import { loadDeck, saveDeck, saveLastSession, clearDeck, flushSaveDeck, loadProgress, mergeProgress } from "./storage";
+import {
+  loadDeck,
+  saveDeck,
+  saveLastSession,
+  clearDeck,
+  flushSaveDeck,
+  loadProgress,
+  mergeProgress,
+  clearProgress,
+} from "./storage";
 import { parseText } from "./parse";
 import { buildCardsFromParsed } from "./buildCards";
 import { deriveQuestionInteraction, clearInteractionCache } from "./practiceMode";
 import type { QuestionInteractionKind } from "./types";
-
 
 type SessionState = {
   queue: string[]; // remaining card ids in order
@@ -29,15 +37,25 @@ type FlashState = {
   hydrate: () => void;
   loadDefaultDeck: (lang?: "en" | "he", forceRefresh?: boolean) => Promise<void>;
 
-  setDeck: (cards: Omit<Card, "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake">[], name: string) => void;
+  setDeck: (
+    cards: Omit<
+      Card,
+      "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake"
+    >[],
+    name: string,
+  ) => void;
   resetDeck: () => void;
   resetProgress: () => void;
-  startSession: (opts: { cardIds: string[]; mode: StudyMode; shuffle?: boolean; description: string }) => void;
+  startSession: (opts: {
+    cardIds: string[];
+    mode: StudyMode;
+    shuffle?: boolean;
+    description: string;
+  }) => void;
   rate: (rating: Rating) => SessionResult | null;
   skip: () => void;
   endSession: () => SessionResult | null;
 };
-
 
 function shuffleArr<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -86,13 +104,7 @@ function isCurrentDefaultDeck(deck: Deck, lang: "en" | "he"): boolean {
 
 type ImportedCard = Omit<
   Card,
-  | "id"
-  | "timesSeen"
-  | "timesAgain"
-  | "timesHard"
-  | "timesGood"
-  | "timesEasy"
-  | "isMistake"
+  "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake"
 >;
 
 function createDeck(cards: ImportedCard[], name: string, version?: string): Deck {
@@ -137,7 +149,11 @@ function buildResult(deck: Deck, session: SessionState): SessionResult {
   };
 }
 
-let inFlightLoad: { lang: "en" | "he"; controller: AbortController; promise: Promise<void> } | null = null;
+let inFlightLoad: {
+  lang: "en" | "he";
+  controller: AbortController;
+  promise: Promise<void>;
+} | null = null;
 const LOAD_TIMEOUT_MS = 20_000;
 
 export const useFlash = create<FlashState>((set, get) => ({
@@ -193,16 +209,18 @@ export const useFlash = create<FlashState>((set, get) => ({
     const promise = (async () => {
       try {
         let url = effectiveLang === "he" ? DEFAULT_DECK_URL_HE : DEFAULT_DECK_URL_EN;
-        const base = import.meta.env.BASE_URL || '/';
+        const base = import.meta.env.BASE_URL || "/";
         if (url.startsWith("/")) {
-          url = base.replace(/\/$/, '') + url;
+          url = base.replace(/\/$/, "") + url;
         }
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
-        
+
         const contentType = res.headers.get("content-type");
         if (contentType && contentType.toLowerCase().includes("text/html")) {
-          throw new Error("Received HTML instead of TSV. The deck file might be missing or the path is incorrect.");
+          throw new Error(
+            "Received HTML instead of TSV. The deck file might be missing or the path is incorrect.",
+          );
         }
 
         const parsed = parseText(await res.text(), { delimiter: "\t" });
@@ -242,7 +260,20 @@ export const useFlash = create<FlashState>((set, get) => ({
   resetProgress: () => {
     const { deck } = get();
     if (!deck) return;
-    const updatedDeck = { ...deck, cards: deck.cards.map(c => ({ ...c, timesSeen: 0, timesAgain: 0, timesHard: 0, timesGood: 0, timesEasy: 0, isMistake: false, lastRating: undefined })) };
+    clearProgress();
+    const updatedDeck = {
+      ...deck,
+      cards: deck.cards.map((c) => ({
+        ...c,
+        timesSeen: 0,
+        timesAgain: 0,
+        timesHard: 0,
+        timesGood: 0,
+        timesEasy: 0,
+        isMistake: false,
+        lastRating: undefined,
+      })),
+    };
     saveDeck(updatedDeck);
     flushSaveDeck();
     set({ deck: updatedDeck, session: null });

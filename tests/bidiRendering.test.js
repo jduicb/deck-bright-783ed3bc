@@ -28,7 +28,10 @@ test("bidi text utilities isolate mixed Hebrew and English content", () => {
 test("quiz card content and controls use auto direction with bidi utilities", () => {
   const quiz = read("src/routes/quiz.tsx");
 
-  assert.match(quiz, /import \{ BidiText, bidiDirection \} from "@\/components\/flashcards\/BidiText";/);
+  assert.match(
+    quiz,
+    /import \{ BidiText, bidiDirection \} from "@\/components\/flashcards\/BidiText";/,
+  );
   assert.match(quiz, /className="bidi-control mt-5 min-h-32 resize-none text-base"/);
   assert.match(quiz, /dir=\{bidiDirection\(option\.text\)\}/);
   assert.match(quiz, /className=\{`bidi-control flex items-start/);

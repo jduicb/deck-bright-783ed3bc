@@ -51,15 +51,19 @@ CardID: c3_q1
 Issue: Checksum calculation front omitted the two 16-bit words needed to solve the card.
 Changed fields: Front
 Old value:
+
 ```
 Internet checksum. התבונן בשתי המילים הבאות של 16 ביט, המוצגות בבינארי. נזכיר שכדי לחשב Internet checksum של קבוצת מילים בנות 16 ביט, מחשבים את סכום המשלים ל־1 של שתי המילים. כלומר, מחברים את שני המספרים יחד, תוך הקפדה שכל carry אל הביט ה־17 של הסכום הראשוני מתווסף חזרה למקום ה־1 של הסכום שמתקבל; לאחר מכן לוקחים את המשלים ל־1 של התוצאה. חשב את ערך Internet checksum עבור שתי המילים האלה של 16 ביט. שאלה: מהו הסכום של שני מספרי 16 הביט האלה? אל תשים רווחים בתשובה.
 ```
+
 New value:
+
 ```
 Internet checksum. התבונן בשתי המילים הבאות של 16 ביט, המוצגות בבינארי. נזכיר שכדי לחשב Internet checksum של קבוצת מילים בנות 16 ביט, מחשבים את סכום המשלים ל־1 של שתי המילים. כלומר, מחברים את שני המספרים יחד, תוך הקפדה שכל carry אל הביט ה־17 של הסכום הראשוני מתווסף חזרה למקום ה־1 של הסכום שמתקבל; לאחר מכן לוקחים את המשלים ל־1 של התוצאה. חשב את ערך Internet checksum עבור שתי המילים האלה של 16 ביט. המילים לחישוב הן: 00110110 00001010 ו־00100100 01101110.
 
 שאלה: מהו הסכום של שני מספרי 16 הביט האלה? אל תשים רווחים בתשובה.
 ```
+
 Evidence: The official Internet-checksum interactive presents the two binary words before the questions. The existing Back identifies the instance words as 00110110 00001010 and 00100100 01101110; their one's-complement sum is 0101101001111000.
 Confidence: High
 
@@ -67,15 +71,19 @@ CardID: c3_q2
 Issue: Checksum calculation front depended on Question 1 but did not include the needed sum.
 Changed fields: Front
 Old value:
+
 ```
 Internet checksum. התבונן בשתי המילים הבאות של 16 ביט, המוצגות בבינארי. נזכיר שכדי לחשב Internet checksum של קבוצת מילים בנות 16 ביט, מחשבים את סכום המשלים ל־1 של שתי המילים. כלומר, מחברים את שני המספרים יחד, תוך הקפדה שכל carry אל הביט ה־17 של הסכום הראשוני מתווסף חזרה למקום ה־1 של הסכום שמתקבל; לאחר מכן לוקחים את המשלים ל־1 של התוצאה. חשב את ערך Internet checksum עבור שתי המילים האלה של 16 ביט. שאלה: בעזרת הסכום משאלה 1, מהו ה־checksum? אל תשים רווחים בתשובה.
 ```
+
 New value:
+
 ```
 Internet checksum. התבונן בשתי המילים הבאות של 16 ביט, המוצגות בבינארי. נזכיר שכדי לחשב Internet checksum של קבוצת מילים בנות 16 ביט, מחשבים את סכום המשלים ל־1 של שתי המילים. כלומר, מחברים את שני המספרים יחד, תוך הקפדה שכל carry אל הביט ה־17 של הסכום הראשוני מתווסף חזרה למקום ה־1 של הסכום שמתקבל; לאחר מכן לוקחים את המשלים ל־1 של התוצאה. חשב את ערך Internet checksum עבור שתי המילים האלה של 16 ביט. הסכום משאלה 1 הוא 0101101001111000.
 
 שאלה: בעזרת הסכום משאלה 1, מהו ה־checksum? אל תשים רווחים בתשובה.
 ```
+
 Evidence: The official Internet-checksum interactive asks Question 2 using the sum from Question 1. For this deck instance, 00110110 00001010 + 00100100 01101110 = 0101101001111000, whose one's complement is 1010010110000111.
 Confidence: High
 
@@ -83,13 +91,17 @@ CardID: c3s3_q4
 Issue: Incomplete MCQ answer for UDP checksum coverage.
 Changed fields: Back
 Old value:
+
 ```
 1
 ```
+
 New value:
+
 ```
 1, 2
 ```
+
 Evidence: The UDP checksum covers the UDP segment except the checksum field, and in Internet UDP it is also computed with selected IP pseudoheader fields, including sender and receiver IP addresses. The English support deck also marks both corresponding options.
 Confidence: High
 
@@ -97,13 +109,17 @@ CardID: c3s3_q7
 Issue: Incorrect Internet checksum MCQ answer.
 Changed fields: Back
 Old value:
+
 ```
 3
 ```
+
 New value:
+
 ```
 2
 ```
+
 Evidence: Independent calculation: 01000001 11000100 (0x41C4) + 00100000 00101011 (0x202B) = 01100001 11101111 (0x61EF). The one's complement is 10011110 00010000 (0x9E10), which is option 2.
 Confidence: High
 
@@ -111,13 +127,17 @@ CardID: c3_q33
 Issue: Back contained scraped solution-image text that refers to an image not attached to the card.
 Changed fields: Back
 Old value:
+
 ```
 הזמנים שבהם ssthresh משתנה הם: 5,9,27,33. הפתרון המלא מוצג באיור למטה: עבור פרקי זמן שבהם TCP נמצא ב־slow start, הערך המצויר של cwnd מוצג כריבוע ירוק. עבור פרקי זמן שבהם TCP נמצא ב־congestion avoidance, הערך המצויר של cwnd מוצג כריבוע צהוב. עבור פרקי זמן שבהם TCP נמצא ב־fast recovery, הערך המצויר של cwnd מוצג כריבוע כתום. הערכים של ssthresh מוצגים לאחר שינוי כסימן פלוס אדום. Flight של packets שחווה אובדן מסומן מעליו בסוג האובדן, שקובע את הערך הבא של cwnd.
 ```
+
 New value:
+
 ```
 הזמנים שבהם ssthresh משתנה הם: 5,9,27,33.
 ```
+
 Evidence: The answer needed for studying is the list of times. The remaining text says the full solution is shown below and describes colored markers, but the Images field contains only the base cwnd plot, not that annotated solution figure.
 Confidence: High
 

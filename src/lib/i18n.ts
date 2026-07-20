@@ -12,8 +12,7 @@ const he = {
   confirmReset: "למחוק את החפיסה הנוכחית ולהתחיל מחדש?",
 
   uploadTitle: "הפכו גיליון לכרטיסיות לימוד",
-  uploadSubtitle:
-    "העלו קובץ CSV או TSV. כל שורה תהפוך לכרטיס. הכל נשמר אצלכם בדפדפן.",
+  uploadSubtitle: "העלו קובץ CSV או TSV. כל שורה תהפוך לכרטיס. הכל נשמר אצלכם בדפדפן.",
   savedDeck: "יש לכם חפיסה שמורה",
   continue: "המשך",
   chooseFile: "בחרו קובץ CSV או TSV",
@@ -97,7 +96,6 @@ export function useLangBootstrap() {
   }, [language]);
 }
 
-
 export function useT() {
   function t(key: keyof typeof he, ...args: string[]): string {
     const v = he[key];
@@ -106,4 +104,3 @@ export function useT() {
   }
   return { t, lang: "he" as const };
 }
-

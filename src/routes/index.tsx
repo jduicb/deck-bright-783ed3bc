@@ -1,30 +1,40 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { BookOpenCheck, Keyboard, ListChecks, Play, RefreshCw, ChevronDown, Smartphone } from "lucide-react";
+import {
+  BookOpenCheck,
+  Keyboard,
+  ListChecks,
+  Play,
+  RefreshCw,
+  ChevronDown,
+  Smartphone,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { Card as FlashCard, StudyMode } from "@/lib/flashcards/types";
 
 // No module-level fetch. The PracticeHomePage useEffect will handle loading.
 
-function getCardChapter(card: FlashCard): string {
+function getCardCategoryName(card: FlashCard): string {
+  if (card.collection === "exam") return "מבחנים";
+  if (card.collection === "interactive") return "אינטראקטיבי";
+  if (card.collection === "practice") return "תרגול";
+  if (card.collection === "chapter" && card.chapter) return `פרק ${card.chapter}`;
   if (card.chapter) return `פרק ${card.chapter}`;
-  const value = `${card.cardId ?? ""} ${card.id ?? ""} ${card.source ?? ""}`.toLowerCase();
-  
-  const chapMatch = value.match(/c(\d+)s\d+/i) || value.match(/[?&]c=(\d+)/i) || value.match(/chapter-(\d+)/i) || value.match(/chapter_(\d+)/i);
-  if (chapMatch) return `פרק ${chapMatch[1]}`;
-  
-  if (value.includes("exam")) return "מבחנים";
-  if (value.includes("interactive")) return "אינטראקטיבי";
-  
   return "תרגול ושונות";
 }
 
@@ -38,9 +48,10 @@ function getCardSection(card: FlashCard): number | undefined {
 function interleaveCards(pool: FlashCard[]): string[] {
   const byChapter: Record<string, FlashCard[]> = {};
   for (const c of pool) {
-    const chap = getCardChapter(c);
-    if (!byChapter[chap]) byChapter[chap] = [];
-    byChapter[chap].push(c);
+    if (c.chapter === 6 || c.chapter === 7) continue;
+    const cat = getCardCategoryName(c);
+    if (!byChapter[cat]) byChapter[cat] = [];
+    byChapter[cat].push(c);
   }
 
   const shuffle = <T,>(arr: T[]) => {
@@ -58,7 +69,7 @@ function interleaveCards(pool: FlashCard[]): string[] {
 
   const result: string[] = [];
   const keys = Object.keys(byChapter);
-  
+
   let keepGoing = true;
   while (keepGoing) {
     keepGoing = false;
@@ -124,14 +135,16 @@ function PracticeHomePage() {
     if (!deck) return;
     const chapters = new Set<string>();
     for (const card of deck.cards) {
-      const chapter = getCardChapter(card);
-      if (chapter && chapter !== "פרק 6" && chapter !== "פרק 7") chapters.add(chapter);
+      if (card.chapter === 6 || card.chapter === 7) continue;
+      const cat = getCardCategoryName(card);
+      if (cat) chapters.add(cat);
     }
     // Sort chapters nicely: "פרק X" first, then others
     const sorted = Array.from(chapters).sort((a, b) => {
       const aIsChap = a.startsWith("פרק");
       const bIsChap = b.startsWith("פרק");
-      if (aIsChap && bIsChap) return parseInt(a.replace(/[^\d]/g, ""), 10) - parseInt(b.replace(/[^\d]/g, ""), 10);
+      if (aIsChap && bIsChap)
+        return parseInt(a.replace(/[^\d]/g, ""), 10) - parseInt(b.replace(/[^\d]/g, ""), 10);
       if (aIsChap) return -1;
       if (bIsChap) return 1;
       return a.localeCompare(b);
@@ -139,7 +152,6 @@ function PracticeHomePage() {
     setSelectedChapters(sorted);
     setSelectedSection(null);
   }, [deck?.id]);
-
 
   const mcqCount = useMemo(
     () => deck?.cards.filter((card) => deriveQuestionInteraction(card).kind === "mcq").length ?? 0,
@@ -150,36 +162,35 @@ function PracticeHomePage() {
     if (!deck) return [];
     const chapters = new Set<string>();
     for (const card of deck.cards) {
-      const chapter = getCardChapter(card);
-      if (chapter && chapter !== "פרק 6" && chapter !== "פרק 7") chapters.add(chapter);
+      if (card.chapter === 6 || card.chapter === 7) continue;
+      const cat = getCardCategoryName(card);
+      if (cat) chapters.add(cat);
     }
     return Array.from(chapters).sort((a, b) => {
       const aIsChap = a.startsWith("פרק");
       const bIsChap = b.startsWith("פרק");
-      if (aIsChap && bIsChap) return parseInt(a.replace(/[^\d]/g, ""), 10) - parseInt(b.replace(/[^\d]/g, ""), 10);
+      if (aIsChap && bIsChap)
+        return parseInt(a.replace(/[^\d]/g, ""), 10) - parseInt(b.replace(/[^\d]/g, ""), 10);
       if (aIsChap) return -1;
       if (bIsChap) return 1;
       return a.localeCompare(b);
     });
   }, [deck]);
 
-
-
   const availableSections = useMemo(() => {
     if (!deck || selectedChapters.length !== 1 || !selectedChapters[0].startsWith("פרק")) return [];
     const sections = new Set<number>();
     for (const card of deck.cards) {
+      if (card.chapter === 6 || card.chapter === 7) continue;
       const section = getCardSection(card);
-      const chapter = getCardChapter(card);
-      if (chapter === selectedChapters[0] && section) sections.add(section);
+      const cat = getCardCategoryName(card);
+      if (cat === selectedChapters[0] && section) sections.add(section);
     }
     return Array.from(sections).sort((a, b) => a - b);
   }, [deck, selectedChapters]);
 
   function toggleChapter(c: string) {
-    setSelectedChapters((prev) =>
-      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]
-    );
+    setSelectedChapters((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
     setSelectedSection(null);
   }
 
@@ -193,26 +204,23 @@ function PracticeHomePage() {
   function startPractice() {
     if (!deck) return;
 
-    let pool = deck.cards.filter((c) => {
-      const chapter = getCardChapter(c);
-      return chapter !== "פרק 6" && chapter !== "פרק 7";
-    });
+    let pool = deck.cards.filter((c) => c.chapter !== 6 && c.chapter !== 7);
     if (selectedChapters.length === 0) {
       alert("בחר לפחות פרק אחד.");
       return;
     }
     pool = pool.filter((c) => {
-      const chapter = getCardChapter(c);
-      return selectedChapters.includes(chapter);
+      const cat = getCardCategoryName(c);
+      return selectedChapters.includes(cat);
     });
     if (selectedSection && selectedChapters.length === 1) {
-        pool = pool.filter((c) => getCardSection(c) === selectedSection);
+      pool = pool.filter((c) => getCardSection(c) === selectedSection);
     }
     if (hideSeen) {
-        pool = pool.filter(c => c.timesSeen === 0);
+      pool = pool.filter((c) => c.timesSeen === 0);
     }
     if (mode === "mcq_only") {
-        pool = pool.filter(c => deriveQuestionInteraction(c).kind === "mcq");
+      pool = pool.filter((c) => deriveQuestionInteraction(c).kind === "mcq");
     }
 
     if (pool.length === 0) {
@@ -234,7 +242,6 @@ function PracticeHomePage() {
     navigate({ to: mobileMode ? "/quiz-mobile" : "/quiz" });
   }
 
-
   return (
     <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-4xl flex-col px-4 py-6">
       <section className="grid flex-1 items-center gap-5 lg:grid-cols-[1fr_0.86fr]">
@@ -249,8 +256,8 @@ function PracticeHomePage() {
             בלי חפיסות, בלי בלגן.
           </h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
-            בחר מצב תשובה אחד וצא לסשן. שאלות בחירה יוצגו כאמריקאיות, שאלות התאמה יוצגו כמיפוי;
-            כל השאר יעברו אוטומטית להקלדה.
+            בחר מצב תשובה אחד וצא לסשן. שאלות בחירה יוצגו כאמריקאיות, שאלות התאמה יוצגו כמיפוי; כל
+            השאר יעברו אוטומטית להקלדה.
           </p>
         </div>
 
@@ -324,9 +331,9 @@ function PracticeHomePage() {
             </Label>
           </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-4">
+          <div className="mt-5 grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label>פרקים</Label>
+              <Label>מקורות ונושאים</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <button
@@ -345,14 +352,20 @@ function PracticeHomePage() {
                     <button
                       type="button"
                       className="text-xs text-muted-foreground hover:text-foreground"
-                      onClick={() => { setSelectedChapters([]); setSelectedSection(null); }}
+                      onClick={() => {
+                        setSelectedChapters([]);
+                        setSelectedSection(null);
+                      }}
                     >
                       נקה הכל
                     </button>
                     <button
                       type="button"
                       className="text-xs text-muted-foreground hover:text-foreground"
-                      onClick={() => { setSelectedChapters(availableChapters); setSelectedSection(null); }}
+                      onClick={() => {
+                        setSelectedChapters(availableChapters);
+                        setSelectedSection(null);
+                      }}
                     >
                       בחר הכל
                     </button>
@@ -372,7 +385,7 @@ function PracticeHomePage() {
                             checked={selectedChapters.includes(c)}
                             onCheckedChange={() => toggleChapter(c)}
                           />
-                          <span className="text-sm">פרק {c}</span>
+                          <span className="text-sm">{c}</span>
                         </Label>
                       ))
                     )}
@@ -394,13 +407,14 @@ function PracticeHomePage() {
                 <SelectContent>
                   <SelectItem value="all">הכל</SelectItem>
                   {availableSections.map((s) => (
-                    <SelectItem key={s} value={String(s)}>נושא {s}</SelectItem>
+                    <SelectItem key={s} value={String(s)}>
+                      נושא {s}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
           </div>
-
 
           <RadioGroup
             dir="rtl"
@@ -454,8 +468,6 @@ function PracticeHomePage() {
             <Play className="h-5 w-5 -scale-x-100" />
             התחל תרגול
           </Button>
-
-
         </Card>
       </section>
     </main>

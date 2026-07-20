@@ -62,7 +62,7 @@ export function parseText(textInput: string, options: ParseImportedTextOptions =
   });
 
   if (result.errors && result.errors.length > 0) {
-    const errorMsg = result.errors.map(e => `${e.type}: ${e.message} (row ${e.row})`).join(", ");
+    const errorMsg = result.errors.map((e) => `${e.type}: ${e.message} (row ${e.row})`).join(", ");
     throw new Error(`PapaParse errors: ${errorMsg}`);
   }
 
@@ -97,7 +97,10 @@ export async function parseFile(file: File): Promise<ParsedFile> {
   return parseText(await file.text());
 }
 
-export function parseImportedText(text: string, options: ParseImportedTextOptions = {}): ParsedFile {
+export function parseImportedText(
+  text: string,
+  options: ParseImportedTextOptions = {},
+): ParsedFile {
   return parseText(text, options);
 }
 
@@ -140,7 +143,10 @@ export function cleanText(s: string): string {
     .replace(/&nbsp;/gi, " ")
     .replace(/ \| /g, "\n")
     .replace(/ (GET|POST|HEAD|PUT|DELETE) \//g, "\n$1 /")
-    .replace(/ (Host|Accept|Accept-Language|If-Modified-Since|User Agent|Connection|Content-Type|Content-Length|Date|Server|Last-Modified|ETag):/g, "\n$1:")
+    .replace(
+      / (Host|Accept|Accept-Language|If-Modified-Since|User Agent|Connection|Content-Type|Content-Length|Date|Server|Last-Modified|ETag):/g,
+      "\n$1:",
+    )
     .replace(/\s+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

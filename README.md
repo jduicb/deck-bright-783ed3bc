@@ -17,6 +17,7 @@ Study Mate is an interactive flashcard and study application designed to help us
 ## Installation
 
 1. Clone the repository:
+
    ```bash
    git clone <repository-url>
    cd study-mate
@@ -32,6 +33,7 @@ Study Mate is an interactive flashcard and study application designed to help us
 ## Development Workflow
 
 To start the development server:
+
 ```bash
 npm run dev
 ```
@@ -49,6 +51,7 @@ The project includes an advanced pipeline for translating decks efficiently in b
 ## Scrapers
 
 There are Python scripts included for data extraction and processing:
+
 - `scraper.py`: General scraper utility.
 - `scraper_interactive.py`: Scraper specifically for interactive problem sets.
 

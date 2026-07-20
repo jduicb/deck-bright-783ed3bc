@@ -1,6 +1,7 @@
 # No-Options Select Wording Report
 
 ## Summary
+
 - Cards checked: 520
 - Cards fixed: 21
 - Issue: Front text asked the learner to mark/select choices, but the card had an empty Options field and is displayed as an open-answer card.

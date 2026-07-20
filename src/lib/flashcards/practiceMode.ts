@@ -43,7 +43,8 @@ const MATCHING_FRONT_CUES = [
 
 const ANSWER_LIST_MARKER_PATTERN = /^\s*(?:רשימת תשובות|Answer List)\s*[:：]?\s*/i;
 const MAPPING_ARROW_PATTERN = /(?:←|→|->|=>)/;
-const MAPPING_PAIR_PATTERN = /(?:^|\.\s+|\n)\s*([^←→\n]+?)\s*(?:←|→|->|=>)\s*(.+?)(?=(?:\.\s+|\n|$))/g;
+const MAPPING_PAIR_PATTERN =
+  /(?:^|\.\s+|\n)\s*([^←→\n]+?)\s*(?:←|→|->|=>)\s*(.+?)(?=(?:\.\s+|\n|$))/g;
 
 function normalizeAnswer(value: string): string {
   return value
@@ -55,14 +56,28 @@ function normalizeAnswer(value: string): string {
 }
 
 const LETTER_INDEX_MAP: Record<string, number> = {
-  "א": 1, "ב": 2, "ג": 3, "ד": 4, "ה": 5, "ו": 6, "ז": 7, "ח": 8,
-  "a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8
+  א: 1,
+  ב: 2,
+  ג: 3,
+  ד: 4,
+  ה: 5,
+  ו: 6,
+  ז: 7,
+  ח: 8,
+  a: 1,
+  b: 2,
+  c: 3,
+  d: 4,
+  e: 5,
+  f: 6,
+  g: 7,
+  h: 8,
 };
 
 function optionMatchesAnswer(option: string, answer: string, optionIndex: number): boolean {
   const isNumericAnswer = /^[\d\s,]+$/.test(answer);
   if (isNumericAnswer) {
-    const indices = answer.split(',').map(s => parseInt(s.trim(), 10));
+    const indices = answer.split(",").map((s) => parseInt(s.trim(), 10));
     return indices.includes(optionIndex + 1);
   }
 

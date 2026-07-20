@@ -25,8 +25,8 @@ function writeTsv(filePath, data, fields) {
 
 function main() {
   const args = process.argv.slice(2);
-  const force = args.includes('--force');
-  const batchFile = args.find(a => !a.startsWith('--'));
+  const force = args.includes("--force");
+  const batchFile = args.find((a) => !a.startsWith("--"));
 
   if (!batchFile) {
     console.error("Usage: node scripts/apply_translation_batch.mjs <path-to-batch-tsv> [--force]");
@@ -90,15 +90,17 @@ function main() {
     }
 
     if (batchRow.Options_he && batchRow.Options_he.trim()) {
-      const engOptions = (masterRow.Options || "").split("|").filter(x => x.trim() !== "");
-      const heOptions = batchRow.Options_he.split("|").filter(x => x.trim() !== "");
+      const engOptions = (masterRow.Options || "").split("|").filter((x) => x.trim() !== "");
+      const heOptions = batchRow.Options_he.split("|").filter((x) => x.trim() !== "");
       if (engOptions.length > 0 && heOptions.length !== engOptions.length) {
-        warnings.push(`CardID ${id} has ${heOptions.length} translated options, but English master has ${engOptions.length}. (AI might have fixed broken formatting)`);
+        warnings.push(
+          `CardID ${id} has ${heOptions.length} translated options, but English master has ${engOptions.length}. (AI might have fixed broken formatting)`,
+        );
       }
     }
 
     // If there are errors so far for this row, we don't update it in memory yet (though we abort write anyway if errors > 0)
-    
+
     // Apply updates
     overlayRow.Front_he = batchRow.Front_he || batchRow.Front_he_draft || "";
     overlayRow.Back_he = batchRow.Back_he || batchRow.Back_he_draft || "";
@@ -115,13 +117,15 @@ function main() {
 
   if (warnings.length > 0) {
     console.log("\nWarnings:");
-    warnings.forEach(w => console.log(` - ${w}`));
+    warnings.forEach((w) => console.log(` - ${w}`));
   }
 
   if (errors.length > 0) {
     console.error("\nValidation Errors:");
-    errors.forEach(e => console.error(` ❌ ${e}`));
-    console.error("\nWrite aborted due to validation errors. Please fix the batch file and try again.");
+    errors.forEach((e) => console.error(` ❌ ${e}`));
+    console.error(
+      "\nWrite aborted due to validation errors. Please fix the batch file and try again.",
+    );
     process.exit(1);
   }
 

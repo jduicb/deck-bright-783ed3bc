@@ -15,6 +15,7 @@ export type Card = {
   cardId?: string;
   chapter?: number;
   section?: number;
+  collection?: "chapter" | "exam" | "interactive" | "practice" | "misc";
   timesSeen: number;
   timesAgain: number;
   timesHard: number;

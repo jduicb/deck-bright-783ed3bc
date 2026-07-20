@@ -75,10 +75,26 @@ function ResultsPage() {
           <div className="mt-1 text-sm text-muted-foreground">{t("successRate")}</div>
         </div>
         <div className="mt-6 grid grid-cols-4 gap-2 text-center text-sm">
-          <Stat label={t("again")} value={result.again} color="bg-rate-again text-rate-again-foreground" />
-          <Stat label={t("hard")} value={result.hard} color="bg-rate-hard text-rate-hard-foreground" />
-          <Stat label={t("good")} value={result.good} color="bg-rate-good text-rate-good-foreground" />
-          <Stat label={t("easy")} value={result.easy} color="bg-rate-easy text-rate-easy-foreground" />
+          <Stat
+            label={t("again")}
+            value={result.again}
+            color="bg-rate-again text-rate-again-foreground"
+          />
+          <Stat
+            label={t("hard")}
+            value={result.hard}
+            color="bg-rate-hard text-rate-hard-foreground"
+          />
+          <Stat
+            label={t("good")}
+            value={result.good}
+            color="bg-rate-good text-rate-good-foreground"
+          />
+          <Stat
+            label={t("easy")}
+            value={result.easy}
+            color="bg-rate-easy text-rate-easy-foreground"
+          />
         </div>
       </Card>
 
@@ -87,10 +103,7 @@ function ResultsPage() {
           <h2 className="text-sm font-semibold">{t("weakestTags")}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {result.weakestTags.map((tg) => (
-              <span
-                key={tg.tag}
-                className="rounded-full border border-border px-3 py-1 text-xs"
-              >
+              <span key={tg.tag} className="rounded-full border border-border px-3 py-1 text-xs">
                 <span dir="auto">{tg.tag}</span>{" "}
                 <span className="text-muted-foreground">
                   · {tg.misses} {tg.misses === 1 ? t("miss") : t("misses")}
@@ -124,7 +137,10 @@ function ResultsPage() {
                         }}
                       />
                     )}
-                    <BidiText text={c.back} className="bidi-text mt-1 text-sm text-muted-foreground" />
+                    <BidiText
+                      text={c.back}
+                      className="bidi-text mt-1 text-sm text-muted-foreground"
+                    />
                   </li>
                 ),
             )}
