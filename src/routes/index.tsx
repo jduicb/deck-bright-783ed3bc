@@ -125,7 +125,7 @@ function PracticeHomePage() {
     const chapters = new Set<string>();
     for (const card of deck.cards) {
       const chapter = getCardChapter(card);
-      if (chapter) chapters.add(chapter);
+      if (chapter && chapter !== "פרק 6" && chapter !== "פרק 7") chapters.add(chapter);
     }
     // Sort chapters nicely: "פרק X" first, then others
     const sorted = Array.from(chapters).sort((a, b) => {
@@ -151,7 +151,7 @@ function PracticeHomePage() {
     const chapters = new Set<string>();
     for (const card of deck.cards) {
       const chapter = getCardChapter(card);
-      if (chapter) chapters.add(chapter);
+      if (chapter && chapter !== "פרק 6" && chapter !== "פרק 7") chapters.add(chapter);
     }
     return Array.from(chapters).sort((a, b) => {
       const aIsChap = a.startsWith("פרק");
@@ -193,7 +193,10 @@ function PracticeHomePage() {
   function startPractice() {
     if (!deck) return;
 
-    let pool = deck.cards;
+    let pool = deck.cards.filter((c) => {
+      const chapter = getCardChapter(c);
+      return chapter !== "פרק 6" && chapter !== "פרק 7";
+    });
     if (selectedChapters.length === 0) {
       alert("בחר לפחות פרק אחד.");
       return;
