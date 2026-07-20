@@ -11,6 +11,7 @@ import { DirectionProvider } from "@radix-ui/react-direction";
 
 import appCss from "../styles.css?url";
 import { AppHeader } from "@/components/flashcards/Header";
+import { useFlash } from "@/lib/flashcards/store";
 
 
 function NotFoundComponent() {
