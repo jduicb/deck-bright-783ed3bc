@@ -2,7 +2,6 @@ import type { Deck, SessionResult } from "./types";
 
 const DECK_KEY = "flashcards.deck.v2";
 const SESSION_KEY = "flashcards.lastSession.v2";
-const DEFAULT_DECK_LOADED_KEY = "defaultDeckLoaded.v2";
 
 export function loadDeck(): Deck | null {
   if (typeof window === "undefined") return null;
@@ -14,20 +13,51 @@ export function loadDeck(): Deck | null {
   }
 }
 
-let saveTimeout: any;
+let saveTimeout: ReturnType<typeof setTimeout> | undefined;
+let pendingDeck: Deck | null = null;
+
+function writePendingDeck() {
+  if (!pendingDeck) return;
+  try {
+    localStorage.setItem(DECK_KEY, JSON.stringify(pendingDeck));
+  } catch (err) {
+    console.error("saveDeck failed", err);
+  }
+  pendingDeck = null;
+  saveTimeout = undefined;
+}
+
 export function saveDeck(deck: Deck) {
   if (typeof window === "undefined") return;
-  clearTimeout(saveTimeout);
-  saveTimeout = setTimeout(() => {
-    localStorage.setItem(DECK_KEY, JSON.stringify(deck));
-  }, 500);
+  pendingDeck = deck;
+  if (saveTimeout) clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(writePendingDeck, 500);
+}
+
+export function flushSaveDeck() {
+  if (typeof window === "undefined") return;
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+    saveTimeout = undefined;
+  }
+  writePendingDeck();
+}
+
+// Persist any pending write before the page unloads so a rating done
+// within the 500ms debounce window is never lost.
+if (typeof window !== "undefined") {
+  const flush = () => flushSaveDeck();
+  window.addEventListener("pagehide", flush);
+  window.addEventListener("beforeunload", flush);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+  });
 }
 
 export function clearDeck() {
   if (typeof window === "undefined") return;
   localStorage.removeItem(DECK_KEY);
   localStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(DEFAULT_DECK_LOADED_KEY);
 }
 
 export function loadLastSession(): SessionResult | null {
