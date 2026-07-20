@@ -29,6 +29,45 @@ function getCardSection(card: FlashCard): number | undefined {
   return match ? Number(match[1]) : undefined;
 }
 
+function interleaveCards(pool: FlashCard[]): string[] {
+  const byChapter: Record<number, FlashCard[]> = {};
+  for (const c of pool) {
+    const chap = getCardChapter(c) ?? -1;
+    if (!byChapter[chap]) byChapter[chap] = [];
+    byChapter[chap].push(c);
+  }
+
+  const shuffle = <T,>(arr: T[]) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  Object.keys(byChapter).forEach((k) => {
+    byChapter[Number(k)] = shuffle(byChapter[Number(k)]);
+  });
+
+  const result: string[] = [];
+  const keys = Object.keys(byChapter).map(Number);
+  
+  let keepGoing = true;
+  while (keepGoing) {
+    keepGoing = false;
+    const roundKeys = shuffle(keys);
+    for (const k of roundKeys) {
+      const bucket = byChapter[k];
+      if (bucket && bucket.length > 0) {
+        result.push(bucket.pop()!.id);
+        keepGoing = true;
+      }
+    }
+  }
+  return result;
+}
+
 const BASE_URL = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
 const DEFAULT_DECK_HREF = `${BASE_URL}/decks/study_mate_kurose_merged_he_clean_with_exams.tsv`;
 
@@ -157,9 +196,9 @@ function PracticeHomePage() {
     }
 
     startSession({
-      cardIds: pool.map((card) => card.id),
+      cardIds: interleaveCards(pool),
       mode,
-      shuffle: true,
+      shuffle: false,
       description:
         mode === "mcq_or_typed"
           ? "אמריקאי/התאמה כשאפשר"
