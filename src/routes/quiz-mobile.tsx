@@ -515,6 +515,12 @@ function MobileMatchingInput({
 
 function MobileCardImage({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState(src);
+
+  useEffect(() => {
+    setCurrentSrc(src);
+    setFailed(false);
+  }, [src]);
 
   if (failed) {
     return (
@@ -524,7 +530,7 @@ function MobileCardImage({ src, alt }: { src: string; alt: string }) {
     );
   }
 
-  const secureSrc = src.startsWith("http:") ? src.replace("http:", "https:") : src;
+  const secureSrc = currentSrc.startsWith("http:") ? currentSrc.replace("http:", "https:") : currentSrc;
 
   return (
     <img
@@ -533,7 +539,13 @@ function MobileCardImage({ src, alt }: { src: string; alt: string }) {
       className="mx-auto max-h-64 w-full rounded-lg object-contain"
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (currentSrc.endsWith(".webp")) {
+          setCurrentSrc(currentSrc.replace(/\.webp$/, ".png"));
+        } else {
+          setFailed(true);
+        }
+      }}
     />
   );
 }

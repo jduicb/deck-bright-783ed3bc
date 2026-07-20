@@ -721,6 +721,12 @@ function MediaPanel({
 
 function CardImage({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState(src);
+
+  useEffect(() => {
+    setCurrentSrc(src);
+    setFailed(false);
+  }, [src]);
 
   if (failed) {
     return (
@@ -730,7 +736,7 @@ function CardImage({ src, alt }: { src: string; alt: string }) {
     );
   }
 
-  const secureSrc = src.startsWith("http:") ? src.replace("http:", "https:") : src;
+  const secureSrc = currentSrc.startsWith("http:") ? currentSrc.replace("http:", "https:") : currentSrc;
 
   return (
     <img
@@ -739,7 +745,13 @@ function CardImage({ src, alt }: { src: string; alt: string }) {
       className="mx-auto max-h-[46vh] w-full rounded-md object-contain lg:max-h-[calc(100vh-15rem)]"
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (currentSrc.endsWith(".webp")) {
+          setCurrentSrc(currentSrc.replace(/\.webp$/, ".png"));
+        } else {
+          setFailed(true);
+        }
+      }}
     />
   );
 }
