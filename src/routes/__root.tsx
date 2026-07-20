@@ -120,14 +120,17 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const language = useFlash((s) => s.language);
+  const dir = language === "he" ? "rtl" : "ltr";
 
   return (
     <QueryClientProvider client={queryClient}>
-      <DirectionProvider dir="rtl">
+      <DirectionProvider dir={dir}>
         <AppHeader />
         <Outlet />
       </DirectionProvider>
     </QueryClientProvider>
   );
 }
+
 
