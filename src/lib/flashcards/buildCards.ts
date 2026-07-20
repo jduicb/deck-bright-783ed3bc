@@ -97,8 +97,16 @@ export function buildCardsFromParsed(
         chapterSource.match(/^c(\d+)_q\d+/i) ||
         chapterSource.match(/practice_ch(\d+)_/i) ||
         chapterSource.match(/c(\d+)s\d+/i) ||
+        chapterSource.match(/[?&]c=(\d+)/i) ||
         chapterSource.match(/chapter[_\s-]?(\d+)/i);
-      if (cMatch) chapter = parseInt(cMatch[1], 10);
+      
+      if (cMatch) {
+        chapter = parseInt(cMatch[1], 10);
+      } else {
+        if (chapterSource.includes("wireshark_ethernet_arp") || chapterSource.includes("learning_switch")) chapter = 6;
+        else if (chapterSource.includes("circuit_switching") || chapterSource.includes("ps_versus_cs")) chapter = 1;
+        else if (chapterSource.includes("tcp_rtt") || chapterSource.includes("tcp_retrans") || chapterSource.includes("rdt")) chapter = 3;
+      }
 
       const sMatch = chapterSource.match(/c\d+s(\d+)/i) || chapterSource.match(/[?&]s=(\d+)/i);
       if (sMatch) section = parseInt(sMatch[1], 10);
