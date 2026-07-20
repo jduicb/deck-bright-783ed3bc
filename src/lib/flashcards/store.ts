@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { nanoid } from "nanoid";
 import type { Card, ColumnMapping, Deck, Rating, SessionResult, StudyMode } from "./types";
-import { loadDeck, saveDeck, saveLastSession, clearDeck } from "./storage";
+import { loadDeck, saveDeck, saveLastSession, clearDeck, flushSaveDeck } from "./storage";
 import { parseText } from "./parse";
 import { buildCardsFromParsed } from "./buildCards";
-import { deriveQuestionInteraction } from "./practiceMode";
+import { deriveQuestionInteraction, clearInteractionCache } from "./practiceMode";
 import type { QuestionInteractionKind } from "./types";
+
 
 type SessionState = {
   queue: string[]; // remaining card ids in order
@@ -26,6 +27,7 @@ type FlashState = {
   language: "en" | "he";
   hydrate: () => void;
   loadDefaultDeck: (lang?: "en" | "he", forceRefresh?: boolean) => Promise<void>;
+
   setDeck: (cards: Omit<Card, "id" | "timesSeen" | "timesAgain" | "timesHard" | "timesGood" | "timesEasy" | "isMistake">[], name: string) => void;
   resetDeck: () => void;
   resetProgress: () => void;
@@ -133,6 +135,8 @@ function buildResult(deck: Deck, session: SessionState): SessionResult {
   };
 }
 
+let inFlightLoad: { key: string; promise: Promise<void> } | null = null;
+
 export const useFlash = create<FlashState>((set, get) => ({
   deck: null,
   session: null,
@@ -148,51 +152,82 @@ export const useFlash = create<FlashState>((set, get) => ({
     }
     set({ deck: d, hydrated: true, language });
   },
-  loadDefaultDeck: async (lang = "he", forceRefresh = false) => {
+  loadDefaultDeck: async (lang, forceRefresh = false) => {
+    // Auto-detect language from stored deck on first call so EN users
+    // don't refetch the HE deck by default (H5).
+    if (lang === undefined) {
+      const existing = loadDeck();
+      if (existing && existing.name === DEFAULT_DECK_NAME_EN) lang = "en";
+      else lang = "he";
+    }
+    const effectiveLang = lang as "en" | "he";
+
+    // Coalesce concurrent load calls for the same (lang, forceRefresh) so
+    // module-scope kickoff + StrictMode effects + route effects don't
+    // trigger 3× parallel 500KB fetches (C3 / M3).
+    const key = `${effectiveLang}:${forceRefresh ? 1 : 0}`;
+    if (inFlightLoad && inFlightLoad.key === key) {
+      return inFlightLoad.promise;
+    }
+
     const existing = loadDeck();
-    if (!forceRefresh && existing && isCurrentDefaultDeck(existing, lang as "en" | "he")) {
-      set({ deck: existing, hydrated: true, language: lang as "en" | "he" });
+    if (!forceRefresh && existing && isCurrentDefaultDeck(existing, effectiveLang)) {
+      clearInteractionCache();
+      set({ deck: existing, hydrated: true, language: effectiveLang });
       return;
     }
 
-    try {
-      let url = lang === "he" ? DEFAULT_DECK_URL_HE : DEFAULT_DECK_URL_EN;
-      const base = import.meta.env.BASE_URL || '/';
-      if (url.startsWith("/")) {
-        url = base.replace(/\/$/, '') + url;
+    const promise = (async () => {
+      try {
+        let url = effectiveLang === "he" ? DEFAULT_DECK_URL_HE : DEFAULT_DECK_URL_EN;
+        const base = import.meta.env.BASE_URL || '/';
+        if (url.startsWith("/")) {
+          url = base.replace(/\/$/, '') + url;
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
+
+        const parsed = parseText(await res.text(), { delimiter: "\t" });
+        const cards = buildCardsFromParsed(parsed, DEFAULT_MAPPING);
+        if (cards.length === 0) throw new Error("No cards found in default deck.");
+
+        const expectedName = effectiveLang === "he" ? DEFAULT_DECK_NAME_HE : DEFAULT_DECK_NAME_EN;
+        const deck = createDeck(cards, expectedName, DEFAULT_DECK_VERSION);
+        saveDeck(deck);
+        flushSaveDeck();
+        clearInteractionCache();
+        set({ deck, session: null, hydrated: true, language: effectiveLang });
+      } catch (error) {
+        set({ hydrated: true });
+        throw error;
+      } finally {
+        if (inFlightLoad && inFlightLoad.key === key) inFlightLoad = null;
       }
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
+    })();
 
-      const parsed = parseText(await res.text(), { delimiter: "\t" });
-      const cards = buildCardsFromParsed(parsed, DEFAULT_MAPPING);
-      if (cards.length === 0) throw new Error("No cards found in default deck.");
-
-      const expectedName = lang === "he" ? DEFAULT_DECK_NAME_HE : DEFAULT_DECK_NAME_EN;
-      const deck = createDeck(cards, expectedName, DEFAULT_DECK_VERSION);
-      saveDeck(deck);
-      set({ deck, session: null, hydrated: true, language: lang as "en" | "he" });
-    } catch (error) {
-      set({ deck: null, session: null, hydrated: true });
-      throw error;
-    }
+    inFlightLoad = { key, promise };
+    return promise;
   },
   setDeck: (cards, name) => {
     const deck = createDeck(cards, name);
     saveDeck(deck);
+    clearInteractionCache();
     set({ deck });
   },
   resetProgress: () => {
     const { deck } = get();
     if (!deck) return;
     const updatedDeck = { ...deck, cards: deck.cards.map(c => ({ ...c, timesSeen: 0, timesAgain: 0, timesHard: 0, timesGood: 0, timesEasy: 0, isMistake: false, lastRating: undefined })) };
-    require('./storage').saveDeck(updatedDeck);
+    saveDeck(updatedDeck);
+    flushSaveDeck();
     set({ deck: updatedDeck, session: null });
   },
   resetDeck: () => {
     clearDeck();
+    clearInteractionCache();
     set({ deck: null, session: null });
   },
+
   startSession: ({ cardIds, mode, shuffle, description }) => {
     const deck = get().deck;
     const ids = shuffle ? shuffleArr(cardIds) : [...cardIds];

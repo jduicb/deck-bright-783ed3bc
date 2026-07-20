@@ -1,16 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/deck")({
-  component: DeckRedirectPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
 });
-
-function DeckRedirectPage() {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    navigate({ to: "/", replace: true });
-  }, [navigate]);
-
-  return null;
-}

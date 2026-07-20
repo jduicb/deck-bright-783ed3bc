@@ -14,12 +14,13 @@ import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { Card as FlashCard, StudyMode } from "@/lib/flashcards/types";
 
 // Kick off deck fetch as soon as this module loads — long before the
-// component mounts and its useEffect would fire. This removes the
-// "empty chapters" wait on first visit.
+// component mounts and its useEffect would fire. Uses the in-flight guard
+// in store.ts so StrictMode / route effects don't trigger parallel fetches.
 if (typeof window !== "undefined") {
   const s = useFlash.getState();
   if (!s.deck) s.loadDefaultDeck().catch(() => {});
 }
+
 
 function getCardChapter(card: FlashCard): number | undefined {
   if (card.chapter) return card.chapter;
@@ -35,6 +36,9 @@ function getCardSection(card: FlashCard): number | undefined {
   return match ? Number(match[1]) : undefined;
 }
 
+const BASE_URL = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+const DEFAULT_DECK_HREF = `${BASE_URL}/decks/study_mate_kurose_merged_he_clean_with_exams.tsv`;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -42,7 +46,9 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "תרגול שאלות Kurose במצב אמריקאי כשאפשר או הקלדה." },
     ],
     links: [
-      { rel: "preload", as: "fetch", href: "/decks/study_mate_kurose_merged_he_clean.tsv", crossOrigin: "anonymous" },
+      // Match the fetch() in store.ts exactly — no crossOrigin so the preload
+      // is reused by the same-origin fetch, and same path as the actual load.
+      { rel: "preload", as: "fetch", href: DEFAULT_DECK_HREF },
     ],
   }),
   component: PracticeHomePage,
@@ -60,7 +66,7 @@ function PracticeHomePage() {
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   const [mobileMode, setMobileMode] = useState<boolean>(false);
   const [repairedDeckWithoutChapters, setRepairedDeckWithoutChapters] = useState<boolean>(false);
-  
+
   const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
 
@@ -72,19 +78,20 @@ function PracticeHomePage() {
     });
   }, [hydrated, loadDefaultDeck]);
 
-  // Default-select all available chapters once the deck is loaded.
+  // Reset chapter selection when the deck identity changes (e.g. after
+  // language switch), so stale chapter numbers from the previous deck
+  // don't silently filter out everything (M6).
   useEffect(() => {
     if (!deck) return;
-    setSelectedChapters((prev) => {
-      if (prev.length > 0) return prev;
-      const chapters = new Set<number>();
-      for (const card of deck.cards) {
-        const chapter = getCardChapter(card);
-        if (chapter && chapter !== 6 && chapter !== 7) chapters.add(chapter);
-      }
-      return Array.from(chapters).sort((a, b) => a - b);
-    });
-  }, [deck]);
+    const chapters = new Set<number>();
+    for (const card of deck.cards) {
+      const chapter = getCardChapter(card);
+      if (chapter && chapter !== 6 && chapter !== 7) chapters.add(chapter);
+    }
+    setSelectedChapters(Array.from(chapters).sort((a, b) => a - b));
+    setSelectedSection(null);
+  }, [deck?.id]);
+
 
   const mcqCount = useMemo(
     () => deck?.cards.filter((card) => deriveQuestionInteraction(card).kind === "mcq").length ?? 0,

@@ -180,6 +180,10 @@ function splitMatchingOptions(optionTexts: string[], back: string): SplitMatchin
 
 const interactionCache = new Map<string, PracticeInteraction>();
 
+export function clearInteractionCache() {
+  interactionCache.clear();
+}
+
 export function deriveQuestionInteraction(card: {
   id?: string;
   front: string;
@@ -189,7 +193,7 @@ export function deriveQuestionInteraction(card: {
   if (card.id && interactionCache.has(card.id)) {
     return interactionCache.get(card.id)!;
   }
-  
+
   const interaction = _deriveQuestionInteraction(card);
   if (card.id) {
     interactionCache.set(card.id, interaction);
