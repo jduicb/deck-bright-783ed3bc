@@ -66,6 +66,8 @@ export function buildCardsFromParsed(
     throw new Error("Missing front/back mapping.");
   }
 
+  const seenIds = new Set<string>();
+
   return parsed.rows
     .map((r) => {
       const front = cleanText(r[mapping.front!] ?? "");
@@ -113,5 +115,18 @@ export function buildCardsFromParsed(
         section,
       };
     })
-    .filter((c) => c.front && c.back);
+    .filter((c) => {
+      if (!c.front || !c.back) {
+        console.warn(`Skipping card due to missing front or back text. ID: ${c.cardId || "Unknown"}`);
+        return false;
+      }
+      if (c.cardId) {
+        if (seenIds.has(c.cardId)) {
+          console.error(`Validation Error: Duplicate CardID found: ${c.cardId}. Skipping duplicate.`);
+          return false;
+        }
+        seenIds.add(c.cardId);
+      }
+      return true;
+    });
 }

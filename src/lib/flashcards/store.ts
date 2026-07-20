@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { nanoid } from "nanoid";
 import type { Card, ColumnMapping, Deck, Rating, SessionResult, StudyMode } from "./types";
-import { loadDeck, saveDeck, saveLastSession, clearDeck, flushSaveDeck } from "./storage";
+import { loadDeck, saveDeck, saveLastSession, clearDeck, flushSaveDeck, loadProgress, mergeProgress } from "./storage";
 import { parseText } from "./parse";
 import { buildCardsFromParsed } from "./buildCards";
 import { deriveQuestionInteraction, clearInteractionCache } from "./practiceMode";
@@ -210,7 +210,8 @@ export const useFlash = create<FlashState>((set, get) => ({
         if (cards.length === 0) throw new Error("No cards found in default deck.");
 
         const expectedName = effectiveLang === "he" ? DEFAULT_DECK_NAME_HE : DEFAULT_DECK_NAME_EN;
-        const deck = createDeck(cards, expectedName, DEFAULT_DECK_VERSION);
+        const freshDeck = createDeck(cards, expectedName, DEFAULT_DECK_VERSION);
+        const deck = mergeProgress(freshDeck, loadProgress());
         saveDeck(deck);
         flushSaveDeck();
         clearInteractionCache();

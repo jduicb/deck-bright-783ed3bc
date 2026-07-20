@@ -61,6 +61,11 @@ export function parseText(textInput: string, options: ParseImportedTextOptions =
     skipEmptyLines: true,
   });
 
+  if (result.errors && result.errors.length > 0) {
+    const errorMsg = result.errors.map(e => `${e.type}: ${e.message} (row ${e.row})`).join(", ");
+    throw new Error(`PapaParse errors: ${errorMsg}`);
+  }
+
   const data = result.data.filter((r) => r.length > 0);
   if (data.length === 0) throw new Error("לא נמצאו שורות בקובץ.");
 

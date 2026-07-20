@@ -15,11 +15,17 @@ import type { Card as FlashCard, StudyMode } from "@/lib/flashcards/types";
 
 // No module-level fetch. The PracticeHomePage useEffect will handle loading.
 
-function getCardChapter(card: FlashCard): number | undefined {
-  if (card.chapter) return card.chapter;
-  const value = `${card.cardId ?? ""} ${card.id ?? ""} ${card.source ?? ""}`;
-  const match = value.match(/c(\d+)s\d+/i) || value.match(/[?&]c=(\d+)/i) || value.match(/chapter-(\d+)/i);
-  return match ? Number(match[1]) : undefined;
+function getCardChapter(card: FlashCard): string {
+  if (card.chapter) return `פרק ${card.chapter}`;
+  const value = `${card.cardId ?? ""} ${card.id ?? ""} ${card.source ?? ""}`.toLowerCase();
+  
+  const chapMatch = value.match(/c(\d+)s\d+/i) || value.match(/[?&]c=(\d+)/i) || value.match(/chapter-(\d+)/i) || value.match(/chapter_(\d+)/i);
+  if (chapMatch) return `פרק ${chapMatch[1]}`;
+  
+  if (value.includes("exam")) return "מבחנים";
+  if (value.includes("interactive")) return "אינטראקטיבי";
+  
+  return "תרגול ושונות";
 }
 
 function getCardSection(card: FlashCard): number | undefined {
@@ -30,9 +36,9 @@ function getCardSection(card: FlashCard): number | undefined {
 }
 
 function interleaveCards(pool: FlashCard[]): string[] {
-  const byChapter: Record<number, FlashCard[]> = {};
+  const byChapter: Record<string, FlashCard[]> = {};
   for (const c of pool) {
-    const chap = getCardChapter(c) ?? -1;
+    const chap = getCardChapter(c);
     if (!byChapter[chap]) byChapter[chap] = [];
     byChapter[chap].push(c);
   }
@@ -47,11 +53,11 @@ function interleaveCards(pool: FlashCard[]): string[] {
   };
 
   Object.keys(byChapter).forEach((k) => {
-    byChapter[Number(k)] = shuffle(byChapter[Number(k)]);
+    byChapter[k] = shuffle(byChapter[k]);
   });
 
   const result: string[] = [];
-  const keys = Object.keys(byChapter).map(Number);
+  const keys = Object.keys(byChapter);
   
   let keepGoing = true;
   while (keepGoing) {
@@ -99,7 +105,7 @@ function PracticeHomePage() {
   const [hideSeen, setHideSeen] = useState<boolean>(true);
   const [mobileMode, setMobileMode] = useState<boolean>(false);
 
-  const [selectedChapters, setSelectedChapters] = useState<number[]>([]);
+  const [selectedChapters, setSelectedChapters] = useState<string[]>([]);
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
 
   const loadError = storeLoadError ?? localError;
@@ -116,12 +122,21 @@ function PracticeHomePage() {
   // same deck reloads (same id).
   useEffect(() => {
     if (!deck) return;
-    const chapters = new Set<number>();
+    const chapters = new Set<string>();
     for (const card of deck.cards) {
       const chapter = getCardChapter(card);
-      if (chapter && chapter !== 6 && chapter !== 7) chapters.add(chapter);
+      if (chapter !== "פרק 6" && chapter !== "פרק 7") chapters.add(chapter);
     }
-    setSelectedChapters(Array.from(chapters).sort((a, b) => a - b));
+    // Sort chapters nicely: "פרק X" first, then others
+    const sorted = Array.from(chapters).sort((a, b) => {
+      const aIsChap = a.startsWith("פרק");
+      const bIsChap = b.startsWith("פרק");
+      if (aIsChap && bIsChap) return a.localeCompare(b);
+      if (aIsChap) return -1;
+      if (bIsChap) return 1;
+      return a.localeCompare(b);
+    });
+    setSelectedChapters(sorted);
     setSelectedSection(null);
   }, [deck?.id]);
 
@@ -133,30 +148,39 @@ function PracticeHomePage() {
 
   const availableChapters = useMemo(() => {
     if (!deck) return [];
-    const chapters = new Set<number>();
+    const chapters = new Set<string>();
     for (const card of deck.cards) {
       const chapter = getCardChapter(card);
-      if (chapter && chapter !== 6 && chapter !== 7) chapters.add(chapter);
+      if (chapter !== "פרק 6" && chapter !== "פרק 7") chapters.add(chapter);
     }
-    return Array.from(chapters).sort((a, b) => a - b);
+    return Array.from(chapters).sort((a, b) => {
+      const aIsChap = a.startsWith("פרק");
+      const bIsChap = b.startsWith("פרק");
+      if (aIsChap && bIsChap) return a.localeCompare(b);
+      if (aIsChap) return -1;
+      if (bIsChap) return 1;
+      return a.localeCompare(b);
+    });
   }, [deck]);
 
 
 
   const availableSections = useMemo(() => {
-    if (!deck || selectedChapters.length !== 1) return [];
-    const only = selectedChapters[0];
+    if (!deck || selectedChapters.length !== 1 || !selectedChapters[0].startsWith("פרק")) return [];
+    const onlyStr = selectedChapters[0].replace("פרק ", "");
+    const only = Number(onlyStr);
     const sections = new Set<number>();
     for (const card of deck.cards) {
       const section = getCardSection(card);
-      if (getCardChapter(card) === only && section) sections.add(section);
+      const chapter = getCardChapter(card);
+      if (chapter === selectedChapters[0] && section) sections.add(section);
     }
     return Array.from(sections).sort((a, b) => a - b);
   }, [deck, selectedChapters]);
 
-  function toggleChapter(c: number) {
+  function toggleChapter(c: string) {
     setSelectedChapters((prev) =>
-      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c].sort((a, b) => a - b),
+      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]
     );
     setSelectedSection(null);
   }
@@ -165,20 +189,23 @@ function PracticeHomePage() {
     selectedChapters.length === 0
       ? "בחר פרקים"
       : selectedChapters.length === 1
-        ? `פרק ${selectedChapters[0]}`
-        : `${selectedChapters.length} פרקים נבחרו`;
+        ? selectedChapters[0]
+        : `${selectedChapters.length} נושאים נבחרו`;
 
   function startPractice() {
     if (!deck) return;
 
-    let pool = deck.cards.filter((c) => getCardChapter(c) !== 6 && getCardChapter(c) !== 7);
+    let pool = deck.cards.filter((c) => {
+      const chapter = getCardChapter(c);
+      return chapter !== "פרק 6" && chapter !== "פרק 7";
+    });
     if (selectedChapters.length === 0) {
       alert("בחר לפחות פרק אחד.");
       return;
     }
     pool = pool.filter((c) => {
       const chapter = getCardChapter(c);
-      return chapter !== undefined && selectedChapters.includes(chapter);
+      return selectedChapters.includes(chapter);
     });
     if (selectedSection && selectedChapters.length === 1) {
         pool = pool.filter((c) => getCardSection(c) === selectedSection);

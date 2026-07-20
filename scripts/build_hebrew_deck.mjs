@@ -4,7 +4,7 @@ import Papa from "papaparse";
 
 const MASTER_TSV = path.join(process.cwd(), "public/decks/study_mate_kurose_merged.tsv");
 const OVERLAY_TSV = path.join(process.cwd(), "public/decks/translations/kurose_he_overlay.tsv");
-const OUTPUT_TSV = path.join(process.cwd(), "public/decks/study_mate_kurose_merged_he.tsv");
+const OUTPUT_TSV = path.join(process.cwd(), "public/decks/study_mate_kurose_merged_he_clean_with_exams.tsv");
 
 function readTsv(filePath) {
   const content = fs.readFileSync(filePath, "utf-8");

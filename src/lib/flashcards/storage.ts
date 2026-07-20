@@ -2,6 +2,58 @@ import type { Deck, SessionResult } from "./types";
 
 const DECK_KEY = "flashcards.deck.v2";
 const SESSION_KEY = "flashcards.lastSession.v2";
+const PROGRESS_KEY = "flashcards.progress.v1";
+
+export type CardProgress = {
+  timesSeen: number;
+  timesAgain: number;
+  timesHard: number;
+  timesGood: number;
+  timesEasy: number;
+  isMistake: boolean;
+};
+
+export function loadProgress(): Record<string, CardProgress> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function extractProgress(deck: Deck): Record<string, CardProgress> {
+  const progress: Record<string, CardProgress> = {};
+  for (const c of deck.cards) {
+    if (c.timesSeen > 0 || c.isMistake) {
+      progress[c.id] = {
+        timesSeen: c.timesSeen,
+        timesAgain: c.timesAgain,
+        timesHard: c.timesHard,
+        timesGood: c.timesGood,
+        timesEasy: c.timesEasy,
+        isMistake: c.isMistake,
+      };
+    }
+  }
+  return progress;
+}
+
+export function mergeProgress(deck: Deck, progress: Record<string, CardProgress>): Deck {
+  for (const c of deck.cards) {
+    const p = progress[c.id];
+    if (p) {
+      c.timesSeen = p.timesSeen ?? 0;
+      c.timesAgain = p.timesAgain ?? 0;
+      c.timesHard = p.timesHard ?? 0;
+      c.timesGood = p.timesGood ?? 0;
+      c.timesEasy = p.timesEasy ?? 0;
+      c.isMistake = p.isMistake ?? false;
+    }
+  }
+  return deck;
+}
 
 export function loadDeck(): Deck | null {
   if (typeof window === "undefined") return null;
@@ -20,6 +72,12 @@ function writePendingDeck() {
   if (!pendingDeck) return;
   try {
     localStorage.setItem(DECK_KEY, JSON.stringify(pendingDeck));
+    
+    // Also save global progress
+    const currentProgress = loadProgress();
+    const newProgress = extractProgress(pendingDeck);
+    const mergedProgress = { ...currentProgress, ...newProgress };
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(mergedProgress));
   } catch (err) {
     console.error("saveDeck failed", err);
     if (err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)) {
@@ -66,8 +124,14 @@ if (typeof window !== "undefined") {
 
 export function clearDeck() {
   if (typeof window === "undefined") return;
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+    saveTimeout = undefined;
+  }
+  pendingDeck = null;
   localStorage.removeItem(DECK_KEY);
   localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(PROGRESS_KEY);
 }
 
 export function loadLastSession(): SessionResult | null {

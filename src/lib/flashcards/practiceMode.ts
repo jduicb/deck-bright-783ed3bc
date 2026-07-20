@@ -54,24 +54,29 @@ function normalizeAnswer(value: string): string {
     .trim();
 }
 
+const LETTER_INDEX_MAP: Record<string, number> = {
+  "א": 1, "ב": 2, "ג": 3, "ד": 4, "ה": 5, "ו": 6, "ז": 7, "ח": 8,
+  "a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8
+};
+
 function optionMatchesAnswer(option: string, answer: string, optionIndex: number): boolean {
   const isNumericAnswer = /^[\d\s,]+$/.test(answer);
   if (isNumericAnswer) {
     const indices = answer.split(',').map(s => parseInt(s.trim(), 10));
-    if (indices.includes(optionIndex + 1)) {
-      return true;
-    }
-    return false;
+    return indices.includes(optionIndex + 1);
   }
 
   const normalizedOption = normalizeAnswer(option);
   const normalizedAnswer = normalizeAnswer(answer);
   if (!normalizedOption || !normalizedAnswer) return false;
-  return (
-    normalizedOption === normalizedAnswer ||
-    normalizedAnswer.includes(normalizedOption) ||
-    normalizedOption.includes(normalizedAnswer)
-  );
+
+  if (LETTER_INDEX_MAP[normalizedAnswer] !== undefined) {
+    return LETTER_INDEX_MAP[normalizedAnswer] === optionIndex + 1;
+  }
+
+  // Always use exact normalized match to prevent substring false-positives
+  // like "א" matching any option with the letter Aleph, or partial words.
+  return normalizedOption === normalizedAnswer;
 }
 
 function parseExplicitOptions(front: string): ParsedOption[] {
