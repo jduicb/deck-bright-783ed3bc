@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS comments (
+  id TEXT PRIMARY KEY,
+  cardId TEXT NOT NULL,
+  authorName TEXT NOT NULL,
+  body TEXT NOT NULL,
+  createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_comments_cardId ON comments (cardId);

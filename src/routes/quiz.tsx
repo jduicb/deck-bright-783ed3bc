@@ -22,6 +22,7 @@ import { BidiText, bidiDirection } from "@/components/flashcards/BidiText";
 import { useFlash } from "@/lib/flashcards/store";
 import { deriveQuestionInteraction } from "@/lib/flashcards/practiceMode";
 import type { Card, Rating } from "@/lib/flashcards/types";
+import { QuestionComments } from "@/components/QuestionComments";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
@@ -527,6 +528,7 @@ function QuestionPanel({
                     : "text-base leading-7 md:text-lg md:leading-8"
                 }`}
               />
+              <QuestionComments cardId={card.id} />
             </div>
           )}
         </div>
