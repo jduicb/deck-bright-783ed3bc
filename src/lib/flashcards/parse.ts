@@ -133,6 +133,9 @@ export function cleanText(s: string): string {
     .replace(/&lt;br\s*\/?&gt;/gi, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/&nbsp;/gi, " ")
+    .replace(/ \| /g, "\n")
+    .replace(/ (GET|POST|HEAD|PUT|DELETE) \//g, "\n$1 /")
+    .replace(/ (Host|Accept|Accept-Language|If-Modified-Since|User Agent|Connection|Content-Type|Content-Length|Date|Server|Last-Modified|ETag):/g, "\n$1:")
     .replace(/\s+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
