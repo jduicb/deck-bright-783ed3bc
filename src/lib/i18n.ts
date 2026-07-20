@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useFlash } from "@/lib/flashcards/store";
 
 type Dict = Record<string, string | ((...args: string[]) => string)>;
 
