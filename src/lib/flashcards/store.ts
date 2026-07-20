@@ -137,13 +137,15 @@ function buildResult(deck: Deck, session: SessionState): SessionResult {
   };
 }
 
-let inFlightLoad: { key: string; promise: Promise<void> } | null = null;
+let inFlightLoad: { lang: "en" | "he"; controller: AbortController; promise: Promise<void> } | null = null;
+const LOAD_TIMEOUT_MS = 20_000;
 
 export const useFlash = create<FlashState>((set, get) => ({
   deck: null,
   session: null,
   hydrated: false,
   language: "he",
+  loadError: null,
   hydrate: () => {
     const d = loadDeck();
     let language: "en" | "he" = "he";
@@ -155,8 +157,6 @@ export const useFlash = create<FlashState>((set, get) => ({
     set({ deck: d, hydrated: true, language });
   },
   loadDefaultDeck: async (lang, forceRefresh = false) => {
-    // Auto-detect language from stored deck on first call so EN users
-    // don't refetch the HE deck by default (H5).
     if (lang === undefined) {
       const existing = loadDeck();
       if (existing && existing.name === DEFAULT_DECK_NAME_EN) lang = "en";
@@ -164,20 +164,31 @@ export const useFlash = create<FlashState>((set, get) => ({
     }
     const effectiveLang = lang as "en" | "he";
 
-    // Coalesce concurrent load calls for the same (lang, forceRefresh) so
-    // module-scope kickoff + StrictMode effects + route effects don't
-    // trigger 3× parallel 500KB fetches (C3 / M3).
-    const key = `${effectiveLang}:${forceRefresh ? 1 : 0}`;
-    if (inFlightLoad && inFlightLoad.key === key) {
+    // Coalesce concurrent loads for the same lang regardless of forceRefresh.
+    // A pending non-force load is fine to reuse when a force arrives:
+    // its result is fresh enough for the caller that just asked for a refresh.
+    if (inFlightLoad && inFlightLoad.lang === effectiveLang && !forceRefresh) {
       return inFlightLoad.promise;
+    }
+    // If a force refresh arrives while a non-force load is in flight, abort it.
+    if (inFlightLoad && inFlightLoad.lang !== effectiveLang) {
+      inFlightLoad.controller.abort();
+      inFlightLoad = null;
+    }
+    if (inFlightLoad && forceRefresh) {
+      inFlightLoad.controller.abort();
+      inFlightLoad = null;
     }
 
     const existing = loadDeck();
     if (!forceRefresh && existing && isCurrentDefaultDeck(existing, effectiveLang)) {
       clearInteractionCache();
-      set({ deck: existing, hydrated: true, language: effectiveLang });
+      set({ deck: existing, hydrated: true, language: effectiveLang, loadError: null });
       return;
     }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
 
     const promise = (async () => {
       try {
@@ -186,7 +197,7 @@ export const useFlash = create<FlashState>((set, get) => ({
         if (url.startsWith("/")) {
           url = base.replace(/\/$/, '') + url;
         }
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error(`Could not load default deck: ${url}`);
 
         const parsed = parseText(await res.text(), { delimiter: "\t" });
@@ -198,18 +209,24 @@ export const useFlash = create<FlashState>((set, get) => ({
         saveDeck(deck);
         flushSaveDeck();
         clearInteractionCache();
-        set({ deck, session: null, hydrated: true, language: effectiveLang });
+        set({ deck, session: null, hydrated: true, language: effectiveLang, loadError: null });
       } catch (error) {
-        set({ hydrated: true });
-        throw error;
+        const aborted = (error as { name?: string } | null)?.name === "AbortError";
+        const msg = aborted
+          ? "טעינת החפיסה נקטעה או תמה בזמן. בדוק חיבור אינטרנט ונסה שוב."
+          : "לא הצלחתי לטעון את החפיסה. נסה שוב.";
+        set({ hydrated: true, loadError: msg });
+        if (!aborted) throw error;
       } finally {
-        if (inFlightLoad && inFlightLoad.key === key) inFlightLoad = null;
+        clearTimeout(timeoutId);
+        if (inFlightLoad && inFlightLoad.controller === controller) inFlightLoad = null;
       }
     })();
 
-    inFlightLoad = { key, promise };
+    inFlightLoad = { lang: effectiveLang, controller, promise };
     return promise;
   },
+
   setDeck: (cards, name) => {
     const deck = createDeck(cards, name);
     saveDeck(deck);
